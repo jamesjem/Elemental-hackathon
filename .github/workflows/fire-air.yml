@@ -1,0 +1,38 @@
+name: fire-air
+on:
+  push:
+    branches: [main]
+    paths: ['fire-air/**', '.github/workflows/fire-air.yml']
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: fire-air-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: fire-air
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: python3 -m unittest -v
+      - run: npm test
+      - run: python3 fetch_fires.py web/data/fires.json
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: fire-air/web
+      - id: deployment
+        uses: actions/deploy-pages@v5
