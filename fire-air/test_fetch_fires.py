@@ -35,6 +35,26 @@ class ParseTest(unittest.TestCase):
             parse_firms_csv("<html><body>Service unavailable</body></html>")
 
 
+    def test_raises_when_no_row_can_be_parsed(self):
+        bad_time = HEADER + (
+            "18.8,98.95,340.0,0.4,0.4,2026-12-05,xx,N21,nominal,2.0NRT,296.0,9.1,N\n"
+            "18.9,99.05,340.0,0.4,0.4,2026-12-05,xx,N21,nominal,2.0NRT,296.0,9.1,N\n"
+        )
+        with self.assertRaises(ValueError):
+            parse_firms_csv(bad_time)
+
+        one_bad_date = HEADER + (
+            "18.8,98.95,340.0,0.4,0.4,2026-12-05,0054,N21,nominal,2.0NRT,296.0,9.1,N\n"
+            "18.9,99.05,340.0,0.4,0.4,not-a-date,0100,N21,nominal,2.0NRT,296.0,9.1,N\n"
+        )
+        self.assertEqual(len(parse_firms_csv(one_bad_date)), 1)
+
+        outside_only = HEADER + (
+            "-10.28648,150.22809,330.08,0.38,0.36,2026-12-04,0338,N20,nominal,2.0NRT,295.1,1.87,D\n"
+        )
+        self.assertEqual(parse_firms_csv(outside_only), [])
+
+
 class PayloadTest(unittest.TestCase):
     def test_counts_sources_and_marks_failures(self):
         fire = {"lat": 18.8, "lon": 98.95, "t": "2026-12-05T00:54:00Z", "c": "high"}

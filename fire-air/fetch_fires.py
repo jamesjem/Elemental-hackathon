@@ -32,20 +32,22 @@ def parse_firms_csv(text):
     lat_min, lat_max, lon_min, lon_max = BBOX
     fires = []
     rows = 0
+    parsed = 0
     for row in reader:
         rows += 1
         try:
             confidence = row["confidence"].strip().lower()
-            if confidence not in KEEP:
-                continue
             lat = float(row["latitude"])
             lon = float(row["longitude"])
-            if not (lat_min <= lat <= lat_max and lon_min <= lon <= lon_max):
-                continue
             when = datetime.strptime(
                 row["acq_date"].strip() + row["acq_time"].strip().zfill(4), "%Y-%m-%d%H%M")
         except (ValueError, AttributeError, TypeError):
             continue  # malformed row
+        parsed += 1
+        if confidence not in KEEP:
+            continue
+        if not (lat_min <= lat <= lat_max and lon_min <= lon <= lon_max):
+            continue
         fires.append({
             "lat": round(lat, 4),
             "lon": round(lon, 4),
@@ -54,6 +56,8 @@ def parse_firms_csv(text):
         })
     if rows == 0:
         raise ValueError("FIRMS CSV has no data rows (outage)")
+    if parsed == 0:
+        raise ValueError("FIRMS CSV has %d data rows but none could be parsed" % rows)
     return fires
 
 
