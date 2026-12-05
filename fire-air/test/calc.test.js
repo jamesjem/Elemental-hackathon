@@ -44,3 +44,11 @@ test('summaryText is a plain-Thai record for interview notes', () => {
   assert.equal(s.split('\n').length, 7);
   for (const part of [/ประมาณการ/, /พืช: ข้าว/, /10 ไร่/, /ขายฟางข้าว 0/, /เงินเหลือเข้ากระเป๋าจริง \(วันนี้\): เผา 0 บาท/, /ไม่เผา จ่าย 3,000 บาท/, /3,500 บาท/, /19:10/]) assert.match(s, part);
 });
+
+test('summaryText with no area shows the per-rai numbers, like the screen', () => {
+  const noArea = { ...base, areaRai: 0 };
+  const lines = summaryText('rice', noArea, compareBurn(noArea), new Date('2026-12-05T12:10:00Z')).split('\n');
+  assert.equal(lines[1], 'พืช: ข้าว · ยังไม่ได้ใส่พื้นที่ (ตัวเลขต่อ 1 ไร่)');
+  assert.match(lines[4], /ไม่เผา จ่าย 300 บาท/);
+  assert.match(lines[5], /350 บาท/);
+});

@@ -24,15 +24,19 @@ export function compareBurn(input) {
 export function summaryText(cropKey, input, result, now = new Date()) {
   const crop = CROPS[cropKey];
   const fmt = (n) => num(n).toLocaleString('th-TH');
+  const hasArea = num(input.areaRai) > 0;
+  const shown = hasArea ? result.total : result.perRai; // same rule as the screen
   const line = (group) => FIELDS.filter((f) => f.group === group)
     .map((f) => `${f.short.replaceAll('{residue}', crop.residue)} ${fmt(input[f.key])}`).join(' · ');
   return [
     'สรุปเทียบ เผา กับ ไม่เผา (ประมาณการ)',
-    `พืช: ${crop.label} · พื้นที่ ${fmt(input.areaRai)} ไร่`,
+    hasArea
+      ? `พืช: ${crop.label} · พื้นที่ ${fmt(input.areaRai)} ไร่`
+      : `พืช: ${crop.label} · ยังไม่ได้ใส่พื้นที่ (ตัวเลขต่อ 1 ไร่)`,
     `ถ้าไม่เผา (บาท/ไร่): ${line('noBurn')}`,
     `ถ้าเผา (บาท/ไร่): ${line('burn')}`,
-    `เงินเหลือเข้ากระเป๋าจริง (วันนี้): เผา ${netText(result.total.burnCash)} · ไม่เผา ${netText(result.total.noBurnCash)}`,
-    `เสียทีหลังถ้าเผา: ${bahtText(result.total.burnHiddenLoss)}`,
+    `เงินเหลือเข้ากระเป๋าจริง (วันนี้): เผา ${netText(shown.burnCash)} · ไม่เผา ${netText(shown.noBurnCash)}`,
+    `เสียทีหลังถ้าเผา: ${bahtText(shown.burnHiddenLoss)}`,
     `บันทึกเมื่อ ${thaiTime(now.toISOString())}`,
   ].join('\n');
 }

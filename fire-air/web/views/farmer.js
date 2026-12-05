@@ -123,7 +123,7 @@ export function renderFarmer(root) {
     } else {
       const nodes = [
         head,
-        el('p', { class: 'muted' }, input.areaRai > 0 ? `พื้นที่ ${input.areaRai} ไร่` : 'ต่อ 1 ไร่ (ใส่พื้นที่เพื่อดูยอดรวม)'),
+        el('p', { class: 'muted' }, input.areaRai > 0 ? `พื้นที่ ${input.areaRai.toLocaleString('th-TH')} ไร่` : 'ต่อ 1 ไร่ (ใส่พื้นที่เพื่อดูยอดรวม)'),
         el('h3', {}, 'เงินเหลือเข้ากระเป๋าจริง (วันนี้)'),
         el('div', { class: 'row' }, el('span', {}, 'ถ้าเผา'), el('strong', {}, netText(show.burnCash))),
         el('div', { class: 'row' }, el('span', {}, 'ถ้าไม่เผา'), el('strong', {}, netText(show.noBurnCash))),
