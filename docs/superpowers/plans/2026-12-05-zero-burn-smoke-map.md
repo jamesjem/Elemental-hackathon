@@ -18,8 +18,8 @@
 - Readability (master spec §7.2): base font 18px and nothing below 16px; tap targets at least 56px tall; text-to-background contrast at least 7:1; hero numbers 32px; `font-variant-numeric: tabular-nums` on numbers; connection status always visible in the header.
 - No accounts and no personal data. Saved places live only in `localStorage`. Coordinates sent to Open-Meteo are rounded to 2 decimals (about 1 km).
 - No build step and no runtime npm packages. Leaflet 1.9.4 is vendored under `web/vendor/leaflet/`. Tests use only `node:test`, `node:assert` and Python `unittest`.
-- Every URL inside `web/` is relative, because Pages serves the site under `/Elemental-hackathon/`.
-- Our code never turns strings into HTML (`innerHTML`, `outerHTML`, `insertAdjacentHTML`). Build DOM with `el()` from `web/views/ui.js`.
+- Every URL inside `web/` that points at our own site is relative, because Pages serves the site under `/Elemental-hackathon/`. Third-party URLs (Open-Meteo, OpenStreetMap tiles) stay absolute `https://`.
+- Our code never turns strings into HTML (`innerHTML`, `outerHTML`, `insertAdjacentHTML`). Build DOM with `el()` from `web/views/ui.js`. Leaflet's `divIcon` gets an element built with `el()` (its `html` option accepts an `HTMLElement`). The one HTML string we hand to a library is Leaflet's constant OpenStreetMap attribution.
 - Network timeouts: 8 000 ms for data loaders, 5 000 ms for the service worker's network-first fetch.
 - Git: work on branch `worktree-fire-air-app` inside the worktree `/home/baramee/Elemental-hackathon/.claude/worktrees/fire-air-app` (the repo root for every path in this plan). Never `cd` into `/home/baramee/Elemental-hackathon` itself: that checkout is `main` and is shared with other agents. Stage explicit paths only (`fire-air/…`, `.github/workflows/fire-air.yml`, `docs/superpowers/…`). Never run `git add -A` or `git add .`, because `ether/` belongs to another agent. Each commit message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Pushing, opening a PR and enabling Pages happen only after the user says yes (Task 11).
 - Run commands from `fire-air/` unless a step says otherwise.
@@ -225,11 +225,11 @@ Expected: FAIL with `Cannot find module …/web/lib/geo.js`
 Run: `npm test`
 Expected: PASS, 12 tests, 0 failures
 
-- [ ] **Step 6: Commit, including the spec and this plan**
+- [ ] **Step 6: Commit** (the spec and this plan are already committed)
 
 ```bash
 cd /home/baramee/Elemental-hackathon/.claude/worktrees/fire-air-app
-git add fire-air/package.json fire-air/.gitignore fire-air/web/lib/geo.js fire-air/web/lib/format.js fire-air/test/geo.test.js fire-air/test/format.test.js docs/superpowers/specs/2026-12-05-zero-burn-smoke-map-design.md docs/superpowers/plans/2026-12-05-zero-burn-smoke-map.md
+git add fire-air/package.json fire-air/.gitignore fire-air/web/lib/geo.js fire-air/web/lib/format.js fire-air/test/geo.test.js fire-air/test/format.test.js
 git commit -m "feat(fire-air): geo math and Thai formatting helpers" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
@@ -328,7 +328,7 @@ git commit -m "feat(fire-air): PCD PM2.5 bands and 24-hour mean" -m "Co-Authored
 - Test: `fire-air/test/smoke.test.js`
 
 **Interfaces:**
-- Consumes: `distanceKm`, `bearingDeg`, `angleDiffDeg`, `compassTh` (Task 1); `hoursSince` (Task 1)
+- Consumes: `distanceKm`, `bearingDeg`, `angleDiffDeg`, `compassTh` (Task 1); `hoursSince` (Task 1); `pm25Band` and its `key` (Task 2)
 - Produces:
   - `config.js`: `export const SMOKE_SETTINGS = { radiusKm: 30, sectorDeg: 45, calmKmh: 5, maxFireAgeHours: 12 };`
   - `smokeVerdict({place, fires, fetchedAt, wind, now, settings}) → {level, reason, inRadius, upwind, nearest, windFromDeg}`
@@ -521,7 +521,7 @@ export const POOLING_TIP = { title: 'รวมกลุ่มเพื่อน�
 พืช: ข้าว · พื้นที่ 10 ไร่
 ถ้าไม่เผา (บาท/ไร่): ค่ารถ 300 · ค่าขนส่ง 0 · ขายฟางข้าว 0 · เงินช่วยเหลือ 0
 ถ้าเผา (บาท/ไร่): ค่าใช้จ่าย 0 · ปุ๋ยที่เสีย 350 · เงินที่อาจถูกหัก 0
-เงินเหลือเข้ากระเป๋าวันนี้: เผา 0 บาท · ไม่เผา จ่าย 3,000 บาท
+เงินเหลือเข้ากระเป๋าจริง (วันนี้): เผา 0 บาท · ไม่เผา จ่าย 3,000 บาท
 เสียทีหลังถ้าเผา: 3,500 บาท
 บันทึกเมื่อ 5 ธ.ค. 2569 19:10 น.
 ```
@@ -573,7 +573,7 @@ test('every crop defines every calculator field', () => {
 test('summaryText is a plain-Thai record for interview notes', () => {
   const s = summaryText('rice', base, compareBurn(base), new Date('2026-12-05T12:10:00Z'));
   assert.equal(s.split('\n').length, 7);
-  for (const part of [/ประมาณการ/, /พืช: ข้าว/, /10 ไร่/, /ขายฟางข้าว 0/, /ไม่เผา จ่าย 3,000 บาท/, /3,500 บาท/, /19:10/]) assert.match(s, part);
+  for (const part of [/ประมาณการ/, /พืช: ข้าว/, /10 ไร่/, /ขายฟางข้าว 0/, /เงินเหลือเข้ากระเป๋าจริง \(วันนี้\): เผา 0 บาท/, /ไม่เผา จ่าย 3,000 บาท/, /3,500 บาท/, /19:10/]) assert.match(s, part);
 });
 ```
 
@@ -708,9 +708,9 @@ git commit -m "feat(fire-air): fetch FIRMS hotspots into fires.json" -m "Co-Auth
 **Interfaces:**
 - Consumes: `mean24h` (Task 2); the `fires.json` shape (Task 5)
 - Produces `data.js`. Each loader takes an optional `fetchFn` (default: the global `fetch`) and `timeoutMs = 8000`, passes `{signal}` from an `AbortController` that fires at `timeoutMs` (clear that timer in `finally`, or the test run waits for it), treats a non-2xx status or a body with `error: true` as failure, catches every error and returns `{ok: false}`:
-  - `loadFires(fetchFn, timeoutMs) → {ok: true, fetchedAt, sources, fires} | {ok: false}`: URL `data/fires.json`. Needs `fetchedAt` to be a string and `fires` an array. Drops fires without finite `lat`/`lon` or a string `t`. `sources` defaults to `[]`.
+  - `loadFires(fetchFn, timeoutMs) → {ok: true, fetchedAt, fires, latest} | {ok: false}`: URL `data/fires.json`. Needs `fetchedAt` to be a string and `fires` an array. Drops fires without finite `lat`/`lon` or a string `t`. `latest` is the greatest `t` among the kept fires (same-format UTC ISO strings sort in time order), or `null` when none are kept. The file's `sources` list is a diagnostic for people reading `fires.json`; the loader does not return it.
   - `loadWind(place, fetchFn, timeoutMs) → {ok: true, speedKmh, fromDeg, time} | {ok: false}`: URL `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Asia%2FBangkok`, where lat/lon use `.toFixed(2)`. Needs finite `current.wind_speed_10m` and `current.wind_direction_10m` and a string `current.time`.
-  - `loadPm25(place, fetchFn, timeoutMs) → {ok: true, mean24h, time, isModel: true} | {ok: false}`: URL `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&hourly=pm2_5&past_days=1&forecast_days=1&timezone=Asia%2FBangkok`. The value is `mean24h(hourly.time, hourly.pm2_5, current.time)`; `null` → `{ok: false}`.
+  - `loadPm25(place, fetchFn, timeoutMs) → {ok: true, mean24h, time} | {ok: false}` (always a model value; the views label it): URL `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&hourly=pm2_5&past_days=1&forecast_days=1&timezone=Asia%2FBangkok`. The value is `mean24h(hourly.time, hourly.pm2_5, current.time)`; `null` → `{ok: false}`.
 - Produces `place.js`:
   - `LOCATION_ERRORS = {denied: 'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง', unsupported: 'เครื่องนี้หาตำแหน่งไม่ได้', unavailable: 'หาตำแหน่งไม่สำเร็จ ลองอีกครั้ง', timeout: 'หาตำแหน่งนานเกินไป ลองอีกครั้ง'}`
   - `getPosition(geo = globalThis.navigator?.geolocation, timeoutMs = 15000) → Promise<{ok: true, lat, lon} | {ok: false, reason}>`. Calls `getCurrentPosition` with `{enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 600000}`. Error code 1 → `denied`, 3 → `timeout`, anything else → `unavailable`. Also starts its own guard timer of `2 × timeoutMs` that resolves `timeout`, because a permission prompt the user ignores never calls back. The first outcome wins, and settling clears the guard timer (a leftover 30 s timer would keep the test run waiting).
@@ -752,9 +752,9 @@ test('loadWind fails soft on API errors, bad values, offline and hangs', async (
   assert.deepEqual(await loadWind(place, hang, 50), { ok: false });
 });
 
-test('loadPm25 returns the 24-hour mean as a model value', async () => {
+test('loadPm25 returns the 24-hour mean', async () => {
   const body = { current: { time: '2026-12-05T18:00', pm2_5: 16.6 }, hourly: { time: hours, pm2_5: hours.map(() => 20) } };
-  assert.deepEqual(await loadPm25(place, ok(body)), { ok: true, mean24h: 20, time: '2026-12-05T18:00', isModel: true });
+  assert.deepEqual(await loadPm25(place, ok(body)), { ok: true, mean24h: 20, time: '2026-12-05T18:00' });
 });
 
 test('loadPm25 fails soft when the hours are missing', async () => {
@@ -765,13 +765,17 @@ test('loadPm25 fails soft when the hours are missing', async () => {
 
 test('loadFires keeps valid hotspots and rejects broken files', async () => {
   const good = { fetchedAt: '2026-12-05T11:50:00Z', sources: [], fires: [
+    { lat: 18.9, lon: 99.0, t: '2026-12-04T18:30:00Z', c: 'nominal' },
     { lat: 18.8, lon: 98.95, t: '2026-12-05T00:54:00Z', c: 'high' },
-    { lat: 'x', lon: 98.95, t: '2026-12-05T00:54:00Z', c: 'high' },
+    { lat: 'x', lon: 98.95, t: '2026-12-05T06:00:00Z', c: 'high' },
   ] };
   const r = await loadFires(ok(good));
   assert.equal(r.ok, true);
   assert.equal(r.fetchedAt, '2026-12-05T11:50:00Z');
-  assert.equal(r.fires.length, 1);
+  assert.equal(r.fires.length, 2);
+  assert.equal(r.latest, '2026-12-05T00:54:00Z');
+  assert.equal('sources' in r, false);
+  assert.equal((await loadFires(ok({ fetchedAt: '2026-12-05T11:50:00Z', fires: [] }))).latest, null);
   assert.deepEqual(await loadFires(ok({ fires: 'nope' })), { ok: false });
   assert.deepEqual(await loadFires(fail(404, null)), { ok: false });
 });
@@ -846,7 +850,7 @@ git commit -m "feat(fire-air): data loaders with timeouts and location helpers" 
 - Produces `views/map.js` (every function is a no-op when `map` is `null`):
   - `createMap(container, center, zoom): L.Map | null`: when the global `L` is missing, sets `container.textContent = 'แผนที่โหลดไม่ได้'` and returns `null`. Otherwise creates a map with `{preferCanvas: true}` and an OSM tile layer `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (`maxZoom: 19`, attribution `&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors`).
   - `drawFires(map, fires): L.LayerGroup`: circle markers with radius 4, `color: '#7F1D1D'`, `weight: 1`, `fillColor: '#B91C1C'`, `fillOpacity: 0.85`
-  - `drawSchoolArea(map, place, settings, wind): L.LayerGroup`: a circle of `settings.radiusKm × 1000` m (`color: '#1B5E20'`, `weight: 2`, `fill: false`). When `wind` exists and `wind.speedKmh >= settings.calmKmh`, adds the upwind wedge `sectorPolygon(place, wind.fromDeg, settings.sectorDeg, settings.radiusKm)` (`color/fillColor: '#D97706'`, `fillOpacity: 0.15`, `weight: 1`). Adds a school marker `L.divIcon({className: 'school-pin', html: '🏫', iconSize: [32, 32]})`.
+  - `drawSchoolArea(map, place, settings, wind): L.LayerGroup`: a circle of `settings.radiusKm × 1000` m (`color: '#1B5E20'`, `weight: 2`, `fill: false`). When `wind` exists and `wind.speedKmh >= settings.calmKmh`, adds the upwind wedge `sectorPolygon(place, wind.fromDeg, settings.sectorDeg, settings.radiusKm)` (`color/fillColor: '#D97706'`, `fillOpacity: 0.15`, `weight: 1`). Adds a school marker `L.divIcon({className: 'school-pin', html: el('span', {}, '🏫'), iconSize: [32, 32]})`, building a new `span` on each call.
   - `onMapTap(map, handler)`: calls `handler({lat: e.latlng.lat, lon: e.latlng.lng})` on click
 - Produces views as `renderX(root: HTMLElement): (() => void) | void`; the returned function cleans up, for example by removing the map.
 - Produces router in `app.js`: a `routes` object keyed by `location.hash`, falling back to `renderHome` for unknown or empty hashes. Before each render it calls the previous cleanup and `root.replaceChildren()`. It re-renders on `hashchange` and `fireair:rerender`. It keeps `#net-status` text in sync: `ออนไลน์`, or `ออฟไลน์ · ใช้ข้อมูลที่เก็บไว้` plus class `status--offline`, using `navigator.onLine` and the online/offline events.
@@ -962,19 +966,20 @@ Expected: the header names `Leaflet 1.9.4`.
 Rules:
 - `html` font-size 18px, `--font`; body background `--page` and color `--text`; `main` max-width 40rem, centered, padding 1rem.
 - `.topbar` (brand plus status, background `--primary`, text `--on-primary`) and `.status--offline` (background `--risk-bg`, color `--risk-text`).
-- `.card` (background `--card`, radius 12px, padding 1rem, margin-bottom 1rem) with modifiers `.card--ok`, `.card--watch`, `.card--risk` and `.card--neutral`, which use the matching `-bg` and `-text` pairs.
-- `.hero` (32px, weight 700). `.badge` (small pill on `--watch-bg`/`--watch-text`). `.muted` (`--text-muted`, 16px).
+- `.card` (background `--card`, radius 12px, padding 1rem, margin-bottom 1rem) with modifiers `.card--ok`, `.card--watch` and `.card--risk`, which use the matching `-bg` and `-text` pairs, and `.card--neutral`, which uses `--neutral-bg` with `--text`.
+- `.hero` (32px, weight 700). `.badge` (pill, 16px, on `--watch-bg`/`--watch-text`). `.muted` (`--text-muted`, 16px).
 - `.btn` (min-height `var(--tap)`, font 1rem, radius 10px, border 2px `--primary`, color `--primary`, background `--card`), `.btn--primary` (background `--primary`, color `--on-primary`) and `.btn--big` (block, full width, min-height 64px, 1.2rem). `.btn[aria-pressed="true"]` uses the primary fill; `.btn:disabled` gets opacity 0.5.
 - `.choices` (flex row with gap). `.field label` (block, weight 600). `input`/`textarea` (min-height `var(--tap)`, font 1rem, full width, border 2px `--text-muted`).
 - `.row` (flex, space-between). `.swatch` (24px square, 1px `--text` border, inline-block). `.map` (height 320px, radius 12px). `.school-pin` (font-size 28px).
 - `.sources` (16px, `--text-muted`, padding 1rem). `:focus-visible` gets a 3px outline in `--accent`. Numbers (`.hero`, `.row`, `input`) use `font-variant-numeric: tabular-nums`.
+- Leaflet overrides, because the vendored `leaflet.css` stays unmodified: `.leaflet-control-attribution` 16px on `--card`, its links in `--primary`; `.leaflet-bar a` 56×56px with `line-height: 56px` and font 28px.
 
 - [ ] **Step 6: Write `views/ui.js`, `views/map.js`, `views/home.js` and `app.js`** (routes: `''` and `'#/'` → `renderHome`).
 
 `renderHome(root)` renders, in order:
 1. `h1` `ควันวันนี้`, then `p.muted` `ไฟจากไร่ → ควันลอยตามลม → ถึงบ้านและโรงเรียน`.
 2. `card('จุดความร้อนจากดาวเทียม')` with `aria-live="polite"`, first showing `กำลังโหลด…`. After `loadFires()`:
-   - ok: `.hero` with the count; the line `จุดความร้อนที่ดาวเทียมเห็นใน 24 ชม. (ไทยและประเทศใกล้เคียง)`; a muted line `ดาวเทียมผ่านล่าสุด ${thaiTime(latest)} (${ageText(latest)})`, where `latest` is the max `t`, or `อัปเดตเมื่อ ${thaiTime(fetchedAt)}` when there are no fires. When `hoursSince(fetchedAt) > SMOKE_SETTINGS.maxFireAgeHours`, add a `.card--risk` paragraph `ข้อมูลนี้เก่ากว่า ${maxFireAgeHours} ชม. อาจไม่ตรงกับตอนนี้`.
+   - ok: `.hero` with the count; the line `จุดความร้อนที่ดาวเทียมเห็นใน 24 ชม. (ไทยและประเทศใกล้เคียง)`; a muted line `ดาวเทียมผ่านล่าสุด ${thaiTime(latest)} (${ageText(latest)})`, using `latest` from the `loadFires` result, or `อัปเดตเมื่อ ${thaiTime(fetchedAt)}` when there are no fires. When `hoursSince(fetchedAt) > SMOKE_SETTINGS.maxFireAgeHours`, add a `.card--risk` paragraph `ข้อมูลนี้เก่ากว่า ${maxFireAgeHours} ชม. อาจไม่ตรงกับตอนนี้`.
    - not ok: `ข้อมูลไม่พร้อม`, then a muted `ยังโหลดข้อมูลจุดความร้อนไม่ได้`.
 3. Two `a.btn.btn--big` links: `#/farmer` `ฉันเป็นเกษตรกร` and `#/school` `ฉันดูแลโรงเรียน`.
 4. `div.map` with `aria-label="แผนที่จุดความร้อน"`, using `createMap(div, {lat: 13.0, lon: 101.0}, 5)` and `drawFires` once loaded. Below it, a muted note: `จุดความร้อนคือที่ที่ดาวเทียมเห็นความร้อนสูง อาจเป็นไฟจากการเผา ไฟป่า หรือโรงงาน`.
@@ -1016,7 +1021,7 @@ git commit -m "feat(fire-air): app shell, design tokens and home hotspot map" -m
 - [ ] **Step 2: Implement the dashboard**, shown when a place is saved:
   - `h1` is the place name, or `โรงเรียนของฉัน`, followed by a `.btn` `เปลี่ยนตำแหน่ง`.
   - Four cards, each `aria-live="polite"` and starting at `กำลังโหลด…`, filled after `Promise.all([loadFires(), loadWind(place), loadPm25(place)])`. The verdict uses `fires.ok ? fires.fires : null`, `fires.ok ? fires.fetchedAt : null`, wind `{speedKmh, fromDeg}` or `null`, and `now = new Date()`.
-    1. `ควันจะมาทางโรงเรียนไหม`: the `smokeMessage` title in `strong`, then the detail. The card modifier is chosen by level: likely → `card--risk`, watch → `card--watch`, clear → `card--ok`, unknown → `card--neutral`. When fires loaded, add a muted line `ข้อมูลดาวเทียม ${ageText(latest ?? fetchedAt)}`.
+    1. `ควันจะมาทางโรงเรียนไหม`: the `smokeMessage` title in `strong`, then the detail. The card modifier is chosen by level: likely → `card--risk`, watch → `card--watch`, clear → `card--ok`, unknown → `card--neutral`. When fires loaded, add a muted line `ข้อมูลดาวเทียม ${ageText(latest ?? fetchedAt)}`, where `latest` and `fetchedAt` come from the `loadFires` result.
     2. `ฝุ่น PM2.5`: `.hero` `${mean24h} µg/m³`, a `.swatch` with `style="background:${band.color}"` and the `band.label`, then a muted line `เฉลี่ย 24 ชม. · ค่าประมาณจากแบบจำลอง ไม่ใช่เครื่องวัดจริง · ข้อมูลเวลา ${clockText(time)}`. On failure: `ข้อมูลไม่พร้อม`.
     3. `คำแนะนำเบื้องต้น`: `schoolAdvice(band, verdict.level)`.
     4. `ลม`: when calm, `ลมนิ่ง (${Math.round(speed)} กม./ชม.)`; otherwise `ลมพัดมาจากทิศ${compassTh(fromDeg)} ${Math.round(speed)} กม./ชม.`; then a muted `ข้อมูลเวลา ${clockText(time)}`. On failure: `ข้อมูลไม่พร้อม`.
@@ -1043,12 +1048,12 @@ git commit -m "feat(fire-air): school smoke dashboard with map" -m "Co-Authored-
 - Modify: `fire-air/web/app.js` (route `'#/farmer'` → `renderFarmer`)
 
 **Interfaces:**
-- Consumes: `CROPS`, `FIELDS`, `DEFAULTS_NOTE`, `ALTERNATIVES`, `POOLING_TIP` (Task 4); `compareBurn`, `summaryText` (Task 4); `parseNumber`, `bahtText`, `netText`, `compassTh` (Task 1); `loadWind`, `loadPm25`, `getPosition`, `loadPlace`, `savePlace`, `LOCATION_ERRORS` (Task 6); `pm25Band` (Task 2); `SMOKE_SETTINGS.calmKmh` (Task 3); `el`, `card` (Task 7)
+- Consumes: `CROPS`, `FIELDS`, `DEFAULTS_NOTE`, `ALTERNATIVES`, `POOLING_TIP` (Task 4); `compareBurn`, `summaryText` (Task 4); `parseNumber`, `bahtText`, `netText`, `compassTh`, `clockText` (Task 1); `loadWind`, `loadPm25`, `getPosition`, `loadPlace`, `savePlace`, `LOCATION_ERRORS` (Task 6); `pm25Band` (Task 2); `SMOKE_SETTINGS.calmKmh` (Task 3); `el`, `card` (Task 7)
 - Produces: `renderFarmer(root): () => void`. The storage key is `'fireair.farm'`. Calculator inputs are never saved, because each interview starts fresh.
 
 - [ ] **Step 1: Implement the calculator**
   - `h1` `เทียบเงิน: เผา กับ ไม่เผา`.
-  - `.choices` with one `.btn` per crop (`aria-pressed`) in order rice, cane, maize; rice is the default. Changing crop resets the inputs to that crop's defaults and keeps the area.
+  - `.choices` with one `.btn` per crop (`aria-pressed`) in order rice, cane, maize; rice is the default. Changing crop resets the inputs to that crop's defaults and keeps the area. Set `aria-pressed` with `String(isSelected)`, because `el()` skips `false`. To reset a field, rebuild it or assign `input.value`: `el()` sets `value` as an attribute, which does not clear what the user typed.
   - A field `พื้นที่ (ไร่)` (empty by default).
   - A `p.card.card--watch` showing `DEFAULTS_NOTE`.
   - Two fieldsets, `ถ้าไม่เผา` (group `noBurn`) and `ถ้าเผา` (group `burn`). Each field from `FIELDS` gets a label `${label with {residue} replaced} (บาท/ไร่)`, an input with `type="text" inputmode="decimal" autocomplete="off"` whose value is the default, and a muted hint when one exists. Every `input` event recomputes `compareBurn` from the `parseNumber` values.
@@ -1064,8 +1069,8 @@ git commit -m "feat(fire-air): school smoke dashboard with map" -m "Co-Authored-
 - [ ] **Step 2: Implement the weather card** `อากาศที่ไร่ตอนนี้`
   - With no saved farm, show a `.btn` `ใช้ตำแหน่งตอนนี้`. It calls `getPosition()`, then `savePlace` and loads the weather. On failure, show `LOCATION_ERRORS[reason]`.
   - With a farm, use `Promise.all([loadWind(farm), loadPm25(farm)])`:
-    - Calm wind (`speedKmh < calmKmh`): `วันนี้ลมนิ่ง ควันจะค้างอยู่ใกล้บ้านและหมู่บ้าน`. Other wind: `ลมพัดไปทางทิศ${compassTh(fromDeg + 180)} ถ้ามีควันจะลอยไปทางนั้น`.
-    - PM2.5: `ฝุ่น PM2.5 เฉลี่ย 24 ชม. ${mean24h} µg/m³ (${band.label}) · ค่าจากแบบจำลอง`.
+    - Calm wind (`speedKmh < calmKmh`): `วันนี้ลมนิ่ง ถ้าเผา ควันมีโอกาสค้างอยู่ใกล้บ้านและหมู่บ้าน`. Other wind: `ลมพัดไปทางทิศ${compassTh(fromDeg + 180)} ถ้าเผา ควันมีโอกาสลอยไปทางนั้น`. Then a muted `ข้อมูลเวลา ${clockText(time)}`.
+    - PM2.5: `ฝุ่น PM2.5 เฉลี่ย 24 ชม. ${mean24h} µg/m³ (${band.label}) · ค่าจากแบบจำลอง`, then a muted `ข้อมูลเวลา ${clockText(time)}`.
     - Each failure shows `ข้อมูลไม่พร้อม`.
     - A `.btn` `เปลี่ยนเป็นตำแหน่งตอนนี้` runs geolocation again.
 - [ ] **Step 3: Add the route and run** `npm test`. Expected: PASS.
@@ -1099,6 +1104,8 @@ git commit -m "feat(fire-air): farmer burn vs no-burn page with farm weather" -m
     - fetch: handle only same-origin `GET` requests (cross-origin requests to Open-Meteo and OSM tiles pass through untouched) with this logic:
 
 ```js
+const rejectAfter = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
+
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   const network = fetch(request).then((res) => { if (res.ok) cache.put(request, res.clone()); return res; });
