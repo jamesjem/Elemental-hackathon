@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1B5E20">
+  <title>ควันไปไหน</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">ควันไปไหน</a>
+    <span id="net-status" class="status" role="status"></span>
+  </header>
+  <main id="view"></main>
+  <footer class="sources">
+    ที่มาข้อมูล: จุดความร้อน NASA FIRMS · ลมและฝุ่น (ค่าจากแบบจำลอง) Open-Meteo / Copernicus CAMS ·
+    แผนที่ © OpenStreetMap contributors · เกณฑ์สี PM2.5 กรมควบคุมมลพิษ (1 มิ.ย. 2566)
+  </footer>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
