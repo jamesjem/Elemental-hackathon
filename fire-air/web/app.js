@@ -1,10 +1,12 @@
 // App shell: a hash router for the pages and the connection status in the top bar.
 import { renderHome } from './views/home.js';
+import { renderSchool } from './views/school.js';
 
 // Keyed by location.hash. An empty or unknown hash shows the home page.
 const routes = {
   '': renderHome,
   '#/': renderHome,
+  '#/school': renderSchool,
 };
 
 const root = document.getElementById('view');
