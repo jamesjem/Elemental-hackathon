@@ -34,6 +34,8 @@ test('thaiTime shows Bangkok time and the Thai year on any device', () => {
 
 test('clockText reads Open-Meteo local times', () => {
   assert.equal(clockText('2026-12-05T18:30'), '18:30 น.');
+  assert.equal(clockText('bad'), '');
+  assert.equal(clockText(undefined), '');
 });
 
 test('hoursSince and ageText', () => {
@@ -41,6 +43,8 @@ test('hoursSince and ageText', () => {
   assert.equal(hoursSince('2026-12-05T09:00:00Z', now), 3);
   assert.equal(hoursSince('not a date', now), Infinity);
   assert.equal(hoursSince(null, now), Infinity);
+  assert.equal(ageText('not a date', now), 'ไม่ทราบเวลา');
+  assert.equal(ageText(null, now), 'ไม่ทราบเวลา');
   assert.equal(ageText('2026-12-05T11:59:40Z', now), 'เมื่อสักครู่');
   assert.equal(ageText('2026-12-05T12:30:00Z', now), 'เมื่อสักครู่');
   assert.equal(ageText('2026-12-05T11:15:00Z', now), '45 นาทีที่แล้ว');

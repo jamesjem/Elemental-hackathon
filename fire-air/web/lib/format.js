@@ -36,7 +36,9 @@ export function thaiTime(isoUtc) {
 }
 
 export function clockText(localIso) {
-  return String(localIso).slice(11, 16) + ' น.';
+  if (typeof localIso !== 'string') return '';
+  const m = /T(\d{2}:\d{2})/.exec(localIso);
+  return m ? m[1] + ' น.' : '';
 }
 
 export function hoursSince(isoUtc, now = new Date()) {
@@ -47,8 +49,10 @@ export function hoursSince(isoUtc, now = new Date()) {
 }
 
 export function ageText(isoUtc, now = new Date()) {
-  const minutes = Math.floor(hoursSince(isoUtc, now) * 60);
-  if (!(minutes >= 1)) return 'เมื่อสักครู่';
+  const hours = hoursSince(isoUtc, now);
+  if (!Number.isFinite(hours)) return 'ไม่ทราบเวลา';
+  const minutes = Math.floor(hours * 60);
+  if (minutes < 1) return 'เมื่อสักครู่';
   if (minutes < 60) return `${minutes} นาทีที่แล้ว`;
   if (minutes < 48 * 60) return `${Math.floor(minutes / 60)} ชม.ที่แล้ว`;
   return `${Math.floor(minutes / 1440)} วันที่แล้ว`;
