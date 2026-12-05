@@ -52,3 +52,7 @@ test('precache.json lists exactly the app files', () => {
   const expected = webFiles({ withVendor: true }).filter((p) => p !== 'sw.js' && p !== 'precache.json').sort();
   assert.deepEqual(list.filter((p) => p !== './').sort(), expected);
 });
+
+test('the page shows a loading line until the first view renders', () => {
+  assert.match(readFileSync(join(WEB, 'index.html'), 'utf8'), /<main id="view"><p class="muted">กำลังโหลด…<\/p><\/main>/);
+});

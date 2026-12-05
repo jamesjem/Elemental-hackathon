@@ -19,19 +19,34 @@ self.addEventListener('activate', (event) => {
 
 const rejectAfter = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
 
-async function networkFirst(request) {
+async function cachedOrNetwork(request, network) {
   const cache = await caches.open(CACHE);
-  const network = fetch(request).then((res) => { if (res.ok) cache.put(request, res.clone()); return res; });
-  network.catch(() => {});                       // the timeout may win the race
+  return (await cache.match(request, { ignoreSearch: true })) ?? network;
+}
+
+// Only the hotspot file must be fresh; waiting for it is capped so weak signal cannot stall the page.
+async function networkFirst(request, network) {
   try {
     return await Promise.race([network, rejectAfter(NETWORK_TIMEOUT_MS)]);
   } catch {
-    return (await cache.match(request, { ignoreSearch: true })) ?? network;
+    return cachedOrNetwork(request, network);
   }
 }
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(networkFirst(request));
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const network = fetch(request);
+  network.catch(() => {});                       // the cache or the timeout may win
+  // Keep a copy for next time; clone before anything else reads the body.
+  event.waitUntil(
+    network
+      .then((res) => (res.ok ? res.clone() : null))
+      .then(async (copy) => { if (copy) await (await caches.open(CACHE)).put(request, copy); })
+      .catch(() => {}),
+  );
+  event.respondWith(url.pathname.endsWith('/data/fires.json')
+    ? networkFirst(request, network)
+    : cachedOrNetwork(request, network));
 });
