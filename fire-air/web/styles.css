@@ -273,6 +273,10 @@ legend {
 
 /* ---- Forms ---- */
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;

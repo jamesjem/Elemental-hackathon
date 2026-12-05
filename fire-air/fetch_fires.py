@@ -21,6 +21,8 @@ SOURCES = [
 ]
 REQUIRED = ("latitude", "longitude", "acq_date", "acq_time", "confidence")
 KEEP = ("nominal", "high")
+# FIRMS writes confidence as a word, or as n/h/l in some files.
+CONFIDENCE = {"n": "nominal", "nominal": "nominal", "h": "high", "high": "high", "l": "low", "low": "low"}
 
 
 def parse_firms_csv(text):
@@ -36,12 +38,12 @@ def parse_firms_csv(text):
     for row in reader:
         rows += 1
         try:
-            confidence = row["confidence"].strip().lower()
+            confidence = CONFIDENCE[row["confidence"].strip().lower()]
             lat = float(row["latitude"])
             lon = float(row["longitude"])
             when = datetime.strptime(
                 row["acq_date"].strip() + row["acq_time"].strip().zfill(4), "%Y-%m-%d%H%M")
-        except (ValueError, AttributeError, TypeError):
+        except (ValueError, AttributeError, TypeError, KeyError):
             continue  # malformed row
         parsed += 1
         if confidence not in KEEP:

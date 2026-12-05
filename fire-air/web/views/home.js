@@ -38,7 +38,7 @@ export function renderHome(root) {
 
   root.append(
     el('h1', {}, 'ควันวันนี้'),
-    el('p', { class: 'muted' }, 'ไฟจากไร่ → ควันลอยตามลม → ถึงบ้านและโรงเรียน'),
+    el('p', { class: 'muted' }, 'ไฟจากไร่ → ควันลอยตามลม → ถึงบ้านและ', el('span', { class: 'nowrap' }, 'โรงเรียน')),
     hotspots,
     el('a', { class: 'btn btn--big', href: '#/farmer' }, 'ฉันเป็นเกษตรกร'),
     el('a', { class: 'btn btn--big', href: '#/school' }, 'ฉันดูแลโรงเรียน'),

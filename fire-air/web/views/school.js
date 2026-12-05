@@ -70,6 +70,8 @@ function renderPicker(root, saved) {
     choose(point);
   });
 
+  if (saved) choose(saved); // editing: show the saved pin and allow saving a name-only change
+
   useBtn.addEventListener('click', () => {
     useBtn.disabled = true;
     useBtn.textContent = 'กำลังหาตำแหน่ง…';
@@ -120,10 +122,9 @@ function pmCardLines(pm, band) {
 
 function windCardLines(wind) {
   if (!wind.ok) return [el('p', {}, el('strong', {}, 'ข้อมูลไม่พร้อม'))];
-  const speed = Math.round(wind.speedKmh);
   const text = wind.speedKmh < SMOKE_SETTINGS.calmKmh
-    ? `ลมนิ่ง (${speed} กม./ชม.)`
-    : `ลมพัดมาจากทิศ${compassTh(wind.fromDeg)} ${speed} กม./ชม.`;
+    ? `ลมนิ่ง (${Math.floor(wind.speedKmh)} กม./ชม.)` // floor, so 4.6 never reads as 5 beside the 5 km/h threshold
+    : `ลมพัดมาจากทิศ${compassTh(wind.fromDeg)} ${Math.round(wind.speedKmh)} กม./ชม.`;
   return [el('p', {}, text), el('p', { class: 'muted' }, `ข้อมูลเวลา ${clockText(wind.time)}`)];
 }
 
@@ -172,7 +173,7 @@ function renderDashboard(root, place) {
     adviceCard.querySelector('p').replaceWith(el('p', {}, schoolAdvice(band, verdict.level)));
     windCard.querySelector('p').replaceWith(...windCardLines(wind));
 
-    if (fires.ok) drawFires(map, fires.fires);
+    if (fires.ok && verdict.reason !== 'stale') drawFires(map, fires.fires);
     drawSchoolArea(map, place, SMOKE_SETTINGS, windForVerdict);
   });
 

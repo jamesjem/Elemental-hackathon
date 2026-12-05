@@ -32,13 +32,13 @@ const bangkokFormat = new Intl.DateTimeFormat('th-TH', {
 export function thaiTime(isoUtc) {
   const d = new Date(isoUtc);
   if (Number.isNaN(d.getTime())) return '';
-  return bangkokFormat.format(d) + ' น.';
+  return bangkokFormat.format(d) + '\u00a0น.';
 }
 
 export function clockText(localIso) {
   if (typeof localIso !== 'string') return '';
   const m = /T(\d{2}:\d{2})/.exec(localIso);
-  return m ? m[1] + ' น.' : '';
+  return m ? m[1] + '\u00a0น.' : '';
 }
 
 export function hoursSince(isoUtc, now = new Date()) {

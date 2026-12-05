@@ -28,12 +28,12 @@ test('thaiTime shows Bangkok time and the Thai year on any device', () => {
   const s = thaiTime('2026-12-05T06:54:00Z');
   assert.ok(s.includes('13:54'), s);
   assert.ok(s.includes('2569'), s);
-  assert.ok(s.endsWith(' น.'), s);
+  assert.ok(s.endsWith('\u00a0น.'), s);
   assert.equal(thaiTime('not a date'), '');
 });
 
 test('clockText reads Open-Meteo local times', () => {
-  assert.equal(clockText('2026-12-05T18:30'), '18:30 น.');
+  assert.equal(clockText('2026-12-05T18:30'), '18:30\u00a0น.');
   assert.equal(clockText('bad'), '');
   assert.equal(clockText(undefined), '');
 });

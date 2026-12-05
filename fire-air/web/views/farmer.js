@@ -105,7 +105,7 @@ export function renderFarmer(root) {
         return el(
           'div',
           { class: 'field' },
-          el('label', { for: input.id }, `${f.label.replaceAll('{residue}', residue)} (บาท/ไร่)`),
+          el('label', { for: input.id }, `${f.label.replaceAll('{residue}', residue)}\u00a0`, el('span', { class: 'nowrap' }, '(บาท/ไร่)')),
           input,
           f.hint ? el('p', { class: 'muted' }, f.hint) : null,
         );

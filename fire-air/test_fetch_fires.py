@@ -26,6 +26,22 @@ class ParseTest(unittest.TestCase):
             {"lat": 18.8, "lon": 98.95, "t": "2026-12-05T00:54:00Z", "c": "high"},
         ])
 
+    def test_short_confidence_labels_are_normalised(self):
+        rows = HEADER + (
+            "18.8,98.95,340.0,0.4,0.4,2026-12-05,0054,N21,n,2.0NRT,296.0,9.1,N\n"
+            "18.9,99.05,340.0,0.4,0.4,2026-12-05,0100,N21,h,2.0NRT,296.0,9.1,N\n"
+            "19.0,99.15,340.0,0.4,0.4,2026-12-05,0110,N21,l,2.0NRT,296.0,9.1,N\n"
+        )
+        self.assertEqual([f["c"] for f in parse_firms_csv(rows)], ["nominal", "high"])
+
+    def test_only_unknown_confidence_labels_raise(self):
+        rows = HEADER + (
+            "18.8,98.95,340.0,0.4,0.4,2026-12-05,0054,N21,weird,2.0NRT,296.0,9.1,N\n"
+            "18.9,99.05,340.0,0.4,0.4,2026-12-05,0100,N21,,2.0NRT,296.0,9.1,N\n"
+        )
+        with self.assertRaises(ValueError):
+            parse_firms_csv(rows)
+
     def test_header_only_file_counts_as_an_outage(self):
         with self.assertRaises(ValueError):
             parse_firms_csv(HEADER)
