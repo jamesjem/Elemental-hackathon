@@ -4,7 +4,7 @@ import { SMOKE_SETTINGS } from '../lib/config.js';
 import { loadFires, loadPm25, loadWind } from '../lib/data.js';
 import { ageText, clockText } from '../lib/format.js';
 import { compassTh } from '../lib/geo.js';
-import { LOCATION_ERRORS, getPosition, loadPlace, savePlace } from '../lib/place.js';
+import { LOCATION_ERRORS, deviceStorage, getPosition, loadPlace, savePlace } from '../lib/place.js';
 import { pm25Band } from '../lib/pm25.js';
 import { schoolAdvice, smokeMessage, smokeVerdict } from '../lib/smoke.js';
 import { createMap, drawFires, drawSchoolArea, onMapTap } from './map.js';
@@ -18,16 +18,8 @@ const LEVEL_CARD = { likely: 'card--risk', watch: 'card--watch', clear: 'card--o
 // Set by "เปลี่ยนตำแหน่ง", cleared on save or cancel.
 let editing = false;
 
-function storage() {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return null; // some browsers throw just for touching localStorage
-  }
-}
-
 function currentPlace() {
-  const s = storage();
+  const s = deviceStorage();
   return s ? loadPlace(s, STORAGE_KEY) : null;
 }
 
@@ -93,7 +85,7 @@ function renderPicker(root, saved) {
 
   saveBtn.addEventListener('click', () => {
     if (!chosen) return;
-    const s = storage();
+    const s = deviceStorage();
     const ok = s ? savePlace(s, STORAGE_KEY, { name: nameInput.value.trim(), lat: chosen.lat, lon: chosen.lon }) : false;
     if (!ok) {
       showNotice('บันทึกตำแหน่งไม่ได้ เบราว์เซอร์นี้ไม่ให้เก็บข้อมูลในเครื่อง');

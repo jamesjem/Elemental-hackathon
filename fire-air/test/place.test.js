@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getPosition, loadPlace, savePlace } from '../web/lib/place.js';
+import { deviceStorage, getPosition, loadPlace, savePlace } from '../web/lib/place.js';
 
 const memoryStorage = () => {
   const m = new Map();
@@ -34,4 +34,10 @@ test('places round-trip through storage and bad data is ignored', () => {
   assert.deepEqual(loadPlace(s, 'no-name'), { name: '', lat: 18.79, lon: 98.99 });
   const full = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
   assert.equal(savePlace(full, 'k', { lat: 1, lon: 1 }), false);
+});
+
+test('deviceStorage returns null when storage access throws', () => {
+  assert.equal(deviceStorage(() => { throw new Error('blocked'); }), null);
+  const fake = memoryStorage();
+  assert.equal(deviceStorage(() => fake), fake);
 });

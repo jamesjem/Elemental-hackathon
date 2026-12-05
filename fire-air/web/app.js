@@ -1,4 +1,5 @@
 // App shell: a hash router for the pages and the connection status in the top bar.
+import { renderFarmer } from './views/farmer.js';
 import { renderHome } from './views/home.js';
 import { renderSchool } from './views/school.js';
 
@@ -7,6 +8,7 @@ const routes = {
   '': renderHome,
   '#/': renderHome,
   '#/school': renderSchool,
+  '#/farmer': renderFarmer,
 };
 
 const root = document.getElementById('view');

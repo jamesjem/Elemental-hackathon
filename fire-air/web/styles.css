@@ -166,6 +166,10 @@ legend {
   margin-bottom: 0;
 }
 
+.card > h3:first-child {
+  margin-top: 0;
+}
+
 .card .card {
   box-shadow: none;
 }

@@ -41,6 +41,15 @@ export function getPosition(geo = globalThis.navigator?.geolocation, timeoutMs =
   });
 }
 
+// Some browsers throw just for touching localStorage; give null instead.
+export function deviceStorage(get = () => globalThis.localStorage) {
+  try {
+    return get();
+  } catch {
+    return null;
+  }
+}
+
 export function loadPlace(storage, key) {
   try {
     const raw = storage.getItem(key);
