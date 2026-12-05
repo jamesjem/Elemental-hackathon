@@ -1,0 +1,96 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { smokeVerdict, smokeMessage, schoolAdvice } from '../web/lib/smoke.js';
+import { destinationPoint } from '../web/lib/geo.js';
+import { pm25Band } from '../web/lib/pm25.js';
+import { SMOKE_SETTINGS as S } from '../web/lib/config.js';
+
+const school = { lat: 18.79, lon: 98.99 };
+const now = new Date('2026-12-05T12:00:00Z');
+const fireAt = (bearing, km) => ({ ...destinationPoint(school, bearing, km), t: '2026-12-05T06:00:00Z', c: 'nominal' });
+const verdict = (fires, wind, fetchedAt = '2026-12-05T10:00:00Z') =>
+  smokeVerdict({ place: school, fires, fetchedAt, wind, now, settings: S });
+
+test('settings are the spec defaults', () => {
+  assert.deepEqual(S, { radiusKm: 30, sectorDeg: 45, calmKmh: 5, maxFireAgeHours: 12 });
+});
+
+test('fire upwind within radius → likely', () => {
+  const v = verdict([fireAt(10, 12)], { speedKmh: 8, fromDeg: 0 });
+  assert.equal(v.level, 'likely');
+  assert.equal(v.reason, 'upwind');
+  assert.equal(v.upwind, 1);
+  assert.equal(v.inRadius, 1);
+  assert.equal(Math.round(v.nearest.distanceKm), 12);
+});
+
+test('upwind sector wraps around north', () => {
+  assert.equal(verdict([fireAt(340, 12)], { speedKmh: 8, fromDeg: 20 }).level, 'likely');
+});
+
+test('fire downwind → watch', () => {
+  const v = verdict([fireAt(180, 12)], { speedKmh: 8, fromDeg: 0 });
+  assert.deepEqual([v.level, v.reason], ['watch', 'not-upwind']);
+});
+
+test('calm wind with a nearby fire → watch (calm)', () => {
+  const v = verdict([fireAt(180, 12)], { speedKmh: 3, fromDeg: 0 });
+  assert.deepEqual([v.level, v.reason], ['watch', 'calm']);
+});
+
+test('nearby fire without wind data → watch (no-wind)', () => {
+  const v = verdict([fireAt(10, 12)], null);
+  assert.deepEqual([v.level, v.reason], ['watch', 'no-wind']);
+});
+
+test('only far fires → clear, nearest still reported', () => {
+  const v = verdict([fireAt(10, 85)], { speedKmh: 8, fromDeg: 0 });
+  assert.equal(v.level, 'clear');
+  assert.equal(v.inRadius, 0);
+  assert.equal(Math.round(v.nearest.distanceKm), 85);
+});
+
+test('no fires at all → clear with no nearest', () => {
+  const v = verdict([], { speedKmh: 8, fromDeg: 0 });
+  assert.equal(v.level, 'clear');
+  assert.equal(v.nearest, null);
+});
+
+test('stale hotspot data is never reported as clear', () => {
+  const v = verdict([], { speedKmh: 8, fromDeg: 0 }, '2026-12-04T20:00:00Z');
+  assert.deepEqual([v.level, v.reason], ['unknown', 'stale']);
+  assert.equal(verdict([], { speedKmh: 8, fromDeg: 0 }, null).reason, 'stale');
+});
+
+test('missing hotspot data → unknown (no-data)', () => {
+  assert.deepEqual([verdict(null, null).level, verdict(null, null).reason], ['unknown', 'no-data']);
+});
+
+test('messages never sound certain', () => {
+  const cases = [
+    verdict([fireAt(10, 12)], { speedKmh: 8, fromDeg: 0 }),
+    verdict([fireAt(180, 12)], { speedKmh: 8, fromDeg: 0 }),
+    verdict([fireAt(180, 12)], { speedKmh: 3, fromDeg: 0 }),
+    verdict([fireAt(10, 12)], null),
+    verdict([fireAt(10, 85)], { speedKmh: 8, fromDeg: 0 }),
+    verdict([], { speedKmh: 8, fromDeg: 0 }),
+    verdict([], null, null),
+    verdict(null, null),
+  ];
+  for (const v of cases) {
+    const m = smokeMessage(v, S);
+    assert.ok(m.title && m.detail, v.reason);
+    assert.ok(!/แน่นอน|แน่ๆ/.test(m.title + m.detail), m.title);
+  }
+  assert.match(smokeMessage(cases[0], S).title, /มีโอกาส/);
+  assert.match(smokeMessage(cases[0], S).detail, /ทิศเหนือ/);
+  assert.match(smokeMessage(cases[4], S).detail, /ใกล้สุดห่าง 85 กม\. ทางทิศเหนือ/);
+});
+
+test('schoolAdvice follows the PM2.5 band and adds a smoke heads-up', () => {
+  assert.equal(schoolAdvice(pm25Band(50), 'clear'), pm25Band(50).advice);
+  assert.match(schoolAdvice(pm25Band(10), 'likely'), /มีโอกาสที่ควันจะมา/);
+  assert.equal(schoolAdvice(pm25Band(80), 'likely'), pm25Band(80).advice);
+  assert.match(schoolAdvice(null, 'likely'), /เตรียมหน้ากาก/);
+  assert.match(schoolAdvice(null, 'unknown'), /Air4Thai/);
+});
