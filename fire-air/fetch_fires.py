@@ -1,0 +1,104 @@
+"""Download NASA FIRMS VIIRS hotspots and write web/data/fires.json.
+
+FIRMS CSV files send no CORS header, so the browser cannot read them. A
+scheduled job runs this script and the site reads the JSON instead.
+"""
+import csv
+import http.client
+import io
+import json
+import os
+import sys
+import urllib.request
+from datetime import datetime, timezone
+
+BBOX = (4.5, 21.5, 96.0, 107.0)  # lat min, lat max, lon min, lon max
+BASE = "https://firms.modaps.eosdis.nasa.gov/data/active_fire"
+SOURCES = [
+    ("NOAA-20 VIIRS", BASE + "/noaa-20-viirs-c2/csv/J1_VIIRS_C2_SouthEast_Asia_24h.csv"),
+    ("NOAA-21 VIIRS", BASE + "/noaa-21-viirs-c2/csv/J2_VIIRS_C2_SouthEast_Asia_24h.csv"),
+    ("Suomi NPP VIIRS", BASE + "/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_SouthEast_Asia_24h.csv"),
+]
+REQUIRED = ("latitude", "longitude", "acq_date", "acq_time", "confidence")
+KEEP = ("nominal", "high")
+
+
+def parse_firms_csv(text):
+    reader = csv.DictReader(io.StringIO(text))
+    fields = reader.fieldnames or []
+    missing = [name for name in REQUIRED if name not in fields]
+    if missing:
+        raise ValueError("FIRMS CSV header lacks: " + ", ".join(missing))
+    lat_min, lat_max, lon_min, lon_max = BBOX
+    fires = []
+    rows = 0
+    for row in reader:
+        rows += 1
+        try:
+            confidence = row["confidence"].strip().lower()
+            if confidence not in KEEP:
+                continue
+            lat = float(row["latitude"])
+            lon = float(row["longitude"])
+            if not (lat_min <= lat <= lat_max and lon_min <= lon <= lon_max):
+                continue
+            when = datetime.strptime(
+                row["acq_date"].strip() + row["acq_time"].strip().zfill(4), "%Y-%m-%d%H%M")
+        except (ValueError, AttributeError, TypeError):
+            continue  # malformed row
+        fires.append({
+            "lat": round(lat, 4),
+            "lon": round(lon, 4),
+            "t": when.strftime("%Y-%m-%dT%H:%M:00Z"),
+            "c": confidence,
+        })
+    if rows == 0:
+        raise ValueError("FIRMS CSV has no data rows (outage)")
+    return fires
+
+
+def build_payload(results, fetched_at):
+    sources = []
+    fires = []
+    for name, found in results:
+        ok = found is not None
+        sources.append({"name": name, "ok": ok, "count": len(found) if ok else 0})
+        if ok:
+            fires.extend(found)
+    return {
+        "fetchedAt": fetched_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sources": sources,
+        "fires": fires,
+    }
+
+
+def fetch_text(url, timeout=60.0):
+    request = urllib.request.Request(url, headers={"User-Agent": "fire-air-hackathon/1.0"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read().decode("utf-8")
+
+
+def main(argv):
+    default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "data", "fires.json")
+    out = argv[1] if len(argv) > 1 else default
+    results = []
+    for name, url in SOURCES:
+        try:
+            results.append((name, parse_firms_csv(fetch_text(url))))
+        except (OSError, ValueError, csv.Error, http.client.HTTPException) as err:
+            print("source failed: %s: %s" % (name, err), file=sys.stderr)
+            results.append((name, None))
+    if all(found is None for _, found in results):
+        print("every source failed; leaving existing file untouched", file=sys.stderr)
+        return 1
+    payload = build_payload(results, datetime.now(timezone.utc))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
