@@ -45,3 +45,10 @@ test('our code never builds HTML from strings', () => {
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML/.test(readFileSync(join(WEB, p), 'utf8')), p);
   }
 });
+
+test('precache.json lists exactly the app files', () => {
+  const list = JSON.parse(readFileSync(join(WEB, 'precache.json'), 'utf8'));
+  assert.ok(list.includes('./'));
+  const expected = webFiles({ withVendor: true }).filter((p) => p !== 'sw.js' && p !== 'precache.json').sort();
+  assert.deepEqual(list.filter((p) => p !== './').sort(), expected);
+});
