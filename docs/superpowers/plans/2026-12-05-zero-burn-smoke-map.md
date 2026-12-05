@@ -21,7 +21,7 @@
 - Every URL inside `web/` is relative, because Pages serves the site under `/Elemental-hackathon/`.
 - Our code never turns strings into HTML (`innerHTML`, `outerHTML`, `insertAdjacentHTML`). Build DOM with `el()` from `web/views/ui.js`.
 - Network timeouts: 8 000 ms for data loaders, 5 000 ms for the service worker's network-first fetch.
-- Git: work on branch `fire-air-app`. Stage explicit paths only (`fire-air/…`, `.github/workflows/fire-air.yml`, `docs/superpowers/…`). Never run `git add -A` or `git add .`, because `ether/` belongs to another agent. Each commit message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Pushing, opening a PR and enabling Pages happen only after the user says yes (Task 11).
+- Git: work on branch `worktree-fire-air-app` inside the worktree `/home/baramee/Elemental-hackathon/.claude/worktrees/fire-air-app` (the repo root for every path in this plan). Never `cd` into `/home/baramee/Elemental-hackathon` itself: that checkout is `main` and is shared with other agents. Stage explicit paths only (`fire-air/…`, `.github/workflows/fire-air.yml`, `docs/superpowers/…`). Never run `git add -A` or `git add .`, because `ether/` belongs to another agent. Each commit message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Pushing, opening a PR and enabling Pages happen only after the user says yes (Task 11).
 - Run commands from `fire-air/` unless a step says otherwise.
 
 ## Review Focus
@@ -79,7 +79,7 @@ A "place" is `{lat: number, lon: number}`, sometimes with `name: string`. A "fir
 - [ ] **Step 1: Branch and scaffolding**
 
 ```bash
-cd /home/baramee/Elemental-hackathon && git switch -c fire-air-app
+cd /home/baramee/Elemental-hackathon/.claude/worktrees/fire-air-app   # branch worktree-fire-air-app already exists; do not create or switch branches
 ```
 
 Create `fire-air/package.json` as `{"name": "fire-air", "private": true, "type": "module", "scripts": {"test": "node --test"}}`. Create `fire-air/.gitignore` with the two lines `web/data/` and `__pycache__/`.
@@ -228,7 +228,7 @@ Expected: PASS, 12 tests, 0 failures
 - [ ] **Step 6: Commit, including the spec and this plan**
 
 ```bash
-cd /home/baramee/Elemental-hackathon
+cd /home/baramee/Elemental-hackathon/.claude/worktrees/fire-air-app
 git add fire-air/package.json fire-air/.gitignore fire-air/web/lib/geo.js fire-air/web/lib/format.js fire-air/test/geo.test.js fire-air/test/format.test.js docs/superpowers/specs/2026-12-05-zero-burn-smoke-map-design.md docs/superpowers/plans/2026-12-05-zero-burn-smoke-map.md
 git commit -m "feat(fire-air): geo math and Thai formatting helpers" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
@@ -1219,7 +1219,7 @@ Expected: all Python and Node tests PASS.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /home/baramee/Elemental-hackathon
+cd /home/baramee/Elemental-hackathon/.claude/worktrees/fire-air-app
 git add .github/workflows/fire-air.yml fire-air/README.md
 git commit -m "ci(fire-air): test, fetch hotspots and deploy to Pages every 3 hours" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
@@ -1228,7 +1228,7 @@ git commit -m "ci(fire-air): test, fetch hotspots and deploy to Pages every 3 ho
 
 ```bash
 gh api -X POST repos/jamesjem/Elemental-hackathon/pages -f build_type=workflow
-git push -u origin fire-air-app
+git push -u origin worktree-fire-air-app:fire-air-app
 gh pr create --base main --head fire-air-app --title "fire-air: ควันไปไหน prototype" --body "<summary of tasks 1-10, test counts, the team checklist, and the line: 🤖 Generated with [Claude Code](https://claude.com/claude-code)>"
 ```
 
