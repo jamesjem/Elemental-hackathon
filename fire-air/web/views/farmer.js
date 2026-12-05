@@ -1,6 +1,6 @@
 // Farmer page: compare burning with not burning, using the farmer's own numbers.
 // Calculator inputs are never saved; only the farm's place is kept in this browser.
-import { ALTERNATIVES, CROPS, DEFAULTS_NOTE, FIELDS, POOLING_TIP, SMOKE_SETTINGS } from '../lib/config.js';
+import { ALTERNATIVES, CROPS, DEFAULTS_NOTE, FIELDS, POOLING_TIP, RESIDUE_METHODS, SMOKE_SETTINGS } from '../lib/config.js';
 import { compareBurn, summaryText } from '../lib/calc.js';
 import { loadPm25, loadWind } from '../lib/data.js';
 import { bahtText, clockText, netText, parseNumber } from '../lib/format.js';
@@ -47,6 +47,7 @@ function pmLines(pm) {
 export function renderFarmer(root) {
   let active = true;
   let crop = 'rice';
+  let method = null; // how the farmer handles the residue today; optional, never saved
   let farm = null;
   let weatherSeq = 0;
   const inputs = {};
@@ -63,6 +64,16 @@ export function renderFarmer(root) {
       update();
     },
   }, CROPS[key].label));
+  const methodLegend = el('legend', {});
+  const methodButtons = RESIDUE_METHODS.map((m) => el('button', {
+    class: 'btn',
+    type: 'button',
+    onclick: () => {
+      method = method === m ? null : m; // tapping the chosen one again clears it
+      update();
+    },
+  }, m));
+  const methodBox = el('fieldset', {}, methodLegend, el('div', { class: 'choices' }, methodButtons));
   const resultCard = el('section', { class: 'card', 'aria-live': 'polite' });
   const copyBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: copySummary }, 'คัดลอกสรุป');
   const clearBtn = el('button', {
@@ -70,6 +81,7 @@ export function renderFarmer(root) {
     type: 'button',
     onclick: () => {
       areaInput.value = '';
+      method = null;
       buildFields();
       update();
     },
@@ -105,11 +117,14 @@ export function renderFarmer(root) {
   function currentInput() {
     const input = { areaRai: parseNumber(areaInput.value) };
     for (const f of FIELDS) input[f.key] = parseNumber(inputs[f.key].value);
+    input.residueMethod = method;
     return input;
   }
 
   function update() {
     cropButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(CROP_ORDER[i] === crop)));
+    methodLegend.textContent = `ตอนนี้จัดการ${CROPS[crop].residue}ยังไง (ไม่บังคับ)`;
+    methodButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(RESIDUE_METHODS[i] === method)));
     copyNote.replaceChildren();
     const input = currentInput();
     const result = compareBurn(input);
@@ -217,6 +232,7 @@ export function renderFarmer(root) {
     el('h1', {}, 'เทียบเงิน: เผา กับ ไม่เผา'),
     el('div', { class: 'choices' }, cropButtons),
     el('div', { class: 'field' }, el('label', { for: areaInput.id }, 'พื้นที่ (ไร่)'), areaInput),
+    methodBox,
     el('p', { class: 'card card--watch' }, DEFAULTS_NOTE),
     fieldsBox,
     resultCard,

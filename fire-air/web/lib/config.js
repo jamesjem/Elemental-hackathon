@@ -4,6 +4,8 @@ export const CROPS = {
   cane:  { label: 'อ้อย',    residue: 'ใบอ้อย',            defaults: { burnCost: 0, machineCost: 0,   transportCost: 0, residueIncome: 0, support: 0, nutrientLoss: 400, penalty: 0 } },
   maize: { label: 'ข้าวโพด', residue: 'ต้นและซังข้าวโพด', defaults: { burnCost: 0, machineCost: 0,   transportCost: 0, residueIncome: 0, support: 0, nutrientLoss: 0,   penalty: 0 } },
 };
+// Burning is deliberately not first: the question stays neutral so the farmer does not feel accused.
+export const RESIDUE_METHODS = ['ไถกลบ', 'ขายหรือให้คนมาเก็บ', 'ทิ้งไว้ในแปลง', 'เผา', 'อื่นๆ'];
 export const DEFAULTS_NOTE = 'ตัวเลขตั้งต้นมาจากเอกสารที่ยังไม่ได้ตรวจสอบ แก้ให้ตรงกับที่เกษตรกรบอก';
 export const FIELDS = [   // all values are บาท/ไร่; {residue} is replaced by the crop's residue
   { key: 'machineCost',   group: 'noBurn', label: 'ค่าจ้างรถจัดการ{residue}',       short: 'ค่ารถ' },

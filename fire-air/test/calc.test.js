@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compareBurn, summaryText } from '../web/lib/calc.js';
-import { CROPS, FIELDS } from '../web/lib/config.js';
+import { CROPS, FIELDS, RESIDUE_METHODS } from '../web/lib/config.js';
 
 const base = { areaRai: 10, burnCost: 0, machineCost: 300, transportCost: 0, residueIncome: 0, support: 0, nutrientLoss: 350, penalty: 0 };
 const zeros = { burnCash: 0, noBurnCash: 0, burnHiddenLoss: 0, cashGap: 0 };
@@ -41,7 +41,7 @@ test('every crop defines every calculator field', () => {
 
 test('summaryText is a plain-Thai record for interview notes', () => {
   const s = summaryText('rice', base, compareBurn(base), new Date('2026-12-05T12:10:00Z'));
-  assert.equal(s.split('\n').length, 7);
+  assert.equal(s.split('\n').length, 8);
   for (const part of [/ประมาณการ/, /พืช: ข้าว/, /10 ไร่/, /ขายฟางข้าว 0/, /เงินเหลือเข้ากระเป๋าจริง \(วันนี้\): เผา 0 บาท/, /ไม่เผา จ่าย 3,000 บาท/, /3,500 บาท/, /19:10/]) assert.match(s, part);
 });
 
@@ -49,6 +49,21 @@ test('summaryText with no area shows the per-rai numbers, like the screen', () =
   const noArea = { ...base, areaRai: 0 };
   const lines = summaryText('rice', noArea, compareBurn(noArea), new Date('2026-12-05T12:10:00Z')).split('\n');
   assert.equal(lines[1], 'พืช: ข้าว · ยังไม่ได้ใส่พื้นที่ (ตัวเลขต่อ 1 ไร่)');
-  assert.match(lines[4], /ไม่เผา จ่าย 300 บาท/);
-  assert.match(lines[5], /350 บาท/);
+  assert.match(lines[5], /ไม่เผา จ่าย 300 บาท/);
+  assert.match(lines[6], /350 บาท/);
+});
+
+test("summaryText line 3 gives the farmer's current residue method", () => {
+  const at = (input) => summaryText('rice', input, compareBurn(input), new Date('2026-12-05T12:10:00Z')).split('\n')[2];
+  assert.equal(at({ ...base, residueMethod: 'ไถกลบ' }), 'วิธีจัดการฟางข้าวตอนนี้: ไถกลบ');
+  assert.equal(at(base), 'วิธีจัดการฟางข้าวตอนนี้: ไม่ได้ระบุ');
+  assert.equal(at({ ...base, residueMethod: null }), 'วิธีจัดการฟางข้าวตอนนี้: ไม่ได้ระบุ');
+});
+
+test('compareBurn ignores the residue method', () => {
+  assert.deepEqual(compareBurn({ ...base, residueMethod: 'เผา' }), compareBurn(base));
+});
+
+test('RESIDUE_METHODS keeps burning off the top of the list', () => {
+  assert.deepEqual(RESIDUE_METHODS, ['ไถกลบ', 'ขายหรือให้คนมาเก็บ', 'ทิ้งไว้ในแปลง', 'เผา', 'อื่นๆ']);
 });

@@ -33,6 +33,7 @@ export function summaryText(cropKey, input, result, now = new Date()) {
     hasArea
       ? `พืช: ${crop.label} · พื้นที่ ${fmt(input.areaRai)} ไร่`
       : `พืช: ${crop.label} · ยังไม่ได้ใส่พื้นที่ (ตัวเลขต่อ 1 ไร่)`,
+    `วิธีจัดการ${crop.residue}ตอนนี้: ${input.residueMethod ?? 'ไม่ได้ระบุ'}`,
     `ถ้าไม่เผา (บาท/ไร่): ${line('noBurn')}`,
     `ถ้าเผา (บาท/ไร่): ${line('burn')}`,
     `เงินเหลือเข้ากระเป๋าจริง (วันนี้): เผา ${netText(shown.burnCash)} · ไม่เผา ${netText(shown.noBurnCash)}`,
