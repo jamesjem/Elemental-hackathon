@@ -1,4 +1,4 @@
-const CACHE = 'fire-air-v1';
+const CACHE = 'fire-air-v3';
 const NETWORK_TIMEOUT_MS = 5000;
 
 self.addEventListener('install', (event) => {
@@ -14,7 +14,10 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key); // drop older app versions
+    await self.clients.claim();
+  })());
 });
 
 const rejectAfter = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));

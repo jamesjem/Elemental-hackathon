@@ -1,5 +1,6 @@
 // DOM helpers shared by every view. Views build their DOM with el(); text always
 // goes in as text nodes, so data can never turn into markup.
+import { SOURCES } from '../lib/sources.js';
 
 function appendChildren(parent, children) {
   for (const child of children) {
@@ -27,6 +28,22 @@ export function el(tag, props = {}, ...children) {
 
 export function card(title, ...children) {
   return el('section', { class: 'card' }, el('h2', {}, title), ...children);
+}
+
+// A tappable "ที่มา" under a number: opens in place, so it works offline; the link needs signal.
+export function sourceNote(...ids) {
+  const items = ids.map((id) => {
+    const s = SOURCES[id];
+    if (!s) throw new Error(`unknown source: ${id}`);
+    return el(
+      'li',
+      {},
+      el('strong', {}, s.org), ': ', s.title,
+      s.note ? el('div', { class: 'muted' }, s.note) : null,
+      s.url ? el('div', {}, el('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'เปิดเอกสาร'), s.checked ? ` (ตรวจเมื่อ ${s.checked})` : null) : null,
+    );
+  });
+  return el('details', { class: 'src' }, el('summary', {}, 'ที่มา'), el('ul', {}, items));
 }
 
 // Asks the router in app.js to draw the current page again.

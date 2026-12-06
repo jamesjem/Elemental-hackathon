@@ -1,6 +1,11 @@
 import { distanceKm, bearingDeg, angleDiffDeg, compassTh } from './geo.js';
 import { ageText, hoursSince } from './format.js';
 
+// Only hotspots from the latest passes: an old one may be out, and today's wind says nothing about its smoke.
+export function recentFires(fires, now, settings) {
+  return fires.filter((f) => hoursSince(f.t, now) <= settings.hotspotMaxAgeHours);
+}
+
 export function smokeVerdict({ place, fires, fetchedAt, wind, now, settings }) {
   const windFromDeg = wind?.fromDeg ?? null;
   const result = (level, reason, inRadius = 0, upwind = 0, nearest = null) =>
@@ -9,7 +14,7 @@ export function smokeVerdict({ place, fires, fetchedAt, wind, now, settings }) {
   if (!Array.isArray(fires)) return result('unknown', 'no-data');
   if (hoursSince(fetchedAt, now) > settings.maxFireAgeHours) return result('unknown', 'stale');
 
-  const seen = fires.map((f) => ({
+  const seen = recentFires(fires, now, settings).map((f) => ({
     distanceKm: distanceKm(place, f),
     bearingDeg: bearingDeg(place, f),
     t: f.t,
@@ -58,7 +63,7 @@ export function smokeMessage(verdict, settings, now = new Date()) {
         detail: `มีจุดความร้อน ${verdict.inRadius} จุด ภายใน ${R} กม. (ยังไม่มีข้อมูลลม)${near}`,
       };
     case 'none-nearby':
-      return { title: 'ไม่พบจุดความร้อนใกล้', detail: `ไม่มีจุดความร้อนภายใน ${R} กม. ใน 24 ชม. ที่ผ่านมา${near}` };
+      return { title: 'ไม่พบจุดความร้อนใกล้', detail: `ไม่มีจุดความร้อนภายใน ${R} กม. ใน ${settings.hotspotMaxAgeHours} ชม. ที่ผ่านมา${near}` };
     case 'stale':
       return { title: 'ข้อมูลไม่พร้อม', detail: 'ข้อมูลจุดความร้อนเก่าเกินไป ยังบอกไม่ได้ว่าควันจะมาไหม' };
     default:

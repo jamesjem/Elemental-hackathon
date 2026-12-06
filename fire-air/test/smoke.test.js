@@ -12,7 +12,13 @@ const verdict = (fires, wind, fetchedAt = '2026-12-05T10:00:00Z') =>
   smokeVerdict({ place: school, fires, fetchedAt, wind, now, settings: S });
 
 test('settings are the spec defaults', () => {
-  assert.deepEqual(S, { radiusKm: 30, sectorDeg: 45, calmKmh: 5, maxFireAgeHours: 12 });
+  assert.deepEqual(S, { radiusKm: 30, sectorDeg: 45, calmKmh: 5, maxFireAgeHours: 12, hotspotMaxAgeHours: 18 });
+});
+
+test('an old hotspot upwind is ignored: the fire may be out', () => {
+  const old = { ...fireAt(10, 12), t: '2026-12-04T12:00:00Z' }; // 24 h before now
+  const v = verdict([old], { speedKmh: 8, fromDeg: 0 });
+  assert.deepEqual([v.level, v.inRadius], ['clear', 0]);
 });
 
 test('fire upwind within radius → likely', () => {

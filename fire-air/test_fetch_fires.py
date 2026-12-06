@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from unittest import mock
 
 import fetch_fires
-from fetch_fires import build_payload, parse_firms_csv
+from fetch_fires import build_payload, merge_duplicates, parse_firms_csv
 
 HEADER = "latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight\n"
 CSV = HEADER + (
@@ -17,6 +17,19 @@ CSV = HEADER + (
     "-10.28648,150.22809,330.08,0.38,0.36,2026-12-04,0338,N20,nominal,2.0NRT,295.1,1.87,D\n"
     ",98.9,330.0,0.4,0.4,2026-12-05,0200,N20,nominal,2.0NRT,295.0,1.0,N\n"
 )
+
+
+class MergeTest(unittest.TestCase):
+    def test_same_fire_seen_by_two_satellites_is_kept_once(self):
+        newer = {"lat": 18.8, "lon": 98.95, "t": "2026-12-05T06:40:00Z", "c": "high"}
+        older = {"lat": 18.803, "lon": 98.952, "t": "2026-12-05T05:50:00Z", "c": "nominal"}
+        self.assertEqual(merge_duplicates([older, newer]), [newer])
+
+    def test_far_apart_or_hours_apart_stay_separate(self):
+        a = {"lat": 18.8, "lon": 98.95, "t": "2026-12-05T06:40:00Z", "c": "high"}
+        far = {"lat": 18.82, "lon": 98.95, "t": "2026-12-05T06:40:00Z", "c": "high"}  # ~2.2 km
+        later = {"lat": 18.8, "lon": 98.95, "t": "2026-12-05T18:30:00Z", "c": "high"}
+        self.assertEqual(len(merge_duplicates([a, far, later])), 3)
 
 
 class ParseTest(unittest.TestCase):
@@ -91,7 +104,7 @@ class MainTest(unittest.TestCase):
             with mock.patch.object(fetch_fires, "fetch_text", return_value=CSV):
                 self.assertEqual(fetch_fires.main(["fetch_fires.py", out]), 0)
             with open(out, encoding="utf-8") as f:
-                self.assertEqual(len(json.load(f)["fires"]), 2 * len(fetch_fires.SOURCES))
+                self.assertEqual(len(json.load(f)["fires"]), 2)  # each source sent the same 2 fires; duplicates merge
 
     def test_keeps_the_old_file_when_every_source_fails(self):
         with tempfile.TemporaryDirectory() as d:

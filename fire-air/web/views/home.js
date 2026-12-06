@@ -3,7 +3,7 @@ import { SMOKE_SETTINGS } from '../lib/config.js';
 import { loadFires } from '../lib/data.js';
 import { ageText, hoursSince, thaiTime } from '../lib/format.js';
 import { createMap, drawFires } from './map.js';
-import { card, el } from './ui.js';
+import { card, el, sourceNote } from './ui.js';
 
 const THAILAND = { lat: 13.0, lon: 101.0 };
 
@@ -27,6 +27,7 @@ function hotspotLines(result) {
   if (hoursSince(fetchedAt) > maxFireAgeHours) {
     lines.push(el('p', { class: 'card card--risk' }, `ข้อมูลนี้เก่ากว่า ${maxFireAgeHours} ชม. อาจไม่ตรงกับตอนนี้`));
   }
+  lines.push(sourceNote('firms', 'suomiEnd'));
   return lines;
 }
 

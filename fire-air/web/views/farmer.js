@@ -7,7 +7,9 @@ import { bahtText, clockText, netText, parseNumber } from '../lib/format.js';
 import { compassTh } from '../lib/geo.js';
 import { LOCATION_ERRORS, deviceStorage, getPosition, loadPlace, savePlace } from '../lib/place.js';
 import { pm25Band } from '../lib/pm25.js';
-import { card, el } from './ui.js';
+import { contactsNear } from '../lib/contacts.js';
+import { SOURCES } from '../lib/sources.js';
+import { card, el, sourceNote } from './ui.js';
 
 const STORAGE_KEY = 'fireair.farm';
 const CROP_ORDER = ['rice', 'cane', 'maize'];
@@ -23,8 +25,10 @@ function summarySentence(show) {
   return `เงินวันนี้เท่ากัน แต่ถ้าเผา จะเสียทีหลังประมาณ ${bahtText(show.burnHiddenLoss)}`;
 }
 
-function tipCard(tip, watch) {
-  return el('section', { class: watch ? 'card card--watch' : 'card' }, el('h3', {}, tip.title), el('p', {}, tip.detail));
+function tipCard(tip, watch, crop) {
+  const extra = crop === 'rice' ? tip.riceExtra : null;
+  return el('section', { class: watch ? 'card card--watch' : 'card' }, el('h3', {}, tip.title), el('p', {}, tip.detail), tip.source ? sourceNote(tip.source) : null,
+    extra ? el('p', {}, extra.text) : null, extra ? sourceNote(extra.source) : null);
 }
 
 function windLines(wind) {
@@ -32,7 +36,7 @@ function windLines(wind) {
   const text = wind.speedKmh < SMOKE_SETTINGS.calmKmh
     ? 'วันนี้ลมนิ่ง ถ้าเผา ควันมีโอกาสค้างอยู่ใกล้บ้านและหมู่บ้าน'
     : `ลมพัดไปทางทิศ${compassTh(wind.fromDeg + 180)} ถ้าเผา ควันมีโอกาสลอยไปทางนั้น`;
-  return [el('p', {}, text), el('p', { class: 'muted' }, `ข้อมูลเวลา ${clockText(wind.time)}`)];
+  return [el('p', {}, text), el('p', { class: 'muted' }, `ข้อมูลเวลา ${clockText(wind.time)}`), sourceNote('wind', 'smokeRules')];
 }
 
 function pmLines(pm) {
@@ -41,6 +45,7 @@ function pmLines(pm) {
   return [
     el('p', {}, `ฝุ่น PM2.5 เฉลี่ย 24 ชม. ${pm.mean24h.toFixed(1)} µg/m³ (${band.label}) · ค่าจากแบบจำลอง`),
     el('p', { class: 'muted' }, `ข้อมูลเวลา ${clockText(pm.time)}`),
+    sourceNote('pm25Model', 'pcdBands'),
   ];
 }
 
@@ -50,10 +55,17 @@ export function renderFarmer(root) {
   let method = null; // how the farmer handles the residue today; optional, never saved
   let farm = null;
   let weatherSeq = 0;
-  const inputs = {};
+  const readers = {}; // field key -> () => baht per rai
+  const refreshers = []; // keep choice fields' extras in step with the selection
 
   const areaInput = el('input', { id: 'farmer-area', type: 'text', inputmode: 'decimal', autocomplete: 'off' });
   const fieldsBox = el('div', {});
+  const yieldInput = el('input', { id: 'farmer-yield', type: 'text', inputmode: 'decimal', autocomplete: 'off' });
+  yieldInput.addEventListener('input', () => update());
+  const yieldBox = el('div', { class: 'field' },
+    el('label', { for: 'farmer-yield' }, 'ผลผลิตอ้อย\u00a0', el('span', { class: 'nowrap' }, '(ตัน/ไร่)')),
+    yieldInput,
+    el('p', { class: 'muted' }, 'ใช้คิดเงินช่วยที่จ่ายเป็นบาทต่อตัน'));
   const cropButtons = CROP_ORDER.map((key) => el('button', {
     class: 'btn',
     type: 'button',
@@ -62,6 +74,7 @@ export function renderFarmer(root) {
       crop = key; // the area stays; the other fields go back to this crop's defaults
       buildFields();
       update();
+      showContacts();
     },
   }, CROPS[key].label));
   const methodLegend = el('legend', {});
@@ -81,6 +94,7 @@ export function renderFarmer(root) {
     type: 'button',
     onclick: () => {
       areaInput.value = '';
+      yieldInput.value = '';
       method = null;
       buildFields();
       update();
@@ -88,27 +102,67 @@ export function renderFarmer(root) {
   }, 'ล้างค่า');
   const copyNote = el('div', { 'aria-live': 'polite' });
   const altBox = el('div', {});
+  const contactsBox = card('คนรับจ้างและคนรับซื้อแถวนี้');
   const weatherCard = card('อากาศที่ไร่ตอนนี้');
   weatherCard.setAttribute('aria-live', 'polite');
 
+  const yieldTon = () => {
+    const y = parseNumber(yieldInput.value);
+    return Number.isFinite(y) && y > 0 ? y : 0;
+  };
+
+  // A field with fixed values from a source: a list to pick from, plus "ใส่ตัวเลขเอง" for anything else.
+  function choiceField(f, label, choices) {
+    const id = `farmer-${f.key}`;
+    const select = el('select', { id }, choices.map((c, i) => el('option', { value: String(i) }, c.label)),
+      el('option', { value: 'custom' }, 'ใส่ตัวเลขเอง'));
+    const custom = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': `${label} (บาท/ไร่)`, placeholder: 'บาท/ไร่' });
+    const needYield = el('p', { class: 'muted' }, 'ใส่ผลผลิตอ้อย (ตัน/ไร่) ด้านบนก่อน ตัวเลือกนี้คิดเป็นบาทต่อตัน');
+    const srcBox = el('div', {});
+    const chosen = () => choices[Number(select.value)] ?? null; // null = "ใส่ตัวเลขเอง"
+    readers[f.key] = () => {
+      const c = chosen();
+      if (!c) return parseNumber(custom.value);
+      return c.perTon ? c.value * yieldTon() : c.value;
+    };
+    refreshers.push(() => {
+      const c = chosen();
+      custom.hidden = c !== null;
+      needYield.hidden = !(c?.perTon && yieldTon() === 0);
+      srcBox.replaceChildren(...(c?.source ? [sourceNote(c.source)] : []));
+    });
+    select.addEventListener('change', update);
+    custom.addEventListener('input', update);
+    return [el('label', { for: id }, `${label}\u00a0`, el('span', { class: 'nowrap' }, '(บาท/ไร่)')), select, custom, needYield, srcBox];
+  }
+
+  function freeField(f, label) {
+    const input = el('input', { id: `farmer-${f.key}`, type: 'text', inputmode: 'decimal', autocomplete: 'off' });
+    input.value = String(CROPS[crop].defaults[f.key]);
+    input.addEventListener('input', update);
+    readers[f.key] = () => parseNumber(input.value);
+    const note = CROPS[crop].notes?.[f.key];
+    return [
+      el('label', { for: input.id }, `${label}\u00a0`, el('span', { class: 'nowrap' }, '(บาท/ไร่)')),
+      input,
+      f.hint ? el('p', { class: 'muted' }, f.hint) : null,
+      note ? el('p', { class: 'muted' }, note.hint) : null,
+      note ? sourceNote(note.source) : null,
+    ];
+  }
+
   function buildFields() {
-    const residue = CROPS[crop].residue;
+    const { residue, choices, perTonYield } = CROPS[crop];
+    refreshers.length = 0;
+    yieldBox.hidden = !perTonYield;
     const group = (key, title) => el(
       'fieldset',
       {},
       el('legend', {}, title),
       FIELDS.filter((f) => f.group === key).map((f) => {
-        const input = el('input', { id: `farmer-${f.key}`, type: 'text', inputmode: 'decimal', autocomplete: 'off' });
-        input.value = String(CROPS[crop].defaults[f.key]);
-        input.addEventListener('input', update);
-        inputs[f.key] = input;
-        return el(
-          'div',
-          { class: 'field' },
-          el('label', { for: input.id }, `${f.label.replaceAll('{residue}', residue)}\u00a0`, el('span', { class: 'nowrap' }, '(บาท/ไร่)')),
-          input,
-          f.hint ? el('p', { class: 'muted' }, f.hint) : null,
-        );
+        const label = f.label.replaceAll('{residue}', residue);
+        const list = choices?.[f.key];
+        return el('div', { class: 'field' }, list ? choiceField(f, label, list) : freeField(f, label));
       }),
     );
     fieldsBox.replaceChildren(group('noBurn', 'ถ้าไม่เผา'), group('burn', 'ถ้าเผา'));
@@ -116,7 +170,7 @@ export function renderFarmer(root) {
 
   function currentInput() {
     const input = { areaRai: parseNumber(areaInput.value) };
-    for (const f of FIELDS) input[f.key] = parseNumber(inputs[f.key].value);
+    for (const f of FIELDS) input[f.key] = readers[f.key]();
     input.residueMethod = method;
     return input;
   }
@@ -126,6 +180,7 @@ export function renderFarmer(root) {
     methodLegend.textContent = `ตอนนี้จัดการ${CROPS[crop].residue}ยังไง (ไม่บังคับ)`;
     methodButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(RESIDUE_METHODS[i] === method)));
     copyNote.replaceChildren();
+    refreshers.forEach((r) => r());
     const input = currentInput();
     const result = compareBurn(input);
     const { perRai } = result;
@@ -156,8 +211,8 @@ export function renderFarmer(root) {
 
     const alts = ALTERNATIVES[crop].map((t) => tipCard(t, false));
     altBox.replaceChildren(...(perRai.noBurnCash <= 0
-      ? [tipCard(POOLING_TIP, true), ...alts]
-      : [...alts, tipCard(POOLING_TIP, false)]));
+      ? [tipCard(POOLING_TIP, true, crop), ...alts]
+      : [...alts, tipCard(POOLING_TIP, false, crop)]));
   }
 
   function copySummary() {
@@ -181,6 +236,45 @@ export function renderFarmer(root) {
     }, fallback);
   }
 
+  function contactItem(c) {
+    const links = [
+      c.phone ? el('a', { class: 'btn', href: `tel:${c.phone}`, 'aria-label': `โทร ${c.name}` }, 'โทร') : null,
+      c.line ? el('a', { class: 'btn', href: c.line, target: '_blank', rel: 'noopener', 'aria-label': `LINE ${c.name}` }, 'LINE') : null,
+    ];
+    const priced = c.priceNote && Object.hasOwn(SOURCES, c.source);
+    return el('section', { class: 'card card--neutral' },
+      el('h3', {}, c.name),
+      el('p', {}, c.services),
+      el('p', { class: 'muted' }, `ห่าง ~${Math.max(1, Math.round(c.km)).toLocaleString('th-TH')} กม. · ${c.area.label}`),
+      c.kind === 'group' ? el('p', {}, 'นัดเพื่อนบ้านไถพร้อมกัน ต่อราคาได้') : null,
+      priced ? el('p', {}, c.priceNote) : null,
+      priced ? sourceNote(c.source) : null,
+      el('p', { class: 'muted' }, `ยินยอมให้ลงเมื่อ ${c.consentDate}`),
+      el('div', { class: 'choices' }, links));
+  }
+
+  function showContacts() {
+    const head = el('h2', {}, 'คนรับจ้างและคนรับซื้อแถวนี้');
+    const disclaimer = el('p', { class: 'muted' }, 'แอปรวมรายชื่อเท่านั้น ไม่รับประกันงาน ตกลงราคากันเองก่อนเริ่มงาน');
+    if (!farm) {
+      contactsBox.replaceChildren(head, el('p', {}, 'กด "ใช้ตำแหน่งตอนนี้" ในการ์ดอากาศด้านล่าง เพื่อดูคนรับงานแถวไร่'), disclaimer);
+      return;
+    }
+    const found = contactsNear(farm, crop);
+    if (found.length) {
+      contactsBox.replaceChildren(head, ...found.map(contactItem), disclaimer);
+      return;
+    }
+    contactsBox.replaceChildren(
+      head,
+      el('p', {}, 'ยังไม่มีในพื้นที่นี้'),
+      el('p', {}, el('a', { href: 'https://emachine.doae.go.th', target: '_blank', rel: 'noopener' }, 'ดูทะเบียนเครื่องจักรกลเกษตร (กรมส่งเสริมการเกษตร)')),
+      el('p', {}, el('a', { href: 'https://github.com/jamesjem/Elemental-hackathon/issues/new', target: '_blank', rel: 'noopener' }, 'อยากลงรายชื่อ ติดต่อทีม')),
+      el('p', { class: 'muted' }, 'หน้านั้นเปิดให้ทุกคนเห็น อย่าใส่เบอร์โทร ทีมจะติดต่อกลับ'),
+      sourceNote('doaeRegistry'),
+      disclaimer);
+  }
+
   function locate(button, idleText, notice) {
     button.disabled = true;
     button.textContent = 'กำลังหาตำแหน่ง…';
@@ -195,6 +289,7 @@ export function renderFarmer(root) {
       farm = { lat: result.lat, lon: result.lon };
       const s = deviceStorage();
       if (s) savePlace(s, STORAGE_KEY, farm); // if it cannot be saved, still use it for this visit
+      showContacts();
       showWeather();
     });
   }
@@ -232,6 +327,7 @@ export function renderFarmer(root) {
     el('h1', {}, 'เทียบเงิน: เผา กับ ไม่เผา'),
     el('div', { class: 'choices' }, cropButtons),
     el('div', { class: 'field' }, el('label', { for: areaInput.id }, 'พื้นที่ (ไร่)'), areaInput),
+    yieldBox,
     methodBox,
     el('p', { class: 'card card--watch' }, DEFAULTS_NOTE),
     fieldsBox,
@@ -240,11 +336,13 @@ export function renderFarmer(root) {
     copyNote,
     el('h2', {}, 'ทางเลือกแทนการเผา'),
     altBox,
+    contactsBox,
     weatherCard,
   );
   areaInput.addEventListener('input', update);
   buildFields();
   update();
+  showContacts();
   showWeather();
 
   return () => {

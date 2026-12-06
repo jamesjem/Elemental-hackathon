@@ -7,6 +7,7 @@ import csv
 import http.client
 import io
 import json
+import math
 import os
 import sys
 import urllib.request
@@ -17,8 +18,7 @@ BASE = "https://firms.modaps.eosdis.nasa.gov/data/active_fire"
 SOURCES = [
     ("NOAA-20 VIIRS", BASE + "/noaa-20-viirs-c2/csv/J1_VIIRS_C2_SouthEast_Asia_24h.csv"),
     ("NOAA-21 VIIRS", BASE + "/noaa-21-viirs-c2/csv/J2_VIIRS_C2_SouthEast_Asia_24h.csv"),
-    ("Suomi NPP VIIRS", BASE + "/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_SouthEast_Asia_24h.csv"),
-]
+]  # Suomi NPP stopped observing on 2 Nov 2026 (NASA Earthdata notice), so it is no longer fetched.
 REQUIRED = ("latitude", "longitude", "acq_date", "acq_time", "confidence")
 KEEP = ("nominal", "high")
 # FIRMS writes confidence as a word, or as n/h/l in some files.
@@ -63,6 +63,37 @@ def parse_firms_csv(text):
     return fires
 
 
+SAME_FIRE_KM = 1.0  # NOAA-20 and NOAA-21 pass ~50 min apart and often see one fire twice
+SAME_FIRE_SECONDS = 2 * 3600
+
+
+def _km(a, b):
+    p = math.pi / 180
+    h = (math.sin((b["lat"] - a["lat"]) * p / 2) ** 2
+         + math.cos(a["lat"] * p) * math.cos(b["lat"] * p) * math.sin((b["lon"] - a["lon"]) * p / 2) ** 2)
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def _seconds(fire):
+    return datetime.strptime(fire["t"], "%Y-%m-%dT%H:%M:00Z").replace(tzinfo=timezone.utc).timestamp()
+
+
+def merge_duplicates(fires):
+    """Keep one hotspot per fire: drop any within 1 km and 2 hours of one already kept (newest kept first)."""
+    kept = []  # (seconds, fire), newest first
+    for t, fire in sorted(((_seconds(f), f) for f in fires), key=lambda x: x[0], reverse=True):
+        same = False
+        for kt, k in reversed(kept):  # closest in time first; later ones are only newer
+            if kt - t > SAME_FIRE_SECONDS:
+                break
+            if abs(k["lat"] - fire["lat"]) <= 0.01 and _km(fire, k) <= SAME_FIRE_KM:
+                same = True
+                break
+        if not same:
+            kept.append((t, fire))
+    return [f for _, f in kept]
+
+
 def build_payload(results, fetched_at):
     sources = []
     fires = []
@@ -74,7 +105,7 @@ def build_payload(results, fetched_at):
     return {
         "fetchedAt": fetched_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": sources,
-        "fires": fires,
+        "fires": merge_duplicates(fires),
     }
 
 

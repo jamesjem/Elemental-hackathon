@@ -6,9 +6,9 @@ import { ageText, clockText } from '../lib/format.js';
 import { compassTh } from '../lib/geo.js';
 import { LOCATION_ERRORS, deviceStorage, getPosition, loadPlace, savePlace } from '../lib/place.js';
 import { pm25Band } from '../lib/pm25.js';
-import { schoolAdvice, smokeMessage, smokeVerdict } from '../lib/smoke.js';
+import { recentFires, schoolAdvice, smokeMessage, smokeVerdict } from '../lib/smoke.js';
 import { createMap, drawFires, drawSchoolArea, onMapTap } from './map.js';
-import { card, el, rerender } from './ui.js';
+import { card, el, rerender, sourceNote } from './ui.js';
 
 const STORAGE_KEY = 'fireair.school';
 const THAILAND = { lat: 13.0, lon: 101.0 };
@@ -108,6 +108,7 @@ function smokeCardLines(verdict, fires) {
   const msg = smokeMessage(verdict, SMOKE_SETTINGS);
   const lines = [el('p', {}, el('strong', {}, msg.title)), el('p', {}, msg.detail)];
   if (fires.ok) lines.push(el('p', { class: 'muted' }, `ข้อมูลดาวเทียม ${ageText(fires.latest ?? fires.fetchedAt)}`));
+  lines.push(sourceNote('firms', 'wind', 'smokeRules'));
   return lines;
 }
 
@@ -117,6 +118,7 @@ function pmCardLines(pm, band) {
     el('p', { class: 'hero' }, `${pm.mean24h.toFixed(1)} µg/m³`),
     el('p', {}, el('span', { class: 'swatch', style: `background:${band.color}` }), ' ', band.label),
     el('p', { class: 'muted' }, `เฉลี่ย 24 ชม. · ค่าประมาณจากแบบจำลอง ไม่ใช่เครื่องวัดจริง · ข้อมูลเวลา ${clockText(pm.time)}`),
+    sourceNote('pm25Model', 'pcdBands'),
   ];
 }
 
@@ -125,7 +127,7 @@ function windCardLines(wind) {
   const text = wind.speedKmh < SMOKE_SETTINGS.calmKmh
     ? `ลมนิ่ง (${Math.floor(wind.speedKmh)} กม./ชม.)` // floor, so 4.6 never reads as 5 beside the 5 km/h threshold
     : `ลมพัดมาจากทิศ${compassTh(wind.fromDeg)} ${Math.round(wind.speedKmh)} กม./ชม.`;
-  return [el('p', {}, text), el('p', { class: 'muted' }, `ข้อมูลเวลา ${clockText(wind.time)}`)];
+  return [el('p', {}, text), el('p', { class: 'muted' }, `ข้อมูลเวลา ${clockText(wind.time)}`), sourceNote('wind', 'smokeRules')];
 }
 
 function renderDashboard(root, place) {
@@ -170,10 +172,10 @@ function renderDashboard(root, place) {
     smokeCard.classList.add(LEVEL_CARD[verdict.level] ?? 'card--neutral');
     smokeCard.querySelector('p').replaceWith(...smokeCardLines(verdict, fires));
     pmCard.querySelector('p').replaceWith(...pmCardLines(pm, band));
-    adviceCard.querySelector('p').replaceWith(el('p', {}, schoolAdvice(band, verdict.level)));
+    adviceCard.querySelector('p').replaceWith(el('p', {}, schoolAdvice(band, verdict.level)), sourceNote('dohSchool', 'dohPress', 'pcdBands'));
     windCard.querySelector('p').replaceWith(...windCardLines(wind));
 
-    if (fires.ok && verdict.reason !== 'stale') drawFires(map, fires.fires);
+    if (fires.ok && verdict.reason !== 'stale') drawFires(map, recentFires(fires.fires, new Date(), SMOKE_SETTINGS));
     drawSchoolArea(map, place, SMOKE_SETTINGS, windForVerdict);
   });
 

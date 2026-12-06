@@ -295,6 +295,7 @@ legend {
 }
 
 input,
+select,
 textarea {
   display: block;
   width: 100%;
@@ -306,6 +307,40 @@ textarea {
   color: var(--text);
   font: inherit;
   font-size: 1rem;
+}
+
+.field select + input {
+  margin-top: 0.5rem;
+}
+
+/* "ที่มา": a tappable source list under a number */
+.src {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.src summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.src ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.src li + li {
+  margin-top: 0.5rem;
+}
+
+.src a {
+  display: inline-block;
+  min-height: var(--tap);
+  line-height: var(--tap);
 }
 
 /* ---- Layout pieces ---- */
