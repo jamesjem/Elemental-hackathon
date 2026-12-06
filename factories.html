@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="รายชื่อโรงงานรับซื้อพืชผล ติดต่อโดยตรง ไม่มีกลาง">
+    <title>โรงงานรับซื้อ - GreenConnect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo" aria-label="GreenConnect - หน้าแรก">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span class="logo-text">GreenConnect</span>
+            </a>
+            <nav class="nav" aria-label="เมนูหลัก">
+                <a href="index.html" class="nav-link" data-page="home">หน้าแรก</a>
+                <a href="index.html#burning-info" class="nav-link" data-page="burning">ข้อดี-ข้อเสียการเผา</a>
+                <a href="region.html" class="nav-link active" data-page="factory">หาโรงงานรับซื้อ</a>
+                <a href="index.html#about" class="nav-link" data-page="about">เกี่ยวกับเรา</a>
+            </nav>
+            <button class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="เปิดเมนู">
+                <span class="hamburger"></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobile-menu" role="navigation" aria-label="เมนูมือถือ">
+            <a href="index.html" class="mobile-nav-link" data-page="home">หน้าแรก</a>
+            <a href="index.html#burning-info" class="mobile-nav-link" data-page="burning">ข้อดี-ข้อเสียการเผา</a>
+            <a href="region.html" class="mobile-nav-link" data-page="factory">หาโรงงานรับซื้อ</a>
+            <a href="index.html#about" class="mobile-nav-link" data-page="about">เกี่ยวกับเรา</a>
+        </div>
+    </header>
+
+    <main class="factories-page">
+        <!-- Region Header -->
+        <section class="region-header-section" aria-labelledby="region-header-title">
+            <div class="region-header">
+                <a href="region.html" class="back-btn" aria-label="กลับไปเลือกภูมิภาค">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"/>
+                        <polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                    กลับไปเลือกภูมิภาค
+                </a>
+                <div class="region-info">
+                    <span class="region-badge" id="region-badge"></span>
+                    <h1 id="region-header-title" class="region-name"></h1>
+                    <p class="region-desc" id="region-desc"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <section class="filters-section" aria-labelledby="filters-title">
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label for="crop-filter" class="filter-label">ชนิดพืชผล</label>
+                    <select id="crop-filter" class="filter-select" aria-label="กรองตามชนิดพืชผล">
+                        <option value="">ทั้งหมด</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="process-filter" class="filter-label">ประเภทการรับซื้อ</label>
+                    <select id="process-filter" class="filter-select" aria-label="กรองตามประเภทการรับซื้อ">
+                        <option value="">ทั้งหมด</option>
+                        <option value="processed">แปรรูปแล้ว</option>
+                        <option value="raw">ไม่แปรรูป (ดิบ)</option>
+                        <option value="both">ทั้งสองแบบ</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="sort-filter" class="filter-label">เรียงลำดับ</label>
+                    <select id="sort-filter" class="filter-select" aria-label="เรียงลำดับ">
+                        <option value="name">ชื่อโรงงาน (ก-ฮ)</option>
+                        <option value="province">จังหวัด</option>
+                        <option value="crop">ชนิดพืชหลัก</option>
+                    </select>
+                </div>
+                <div class="filter-result" aria-live="polite" id="filter-result">
+                    พบ <span id="factory-count">0</span> โรงงาน
+                </div>
+            </div>
+        </section>
+
+        <!-- Factory List -->
+        <section class="factories-section" aria-labelledby="factories-title">
+            <div class="factories-header">
+                <h2 id="factories-title" class="visually-hidden">รายชื่อโรงงานรับซื้อพืชผล</h2>
+            </div>
+            
+            <div class="factories-grid" id="factories-grid" role="list" aria-label="รายการโรงงาน">
+                <!-- Factories rendered by JavaScript -->
+            </div>
+
+            <div class="no-results" id="no-results" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    <line x1="17" y1="11" x2="7" y2="11"/>
+                </svg>
+                <h3>ไม่พบโรงงานตามเงื่อนไข</h3>
+                <p>ลองเปลี่ยนเงื่อนไขการค้นหาหรือเลือกภูมิภาคอื่น</p>
+                <button class="btn btn-secondary" id="clear-filters">ล้างตัวกรองทั้งหมด</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="footer-logo" aria-label="GreenConnect">
+                        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                        <span>GreenConnect</span>
+                    </a>
+                    <p class="footer-tagline">เชื่อมต่อชาวสวนกับโรงงาน สร้างเกษตรยั่งยืน</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 GreenConnect. สงวนลิขสิทธิ์ทั้งหมด</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
