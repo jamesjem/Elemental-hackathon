@@ -1,0 +1,395 @@
+:root {
+  --primary: #1B5E20;   --on-primary: #FFFFFF;  --accent: #D97706;
+  --text: #111827;      --text-muted: #374151;
+  --page: #F8FAF9;      --card: #FFFFFF;        --neutral-bg: #F3F4F6;
+  --ok-text: #14532D;   --ok-bg: #DCFCE7;
+  --risk-text: #7F1D1D; --risk-bg: #FEE2E2;
+  --watch-text: #78350F; --watch-bg: #FEF3C7;
+  --tap: 56px;
+  --font: 'Noto Sans Thai', 'Sarabun', sans-serif;
+}
+
+/* Readable outdoors on old phones: 18px base, nothing under 16px,
+   tap targets at least var(--tap) tall, text contrast at least 7:1. */
+
+/* ---- Base ---- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-family: var(--font);
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.35;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--neutral-bg);
+  border-radius: 12px;
+}
+
+legend {
+  padding: 0 0.25rem;
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Top bar: brand and connection status, always on screen ---- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 1rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 2px 4px rgba(17, 24, 39, 0.25);
+}
+
+.topbar :focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--on-primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding: 0.125rem 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.status::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status--offline {
+  background: var(--risk-bg);
+  color: var(--risk-text);
+}
+
+/* ---- Cards ---- */
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.card > h3:first-child {
+  margin-top: 0;
+}
+
+.card .card {
+  box-shadow: none;
+}
+
+.card--ok,
+.card--watch,
+.card--risk {
+  border-left: 6px solid currentColor;
+}
+
+.card--ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.card--watch {
+  background: var(--watch-bg);
+  color: var(--watch-text);
+}
+
+.card--risk {
+  background: var(--risk-bg);
+  color: var(--risk-text);
+}
+
+.card--neutral {
+  background: var(--neutral-bg);
+  color: var(--text);
+}
+
+/* ---- Text ---- */
+
+.hero {
+  margin: 0 0 0.25rem;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+  background: var(--watch-bg);
+  color: var(--watch-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+/* ---- Buttons ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--primary);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary,
+.btn[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn--big {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- Forms ---- */
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--text-muted);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+/* ---- Layout pieces ---- */
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--text);
+  vertical-align: middle;
+}
+
+.hero,
+.row,
+input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Map ---- */
+
+.map {
+  height: 320px;
+  margin: 1rem 0 0.5rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);
+  isolation: isolate; /* keeps Leaflet's z-index layers under the sticky top bar */
+}
+
+/* Shown when Leaflet did not load and the box only holds a message. */
+.map:not(.leaflet-container) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--neutral-bg);
+  color: var(--text);
+  text-align: center;
+}
+
+.school-pin {
+  font-size: 28px;
+  line-height: 32px;
+  text-align: center;
+}
+
+/* ---- Footer ---- */
+
+.sources {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+/* ---- Leaflet overrides (vendor/leaflet/leaflet.css stays unmodified) ---- */
+
+.leaflet-container {
+  font-family: var(--font);
+  font-size: 1rem;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  padding: 0.125rem 0.5rem;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  width: 56px;
+  height: 56px;
+  line-height: 56px;
+  font-size: 28px;
+}
