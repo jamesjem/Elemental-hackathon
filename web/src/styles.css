@@ -1099,3 +1099,14 @@ mark {
     transition: none !important;
   }
 }
+
+.legal {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.legal a {
+  color: var(--muted);
+}

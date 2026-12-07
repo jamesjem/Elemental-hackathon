@@ -90,6 +90,10 @@ export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz }) {
         </summary>
         <p>{tip.body}</p>
       </details>
+
+      <p className="legal">
+        <a href="./privacy.html">ความเป็นส่วนตัว</a> · <a href="./terms.html">ข้อกำหนดการใช้งาน</a>
+      </p>
     </div>
   )
 }
