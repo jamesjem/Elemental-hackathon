@@ -29,7 +29,7 @@ export const VERDICTS = {
 }
 
 /**
- * @param {{strong: {reason:string}[], signals: {reason:string}[]}} rules
+ * @param {{strong: {reason:string}[], caution?: {reason:string}[], signals: {reason:string}[]}} rules
  * @param {null | {verdict: 'false'|'true'|'unknown', sourceName: string}} confirmed
  */
 export function decide(rules, confirmed) {
@@ -42,12 +42,14 @@ export function decide(rules, confirmed) {
   if (confirmed?.verdict === 'true') {
     return { ...VERDICTS.green, reasons: [`${confirmed.sourceName} ตรวจแล้ว: เป็นเรื่องจริง`], basis: 'source' }
   }
-  if (rules.signals.length >= 2) {
-    return { ...VERDICTS.orange, reasons: rules.signals.map((r) => r.reason), basis: 'rules' }
+  const caution = rules.caution ?? []
+  if (caution.length || rules.signals.length >= 2) {
+    return { ...VERDICTS.orange, reasons: [...caution, ...rules.signals].map((r) => r.reason), basis: 'rules' }
   }
   return {
     ...VERDICTS.grey,
     reasons: [
+      ...(rules.known ?? []).map((r) => r.reason),
       'ยังไม่พบเรื่องนี้ในฐานข้อมูลข่าวปลอม',
       ...rules.signals.map((r) => r.reason),
     ],

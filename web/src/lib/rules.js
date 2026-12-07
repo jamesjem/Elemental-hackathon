@@ -1,5 +1,8 @@
-// Thai scam-pattern rules. Runs entirely in the browser; nothing is sent anywhere.
+// Thai scam-pattern rules. Runs entirely on the device; nothing is sent anywhere (see links.js for link checks).
 // STRONG rules alone are enough for a red verdict. SIGNALS only count when 2+ appear.
+import { CAUTION, LINK_PATTERN, linkRules } from './links.js'
+
+const LINK_IDS = ['fake-brand-link', 'new-domain', ...Object.values(CAUTION).map((r) => r.id)]
 
 const ADD_LINE = /(แอดไลน์|แอด\s*line|add\s*line|เพิ่มเพื่อน|ไอดีไลน์|line\s*id)/i
 const TRANSFER = /(โอน(เงิน)?|ชำระ(เงิน)?|มัดจำ|ค่าธรรมเนียม)/
@@ -26,8 +29,6 @@ const STRONG = [
   },
 ]
 
-const SHORT_LINK = /(bit\.ly|tinyurl|cutt\.ly|shorturl|rb\.gy|is\.gd|s\.id\/|t\.ly|lnk\.to|t\.co\/)/i
-const ODD_TLD = /\.(xyz|top|cc|vip|shop|icu|club|live|site|online|buzz|win|bond|cfd|sbs|monster|rest)(\/|\b)/i
 
 const SIGNALS = [
   {
@@ -35,8 +36,6 @@ const SIGNALS = [
     test: (t) => /(ด่วน|ภายใน\s*\d+\s*(ชม|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/.test(t),
     reason: 'เร่งให้รีบทำ ไม่ให้มีเวลาคิด',
   },
-  { id: 'short-link', test: (t) => SHORT_LINK.test(t), reason: 'มีลิงก์ย่อ ซ่อนปลายทางจริง' },
-  { id: 'odd-domain', test: (t) => ODD_TLD.test(t), reason: 'ลิงก์ชื่อแปลก ไม่ใช่เว็บหน่วยงานไทย' },
   { id: 'add-line', test: (t) => ADD_LINE.test(t), reason: 'ชวนแอดไลน์คนแปลกหน้า' },
   { id: 'transfer', test: (t) => TRANSFER.test(t), reason: 'ขอให้โอนเงินหรือจ่ายค่าธรรมเนียมก่อน' },
   {
@@ -59,26 +58,27 @@ const SIGNALS = [
 /** Rebuild rule hits from their ids (the LINE bot carries ids in button data, not the text). */
 export function rulesFromIds(ids) {
   const pick = (list) => list.filter((r) => ids.includes(r.id)).map(({ id, reason }) => ({ id, reason }))
-  return { strong: pick(STRONG), signals: pick(SIGNALS) }
+  return { strong: pick(STRONG), caution: pick(Object.values(CAUTION)), signals: pick(SIGNALS) }
 }
 
 export function checkRules(text) {
   const t = text.normalize('NFC')
+  const links = linkRules(t)
   return {
-    strong: STRONG.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })),
+    strong: [...STRONG.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })), ...links.strong],
+    caution: links.caution,
+    known: links.known,
     signals: SIGNALS.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })),
   }
 }
 
 // Words to highlight in the user's message for each rule that fired.
-const URL_WITH = (re) => new RegExp(`\\S*${re.source}\\S*`, 'gi')
 const MARKS = {
   'fake-officer': [/(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|ปปง)/gi, ADD_LINE, TRANSFER],
   otp: [/(otp|รหัสยืนยัน|รหัสผ่าน|รหัส\s*pin|pin)/gi],
   'money-trail': [/(ตรวจ(สอบ)?เส้นทางการเงิน|บัญชีปลอดภัย|บัญชีกลาง|ฟอกเงิน|ยาเสพติด)/g],
   urgent: [/(ด่วน|ภายใน\s*\d+\s*(ชม\.?|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/g],
-  'short-link': [URL_WITH(SHORT_LINK)],
-  'odd-domain': [URL_WITH(ODD_TLD)],
+  ...Object.fromEntries(LINK_IDS.map((id) => [id, [LINK_PATTERN]])),
   'add-line': [ADD_LINE, /@[\w.-]+/g],
   transfer: [TRANSFER],
   'high-return': [/((กำไร|ผลตอบแทน|ปันผล)\s*\d+\s*%|รายได้\s*(วันละ|ต่อวัน)|ลงทุน(น้อย|เริ่มต้น)|การันตี|ไม่มีความเสี่ยง)/g],

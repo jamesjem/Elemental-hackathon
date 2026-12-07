@@ -98,3 +98,57 @@ describe('portable helpers', () => {
     expect(r.signals.map((x) => x.id)).toEqual(['urgent'])
   })
 })
+
+import { findLinks, linkAgeRules, linkRules } from './links.js'
+import { checkMessage } from './check.js'
+import { vi, afterEach } from 'vitest'
+
+describe('links', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('finds links with or without http and ignores LINE ids, times and money', () => {
+    const hosts = findLinks('กด pea-billpay.xyz/th หรือ https://www.kasikornbank.com/x แอด @pea-service ภายใน 24 ชม. 1,250.00 บาท').map((l) => l.host)
+    expect(hosts).toEqual(['pea-billpay.xyz', 'kasikornbank.com'])
+  })
+
+  it('a link pretending to be PEA is red and names the real site', () => {
+    const r = linkRules('ชำระค่าไฟที่ pea-billpay.xyz')
+    expect(r.strong[0].reason).toContain('pea.co.th')
+  })
+
+  it('real official and news sites are not flagged', () => {
+    for (const t of ['https://www.pea.co.th/news', 'www.thairath.co.th/news/1', 'rd.go.th', 'https://m.facebook.com/x', 'https://cofact.org/article/1']) {
+      const r = linkRules(t)
+      expect([...r.strong, ...r.caution], t).toEqual([])
+    }
+  })
+
+  it('a bare unknown link alone is orange, never grey', () => {
+    expect(verdictOf('https://super-deal-today.com/promo')).toBe('orange')
+    expect(verdictOf('bit.ly/3abcd')).toBe('orange')
+    expect(verdictOf('http://203.0.113.5/login')).toBe('orange')
+  })
+
+  it('a site registered a few days ago is red', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ events: [{ eventAction: 'registration', eventDate: '2026-12-01T00:00:00Z' }] })))
+    const r = await linkAgeRules('https://super-deal-today.com', { now: Date.parse('2026-12-08T00:00:00Z') })
+    expect(r[0].reason).toContain('7 วันก่อน')
+  })
+
+  it('an old site or a failed lookup adds nothing', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ events: [{ eventAction: 'registration', eventDate: '2005-01-01T00:00:00Z' }] })))
+    expect(await linkAgeRules('https://old-shop-example.com')).toEqual([])
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
+    expect(await linkAgeRules('https://old-shop-example.com')).toEqual([])
+  })
+
+  it('full check: a new unknown site turns the verdict red', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (String(url).includes('rdap')) return Response.json({ events: [{ eventAction: 'registration', eventDate: new Date(Date.now() - 3 * 86400000).toISOString() }] })
+      if (String(url).includes('cofact')) return Response.json({ data: { ListArticles: { edges: [] } } })
+      return Response.json([])
+    }))
+    const { rules } = await checkMessage('https://super-deal-today.com/promo')
+    expect(decide(rules, null).key).toBe('red')
+  })
+})

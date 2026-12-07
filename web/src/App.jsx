@@ -6,8 +6,8 @@ import PickScreen from './components/PickScreen.jsx'
 import ResultScreen from './components/ResultScreen.jsx'
 import MediaScreen from './components/MediaScreen.jsx'
 import QuizScreen from './components/QuizScreen.jsx'
-import { checkRules, highlight } from './lib/rules.js'
-import { searchAll } from './lib/sources.js'
+import { highlight } from './lib/rules.js'
+import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
 import { initLiff } from './lib/share.js'
 
@@ -64,14 +64,10 @@ export default function App() {
     setScreen('checking')
     setStep(1)
     const started = Date.now()
-    const r = checkRules(input)
+    const stepTimer = setTimeout(() => setStep(2), 300)
+    const { rules: r, search: s } = await checkMessage(input)
+    clearTimeout(stepTimer)
     setRules(r)
-
-    let s = { matches: [], failed: 0 }
-    if (!r.strong.length) {
-      setStep(2)
-      s = await searchAll(input)
-    }
     setStep(3)
     setSearch(s)
     await new Promise((ok) => setTimeout(ok, Math.max(0, MIN_CHECK_MS - (Date.now() - started))))
@@ -86,8 +82,7 @@ export default function App() {
 
   // Attach the user's text split into highlighted / plain pieces.
   function withParts(v, input, r) {
-    const ids = [...r.strong, ...r.signals].map((x) => x.id)
-    return { ...v, parts: highlight(input, ids) }
+    return { ...v, parts: highlight(input, firedIds(r)) }
   }
 
   function confirmMatch(match) {

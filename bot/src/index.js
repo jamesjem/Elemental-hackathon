@@ -1,7 +1,7 @@
 // LINE webhook: people forward a suspicious message to the bot and get a verdict back.
 // Reuses the web app's rules, fact-check search and verdict logic (single source of truth).
-import { checkRules, highlight, rulesFromIds } from '../../web/src/lib/rules.js'
-import { searchAll } from '../../web/src/lib/sources.js'
+import { checkMessage, firedIds } from '../../web/src/lib/check.js'
+import { highlight, rulesFromIds } from '../../web/src/lib/rules.js'
 import { decide } from '../../web/src/lib/verdict.js'
 import { getContent, reply, showLoading, verifySignature } from './line.js'
 import { readImageText } from './ocr.js'
@@ -34,14 +34,12 @@ function decodePick(data) {
 }
 
 export async function checkText(input, liffUrl) {
-  const rules = checkRules(input)
-  const ids = [...rules.strong, ...rules.signals].map((r) => r.id)
-  const parts = highlight(input, ids)
-  if (!rules.strong.length) {
-    const { matches } = await searchAll(input)
-    if (matches.length) return pickMessages(matches, (m) => encodePick(m, rules.signals.map((r) => r.id)))
+  const { rules, search } = await checkMessage(input)
+  if (search.matches.length) {
+    const weak = [...(rules.caution ?? []), ...rules.signals].map((r) => r.id)
+    return pickMessages(search.matches, (m) => encodePick(m, weak))
   }
-  return [resultMessage(decide(rules, null), { parts, liffUrl })]
+  return [resultMessage(decide(rules, null), { parts: highlight(input, firedIds(rules)), liffUrl })]
 }
 
 async function checkImageText(env, text, liffUrl) {
