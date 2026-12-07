@@ -7,3 +7,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 LIFF_URL = "https://liff.line.me/2013046936-1Bz8Khr2"
+
+# Workers AI (free tier) reads the text in screenshots people send.
+[ai]
+binding = "AI"

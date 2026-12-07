@@ -3,8 +3,9 @@
 import { checkRules, highlight, rulesFromIds } from '../../web/src/lib/rules.js'
 import { searchAll } from '../../web/src/lib/sources.js'
 import { decide } from '../../web/src/lib/verdict.js'
-import { reply, showLoading, verifySignature } from './line.js'
-import { askTextMessage, groupHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { getContent, reply, showLoading, verifySignature } from './line.js'
+import { readImageText } from './ocr.js'
+import { askTextMessage, imageReadMessage, groupHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
@@ -41,6 +42,21 @@ export async function checkText(input, liffUrl) {
     if (matches.length) return pickMessages(matches, (m) => encodePick(m, rules.signals.map((r) => r.id)))
   }
   return [resultMessage(decide(rules, null), { parts, liffUrl })]
+}
+
+/** Screenshot → read its text → same check as a typed message. Photos without text get the guide. */
+export async function checkImage(env, event, liffUrl) {
+  const token = env.LINE_CHANNEL_ACCESS_TOKEN
+  await showLoading(token, event.source.userId)
+  let text = ''
+  try {
+    text = await readImageText(env.AI, await getContent(token, event.message.id))
+  } catch (e) {
+    console.error('image read failed', String(e))
+  }
+  if (!text) return mediaMessages(liffUrl)
+  const result = await checkText(text, liffUrl)
+  return [imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
 }
 
 export function answerPick(data, liffUrl) {
@@ -83,7 +99,8 @@ async function handleEvent(event, env) {
     await showLoading(token, event.source.userId)
     return reply(token, event.replyToken, await checkText(m.text, liffUrl))
   }
-  if (['image', 'video', 'audio', 'file'].includes(m.type)) return reply(token, event.replyToken, mediaMessages(liffUrl))
+  if (m.type === 'image') return reply(token, event.replyToken, await checkImage(env, event, liffUrl))
+  if (['video', 'audio', 'file'].includes(m.type)) return reply(token, event.replyToken, mediaMessages(liffUrl))
   return reply(token, event.replyToken, [askTextMessage()])
 }
 

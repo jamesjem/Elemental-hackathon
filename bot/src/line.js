@@ -27,3 +27,12 @@ export const reply = (token, replyToken, messages) => call('/message/reply', tok
 
 /** "..." typing animation while we search (1:1 chats only). */
 export const showLoading = (token, chatId) => call('/chat/loading/start', token, { chatId, loadingSeconds: 10 })
+
+/** Download an image someone sent (LINE keeps it only for a short time). */
+export async function getContent(token, messageId) {
+  const res = await fetch(`https://api-data.line.me/v2/bot/message/${messageId}/content`, {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(`LINE content ${res.status}`)
+  return new Uint8Array(await res.arrayBuffer())
+}

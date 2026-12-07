@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import worker, { answerPick, checkText } from './index.js'
+import worker, { answerPick, checkImage, checkText } from './index.js'
 import { verifySignature } from './line.js'
 
 const LIFF = 'https://liff.line.me/test'
@@ -19,6 +19,8 @@ function checkLineLimits(node) {
   if (node.action?.label) expect([...node.action.label].length).toBeLessThanOrEqual(20)
   if (node.action?.data) expect(node.action.data.length).toBeLessThanOrEqual(300)
   if (node.altText) expect(node.altText.length).toBeLessThanOrEqual(400)
+  if (node.type === 'buttons') expect(node.text.length).toBeLessThanOrEqual(160)
+  if (node.type === 'text' && typeof node.text === 'string' && !node.contents && !node.size) expect(node.text.length).toBeLessThanOrEqual(5000)
   Object.values(node).forEach(checkLineLimits)
 }
 
@@ -126,5 +128,38 @@ describe('webhook flow', () => {
     await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET }, { waitUntil: (p) => waits.push(p) })
     await Promise.all(waits)
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('screenshots', () => {
+  const event = { source: { type: 'user', userId: 'U1' }, message: { id: 'm1', type: 'image' } }
+  const lineFetch = () =>
+    vi.fn(async (url) => {
+      if (String(url).includes('/content')) return new Response(new Uint8Array([1, 2, 3]))
+      if (String(url).includes('cofact') || String(url).includes('antifakenews')) return Response.json(String(url).includes('cofact') ? { data: { ListArticles: { edges: [] } } } : [])
+      return new Response('{}')
+    })
+
+  it('reads the text in a screenshot and checks it', async () => {
+    vi.stubGlobal('fetch', lineFetch())
+    const ai = { run: vi.fn(async () => ({ response: 'ธนาคารแจ้ง กรุณาแจ้งรหัส OTP ด่วน' })) }
+    const msgs = await checkImage({ AI: ai, LINE_CHANNEL_ACCESS_TOKEN: 't' }, event, LIFF)
+    expect(ai.run.mock.calls[0][1].messages[0].content[1].image_url.url).toMatch(/^data:image\/jpeg;base64,/)
+    expect(msgs[0].text).toContain('อ่านจากรูปได้ว่า')
+    expect(msgs[1].altText).toContain('อันตราย')
+    checkLineLimits(msgs)
+  })
+
+  it('a photo with no text gets the media guide', async () => {
+    vi.stubGlobal('fetch', lineFetch())
+    const msgs = await checkImage({ AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, event, LIFF)
+    expect(msgs[0].template.actions[0].uri).toContain('tab=media')
+    checkLineLimits(msgs)
+  })
+
+  it('an AI failure still answers with the guide', async () => {
+    vi.stubGlobal('fetch', lineFetch())
+    const msgs = await checkImage({ AI: { run: async () => { throw new Error('quota') } }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, event, LIFF)
+    expect(msgs[0].type).toBe('template')
   })
 })

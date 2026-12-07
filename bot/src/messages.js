@@ -113,7 +113,7 @@ export const mediaMessages = (liffUrl) => [
     type: 'template', altText: 'รูป คลิป หรือเสียง ตรวจอัตโนมัติไม่ได้',
     template: {
       type: 'buttons',
-      text: 'รูป คลิป หรือเสียง ระบบยังตรวจอัตโนมัติไม่ได้ เพราะของปลอมสมัยนี้เนียนมาก\nกดดูวิธีเช็กว่ามาจากไหน',
+      text: 'รูปนี้ไม่มีตัวหนังสือให้ตรวจ ส่วนคลิปหรือเสียง ระบบตรวจอัตโนมัติไม่ได้ เพราะของปลอมสมัยนี้เนียนมาก\nกดดูวิธีเช็กว่ามาจากไหน',
       actions: [{ type: 'uri', label: 'วิธีเช็กรูป/คลิป', uri: `${liffUrl}?tab=media` }],
     },
   },
@@ -126,3 +126,9 @@ export const groupWelcomeMessage = () =>
 
 export const groupHowToMessage = () =>
   text('พิมพ์ @เช็กก่อนส่ง แล้ววางข้อความที่สงสัยต่อท้ายในข้อความเดียวกันนะคะ 😊')
+
+/** Show what we read from the screenshot, so people can see the check is about the right text. */
+export const imageReadMessage = (t) => {
+  const short = t.length > 300 ? `${t.slice(0, 300)}…` : t
+  return text(`📷 อ่านจากรูปได้ว่า:\n“${short}”`)
+}
