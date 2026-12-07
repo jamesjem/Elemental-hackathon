@@ -167,7 +167,7 @@ describe('screenshots', () => {
 describe('group: reply to a picture and tag the bot', () => {
   it('checks the quoted picture', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url) => (String(url).includes('/content') ? new Response(new Uint8Array([1])) : new Response('{}'))))
-    const msgs = await checkQuoted({ AI: { run: async () => ({ response: 'แจ้งรหัส OTP ด่วน' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, 'q1', LIFF)
+    const msgs = await checkQuoted({ AI: { run: async () => ({ response: 'ธนาคารแจ้ง กรุณาแจ้งรหัส OTP ด่วน เพื่อรับเงินคืน' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, 'q1', LIFF)
     expect(msgs[0].text).toContain('อ่านจากรูปได้ว่า')
     expect(msgs[1].altText).toContain('อันตราย')
   })
@@ -189,5 +189,21 @@ describe('group: reply to a picture and tag the bot', () => {
     await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF, AI: { run: async () => ({ response: 'NO_TEXT' }) } }, { waitUntil: (p) => waits.push(p) })
     await Promise.all(waits)
     expect(urls.some((u) => u.includes('/message/img9/content'))).toBe(true)
+  })
+})
+
+import { readImageText } from './ocr.js'
+
+describe('reading pictures', () => {
+  const ai = (response) => ({ run: async () => ({ response }) })
+  it('ignores descriptions, watermarks and NO_TEXT', async () => {
+    expect(await readImageText(ai('The image shows a young woman with long hair smiling at the camera'), new Uint8Array([1]))).toBe('')
+    expect(await readImageText(ai('ภาพนี้แสดงผู้หญิงผมยาวกำลังยิ้มอยู่ในสวนดอกไม้'), new Uint8Array([1]))).toBe('')
+    expect(await readImageText(ai('AI generated'), new Uint8Array([1]))).toBe('')
+    expect(await readImageText(ai('NO_TEXT'), new Uint8Array([1]))).toBe('')
+  })
+  it('keeps real screenshot text', async () => {
+    const t = 'การไฟฟ้าแจ้ง ค่าไฟค้างชำระ กรุณาชำระด่วนที่ pea-billpay.xyz'
+    expect(await readImageText(ai(t), new Uint8Array([1]))).toBe(t)
   })
 })

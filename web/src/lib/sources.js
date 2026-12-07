@@ -44,7 +44,7 @@ export async function searchCofact(text) {
   })
 }
 
-const STOPWORDS = new Set(['ที่', 'และ', 'ของ', 'ใน', 'ได้', 'ให้', 'เป็น', 'มี', 'การ', 'ความ', 'แล้ว', 'จะ', 'ไม่', 'กับ', 'จาก', 'นี้', 'ว่า', 'คุณ', 'ท่าน', 'ครับ', 'ค่ะ', 'คะ', 'นะ', 'ด้วย', 'เพื่อ', 'โดย', 'หรือ', 'แต่', 'ก็', 'ยัง', 'เลย', 'อยู่', 'ไป', 'มา'])
+const STOPWORDS = new Set(['ที่', 'และ', 'ของ', 'ใน', 'ได้', 'ให้', 'เป็น', 'มี', 'การ', 'ความ', 'แล้ว', 'จะ', 'ไม่', 'กับ', 'จาก', 'นี้', 'ว่า', 'คุณ', 'ท่าน', 'ครับ', 'ค่ะ', 'คะ', 'นะ', 'ด้วย', 'เพื่อ', 'โดย', 'หรือ', 'แต่', 'ก็', 'ยัง', 'เลย', 'อยู่', 'ไป', 'มา', 'มาก', 'ทุก', 'วัน', 'ภาพ', 'รูป', 'คน', 'ผู้', 'เรา', 'เขา', 'นั้น', 'อีก', 'กัน', 'ทำ', 'the', 'and', 'with', 'this', 'that', 'image', 'shows'])
 
 // WordPress search ANDs every word, and Thai has no spaces, so pick a few strong keywords.
 export function keywords(text, max = 3) {
@@ -52,7 +52,7 @@ export function keywords(text, max = 3) {
   const words = [...seg.segment(text.replace(/https?:\/\/\S+/g, ' '))]
     .filter((s) => s.isWordLike)
     .map((s) => s.segment.trim())
-    .filter((w) => w.length >= 3 && !STOPWORDS.has(w) && !/^\d+$/.test(w))
+    .filter((w) => w.length >= 3 && !STOPWORDS.has(w.toLowerCase()) && !/^\d+$/.test(w))
   const unique = [...new Set(words)]
   return unique.sort((a, b) => b.length - a.length).slice(0, max)
 }
@@ -95,11 +95,21 @@ export async function searchAfnc(text) {
   return afncQuery(kw[0])
 }
 
+/**
+ * Cofact's "more like this" always returns its nearest article, even when nothing is related.
+ * Keep a match only if it shares at least 2 real keywords with the message.
+ */
+export function isRelevant(text, match) {
+  const mine = new Set(keywords(text, 40).map((w) => w.toLowerCase()))
+  const theirs = keywords(`${match.title} ${match.explanation.slice(0, 400)}`, 80).map((w) => w.toLowerCase())
+  return new Set(theirs.filter((w) => mine.has(w))).size >= 2
+}
+
 /** Runs both searches; a failing source is reported, not thrown. */
 export async function searchAll(text) {
   const [cofact, afnc] = await Promise.allSettled([searchCofact(text), searchAfnc(text)])
   const ok = (r) => (r.status === 'fulfilled' ? r.value : [])
-  const matches = [...ok(cofact).slice(0, 3), ...ok(afnc).slice(0, 2)].filter((m) => m.verdict !== 'unknown')
+  const matches = [...ok(cofact).slice(0, 3), ...ok(afnc).slice(0, 2)].filter((m) => m.verdict !== 'unknown' && isRelevant(text, m))
   return {
     matches,
     failed: [cofact, afnc].filter((r) => r.status === 'rejected').length,

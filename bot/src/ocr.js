@@ -5,7 +5,13 @@
 const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct'
 const PROMPT =
   'Transcribe all readable text in this image exactly as written, keeping the original language (usually Thai). ' +
-  'Output only the transcribed text with no commentary or translation. If the image contains no readable text, output exactly: NO_TEXT'
+  'Output only the transcribed text with no commentary or translation. Never describe the picture. ' +
+  'If the image has no readable text, or only a few words such as a watermark, logo or name, output exactly: NO_TEXT'
+
+// Vision models sometimes describe a photo instead of saying NO_TEXT.
+const DESCRIBES = /^(the|this)\s+(image|picture|photo)|^(in )?the image|^(ภาพ|รูป)(นี้|ภาพนี้)?\s*(แสดง|เป็น)|^I (can'?t|cannot|see)/i
+// Need real sentences to check: at least ~20 letters (Thai or Latin), not just a caption or watermark.
+const MIN_LETTERS = 20
 
 function toDataUrl(bytes, type = 'image/jpeg') {
   let s = ''
@@ -20,6 +26,7 @@ export async function readImageText(ai, bytes) {
     max_tokens: 700,
   })
   const text = String(out?.response ?? out?.choices?.[0]?.message?.content ?? '').trim()
-  if (!text || /NO_TEXT/.test(text) || text.replace(/\s/g, '').length < 8) return ''
-  return text
+  if (!text || /NO_TEXT/.test(text) || DESCRIBES.test(text)) return ''
+  const letters = text.match(/[\p{L}\p{M}]/gu)?.length ?? 0
+  return letters >= MIN_LETTERS ? text : ''
 }
