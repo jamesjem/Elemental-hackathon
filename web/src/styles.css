@@ -1417,3 +1417,10 @@ mark {
 .lesson-media figcaption a {
   color: var(--muted);
 }
+
+.pill-kind {
+  margin: 2px 0 4px;
+  background: rgba(255, 255, 255, 0.75);
+  color: inherit;
+  border: 1px solid currentColor;
+}

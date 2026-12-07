@@ -28,7 +28,7 @@ export function resultMessage(v, { parts, liffUrl }) {
   const danger = v.key === 'red' || v.key === 'orange'
   const marked = parts?.some((p) => p.hit)
   const body = [
-    ...v.reasons.slice(0, 2).map((r) => text(`• ${r}`, { size: 'sm', color: '#334155' })),
+    ...v.reasons.slice(0, 3).map((r) => text(`• ${r}`, { size: 'sm', color: '#334155' })),
     ...(marked
       ? [{ type: 'separator', margin: 'lg' }, text('คำที่น่าสงสัย', { weight: 'bold', size: 'sm', margin: 'lg', color: NAVY }), markedText(parts)]
       : []),
@@ -95,7 +95,7 @@ export function pickMessages(matches, data) {
 }
 
 export const welcomeMessages = (liffUrl) => [
-  text('สวัสดีค่ะ 🙏 ยินดีต้อนรับสู่ “เช็กก่อนส่ง”\n\nได้ข้อความแปลก ๆ มา? กด “ส่งต่อ” มาที่แชตนี้ได้เลย\n💬 ข้อความหรือลิงก์\n📷 รูปแคปหน้าจอ เช่น SMS หรือโพสต์ข่าว\nแล้วจะตอบให้ว่าน่าเชื่อหรือเป็นกลโกง\n\n👨‍👩‍👧 เชิญเข้ากลุ่มครอบครัวได้ด้วย\n\nถูกหลอกโอนเงิน โทร 1441 ได้ตลอด 24 ชั่วโมง'),
+  text('สวัสดีค่ะ 🙏 ยินดีต้อนรับสู่ “เช็กก่อนส่ง”\n\nได้ข้อความแปลก ๆ มา? กด “ส่งต่อ” มาที่แชตนี้ได้เลย\n💬 ข้อความหรือลิงก์\n📷 รูปแคปหน้าจอ เช่น SMS หรือโพสต์ข่าว\n🎙️ ข้อความเสียง\nแล้วจะตอบให้ว่าน่าเชื่อหรือเป็นกลโกง พร้อมบอกว่าควรทำอะไรต่อ\n\n👨‍👩‍👧 เชิญเข้ากลุ่มครอบครัวได้ด้วย\n\nถูกหลอกโอนเงิน โทร 1441 ได้ตลอด 24 ชั่วโมง'),
   {
     type: 'template', altText: 'เปิดแอปเช็กก่อนส่ง',
     template: {
@@ -135,6 +135,14 @@ export const quotedTextHowToMessage = () =>
   text('ข้อความที่ตอบกลับ บอทอ่านไม่ได้ค่ะ 🙏 ให้คัดลอกข้อความนั้น แล้วพิมพ์ @เช็กก่อนส่ง วางต่อท้ายในข้อความเดียวกัน\n\n(ถ้าเป็นรูป กด “ตอบกลับ” ที่รูปแล้วแท็กบอทได้เลย)')
 
 /** Show what we read from the screenshot, so people can see the check is about the right text. */
+export const voiceReadMessage = (t) => {
+  const short = t.length > 300 ? `${t.slice(0, 300)}…` : t
+  return text(`🎙️ ฟังจากเสียงได้ว่า:\n“${short}”\n\n(ถ้าฟังผิด พิมพ์ข้อความมาแทนได้เลย)`)
+}
+
+export const voiceUnclearMessage = () =>
+  text('🎙️ ฟังเสียงนี้ไม่ชัด หรือไม่มีคำพูด\nลองพิมพ์ข้อความ หรือส่งรูปหน้าจอแทนได้ไหมคะ')
+
 export const imageReadMessage = (t) => {
   const short = t.length > 300 ? `${t.slice(0, 300)}…` : t
   return text(`📷 อ่านจากรูปได้ว่า:\n“${short}”`)

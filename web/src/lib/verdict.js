@@ -1,5 +1,7 @@
-// Turns rule hits and a user-confirmed fact-check match into one of 4 verdicts.
+// Turns rule hits, a user-confirmed fact-check match and the AI reading into one of 4 verdicts.
 // Key rule from research: "not found" is GREY, never green. Green needs a named source.
+// The AI can only make a verdict more careful, and misinformation (not a money trick) tops out at orange.
+import { SCAM_TYPES, aiLine } from './ai.js'
 
 export const VERDICTS = {
   red: {
@@ -31,10 +33,17 @@ export const VERDICTS = {
 /**
  * @param {{strong: {reason:string}[], caution?: {reason:string}[], signals: {reason:string}[]}} rules
  * @param {null | {verdict: 'false'|'true'|'unknown', sourceName: string}} confirmed
+ * @param {null | {risk: 'high'|'medium'|'low', type: string|null, reasons: string[]}} [ai]
  */
-export function decide(rules, confirmed) {
+export function decide(rules, confirmed, ai = null) {
+  const kind = ai?.type ? SCAM_TYPES[ai.type] : null
+  const suspicious = ai && ai.risk !== 'low'
+  const aiReasons = suspicious ? [aiLine(ai), ...ai.reasons] : []
+  // Advice that fits the kind of trick, when the AI recognised one.
+  const fit = (v) => (suspicious && kind && v.key !== 'green' ? { ...v, todo: kind.todo, kind: kind.label } : v)
+
   if (rules.strong.length) {
-    return { ...VERDICTS.red, reasons: rules.strong.map((r) => r.reason), basis: 'rules' }
+    return fit({ ...VERDICTS.red, reasons: [...rules.strong.map((r) => r.reason), ...aiReasons], basis: 'rules' })
   }
   if (confirmed?.verdict === 'false') {
     return { ...VERDICTS.red, title: 'ข่าวปลอมหรือกลโกง อย่าเชื่อ', reasons: [`${confirmed.sourceName} ตรวจแล้ว: ไม่จริงหรือเป็นกลโกง`], basis: 'source' }
@@ -43,8 +52,14 @@ export function decide(rules, confirmed) {
     return { ...VERDICTS.green, reasons: [`${confirmed.sourceName} ตรวจแล้ว: เป็นเรื่องจริง`], basis: 'source' }
   }
   const caution = rules.caution ?? []
-  if (caution.length || rules.signals.length >= 2) {
-    return { ...VERDICTS.orange, reasons: [...caution, ...rules.signals].map((r) => r.reason), basis: 'rules' }
+  const ruleReasons = [...caution, ...rules.signals].map((r) => r.reason)
+  const weakHits = caution.length + rules.signals.length
+  // AI sure it's a money trick, and at least one rule agrees: red.
+  if (ai?.risk === 'high' && !kind?.misinfo && weakHits >= 1) {
+    return fit({ ...VERDICTS.red, reasons: [...aiReasons, ...ruleReasons], basis: 'ai' })
+  }
+  if (caution.length || rules.signals.length >= 2 || ai?.risk === 'high' || (ai?.risk === 'medium' && weakHits >= 1)) {
+    return fit({ ...VERDICTS.orange, reasons: [...aiReasons, ...ruleReasons], basis: aiReasons.length ? 'ai' : 'rules' })
   }
   return {
     ...VERDICTS.grey,
@@ -52,6 +67,7 @@ export function decide(rules, confirmed) {
       ...(rules.known ?? []).map((r) => r.reason),
       'ยังไม่พบเรื่องนี้ในฐานข้อมูลข่าวปลอม',
       ...rules.signals.map((r) => r.reason),
+      ...aiReasons,
     ],
     basis: 'none',
   }

@@ -11,3 +11,9 @@ LIFF_URL = "https://liff.line.me/2013046936-1Bz8Khr2"
 # Workers AI (free tier) reads the text in screenshots people send.
 [ai]
 binding = "AI"
+
+# Per-IP limit for the web app's /api/analyze (keeps the free Workers AI quota safe)
+[[ratelimits]]
+name = "AI_LIMIT"
+namespace_id = "1001"
+simple = { limit = 15, period = 60 }

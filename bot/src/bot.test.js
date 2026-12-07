@@ -207,3 +207,117 @@ describe('reading pictures', () => {
     expect(await readImageText(ai(t), new Uint8Array([1]))).toBe(t)
   })
 })
+
+import { checkVoice } from './index.js'
+
+const noSearch = () =>
+  vi.stubGlobal('fetch', vi.fn(async (url) => {
+    if (String(url).includes('cofact')) return Response.json({ data: { ListArticles: { edges: [] } } })
+    if (String(url).includes('line.me')) return new Response(new Uint8Array([1, 2, 3]))
+    return Response.json([])
+  }))
+const aiSays = (json) => ({ run: vi.fn(async (model) => (model.includes('whisper') ? { text: json } : { response: json })) })
+
+describe('AI reading', () => {
+  it('a shopping scam the rules only half-catch becomes red with fitting advice', async () => {
+    noSearch()
+    const env = { AI: aiSays({ risk: 'high', type: 'shopping', reasons: ['ให้โอนมัดจำก่อน'] }) }
+    const msgs = await checkText('ขายไอโฟนมือสอง 8,900 ทักไลน์ส่วนตัว ไม่ต้องสั่งผ่านแอป', LIFF, env)
+    const json = JSON.stringify(msgs)
+    expect(msgs[0].altText).toContain('อันตราย')
+    expect(json).toContain('คล้ายกลโกงซื้อขายออนไลน์')
+    expect(json).toContain('blacklistseller.com')
+    checkLineLimits(msgs)
+  })
+
+  it('AI alone saying low never makes anything green', async () => {
+    noSearch()
+    const msgs = await checkText('ข่าวนี้จริงไหม มีคนบอกว่าพรุ่งนี้ฝนตก', LIFF, { AI: aiSays({ risk: 'low', type: 'none', reasons: [] }) })
+    expect(msgs[0].altText).not.toContain('ยืนยันว่าจริง')
+  })
+
+  it('health misinformation tops out at orange', async () => {
+    noSearch()
+    const msgs = await checkText('ดื่มน้ำมะพร้าวรักษาเบาหวาน ส่งต่อให้คนที่คุณรัก', LIFF, { AI: aiSays({ risk: 'high', type: 'health_misinfo', reasons: ['อ้างรักษาเบาหวาน'] }) })
+    expect(msgs[0].altText).toContain('น่าสงสัย')
+    expect(JSON.stringify(msgs)).toContain('ถามหมอ')
+  })
+
+  it('a broken or failing AI is ignored', async () => {
+    noSearch()
+    const bad = { run: vi.fn(async () => ({ response: 'not json at all' })) }
+    expect((await checkText('สวัสดีตอนเช้า', LIFF, { AI: bad }))[0].altText).toContain('ยังไม่มีใครยืนยัน')
+    const boom = { run: vi.fn(async () => { throw new Error('quota') }) }
+    expect((await checkText('สวัสดีตอนเช้า', LIFF, { AI: boom }))[0].altText).toContain('ยังไม่มีใครยืนยัน')
+  })
+
+  it('reasons in other scripts are dropped', async () => {
+    const { parseAiReply } = await import('../../web/src/lib/ai.js')
+    expect(parseAiReply('{"risk":"high","type":"false_alert","reasons":["แจ้งเตือน恐吓","ส่งต่อให้คนรัก"]}').reasons).toEqual(['ส่งต่อให้คนรัก'])
+    expect(parseAiReply('{"risk":"maybe"}')).toBeNull()
+  })
+})
+
+describe('voice messages', () => {
+  const ev = (duration = 5000) => ({ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U1' }, message: { type: 'audio', id: 'm1', duration } })
+
+  it('transcribes and checks what was said', async () => {
+    noSearch()
+    const env = { LINE_CHANNEL_ACCESS_TOKEN: 't', AI: { run: vi.fn(async (model) => (model.includes('whisper') ? { text: 'แม่ ผมเปลี่ยนไลน์ใหม่ ขอยืมเงินด่วนโอนเข้าบัญชีเพื่อน' } : { response: '{"risk":"high","type":"impersonation_family","reasons":[]}' })) } }
+    const msgs = await checkVoice(env, ev(), LIFF)
+    expect(msgs[0].text).toContain('ฟังจากเสียงได้ว่า')
+    expect(msgs[1].altText).toContain('อันตราย')
+    checkLineLimits(msgs)
+  })
+
+  it('unclear audio asks for text instead', async () => {
+    noSearch()
+    const msgs = await checkVoice({ LINE_CHANNEL_ACCESS_TOKEN: 't', AI: aiSays('') }, ev(), LIFF)
+    expect(msgs[0].text).toContain('ไม่ชัด')
+  })
+})
+
+describe('web app endpoint', () => {
+  const call = (origin, body = { text: 'ลงทุนกำไร 300% ใน 7 วัน' }) =>
+    worker.fetch(new Request('https://x/api/analyze', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) }), { AI: aiSays({ risk: 'high', type: 'investment', reasons: ['กำไรเกินจริง'] }) }, { waitUntil() {} })
+
+  it('answers our own site', async () => {
+    const res = await call('https://jamesjem.github.io')
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://jamesjem.github.io')
+    expect((await res.json()).ai.type).toBe('investment')
+  })
+
+  it('refuses other sites and respects the rate limit', async () => {
+    expect((await call('https://evil.example')).status).toBe(403)
+    const res = await worker.fetch(new Request('https://x/api/analyze', { method: 'POST', headers: { origin: 'https://jamesjem.github.io' }, body: '{"text":"x"}' }), { AI: aiSays({}), AI_LIMIT: { limit: async () => ({ success: false }) } }, {})
+    expect(res.status).toBe(429)
+  })
+})
+
+describe('postback keeps the AI type', () => {
+  it('picking a fact-check still gives advice for the kind of trick', () => {
+    const msgs = answerPick('k=pick&r=off-app&a=high.shopping', LIFF)
+    expect(JSON.stringify(msgs)).toContain('blacklistseller.com')
+  })
+})
+
+describe('voice transcript filter', () => {
+  it('keeps clean Thai, drops mixed-script gibberish', async () => {
+    const { clearThai } = await import('./analyze.js')
+    expect(clearThai('แม่ ผมเปลี่ยนไลน์ใหม่ ขอยืมเงินด่วน')).toBeTruthy()
+    expect(clearThai('ฉันจะ่าหลาอย between these young people แต่ Esa is it隊ดา')).toBe('')
+    expect(clearThai('ก็ตล่อเลย Rus para ixon열 ançaกตล trad define')).toBe('')
+  })
+})
+
+describe('rich menu how-to button', () => {
+  it('"วิธีใช้" gets the welcome guide, not a check', async () => {
+    const sent = []
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => { if (String(url).includes('/reply')) sent.push(JSON.parse(init.body)); return Response.json({}) }))
+    const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U' }, message: { type: 'text', id: '1', text: 'วิธีใช้' } }] })
+    let job
+    await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF }, { waitUntil: (p) => (job = p) })
+    await job
+    expect(JSON.stringify(sent)).toContain('ยินดีต้อนรับ')
+  })
+})

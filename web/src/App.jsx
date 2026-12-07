@@ -10,6 +10,7 @@ import LearnScreen from './components/LearnScreen.jsx'
 import { highlight } from './lib/rules.js'
 import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
+import { analyzeOnline } from './lib/aiClient.js'
 import { initLiff } from './lib/share.js'
 
 const MIN_CHECK_MS = 1200 // let the 3-step checklist be seen; reassures older users
@@ -19,6 +20,7 @@ export default function App() {
   const [text, setText] = useState('')
   const [step, setStep] = useState(0)
   const [rules, setRules] = useState(null)
+  const [ai, setAi] = useState(null)
   const [search, setSearch] = useState({ matches: [], failed: 0 })
   const [result, setResult] = useState(null)
   const [big, setBig] = useState(() => localStorage.getItem('bigText') === '1')
@@ -67,9 +69,10 @@ export default function App() {
     setStep(1)
     const started = Date.now()
     const stepTimer = setTimeout(() => setStep(2), 300)
-    const { rules: r, search: s } = await checkMessage(input)
+    const { rules: r, search: s, ai: a } = await checkMessage(input, { analyze: analyzeOnline })
     clearTimeout(stepTimer)
     setRules(r)
+    setAi(a)
     setStep(3)
     setSearch(s)
     await new Promise((ok) => setTimeout(ok, Math.max(0, MIN_CHECK_MS - (Date.now() - started))))
@@ -77,7 +80,7 @@ export default function App() {
     if (!r.strong.length && s.matches.length) {
       setScreen('pick')
     } else {
-      setResult(withParts(decide(r, null), input, r))
+      setResult(withParts(decide(r, null, a), input, r))
       setScreen('result')
     }
   }
@@ -88,7 +91,7 @@ export default function App() {
   }
 
   function confirmMatch(match) {
-    const v = withParts(decide(rules, match), text.trim(), rules)
+    const v = withParts(decide(rules, match, ai), text.trim(), rules)
     setResult(match && v.basis === 'source' ? { ...v, source: match } : v)
     setScreen('result')
   }

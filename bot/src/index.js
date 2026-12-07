@@ -3,18 +3,21 @@
 import { checkMessage, firedIds } from '../../web/src/lib/check.js'
 import { highlight, rulesFromIds } from '../../web/src/lib/rules.js'
 import { decide } from '../../web/src/lib/verdict.js'
+import { parseAiReply } from '../../web/src/lib/ai.js'
 import { getContent, reply, showLoading, verifySignature } from './line.js'
 import { readImageText } from './ocr.js'
-import { askTextMessage, imageReadMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { analyzeText, transcribe } from './analyze.js'
+import { askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
   a: { name: 'ศูนย์ต่อต้านข่าวปลอม (AFNC)', url: (id) => `https://www.antifakenewscenter.com/?p=${id}` },
 }
 
-/** Postback data: the chosen fact-check (if any) + which weak rules fired. Fits LINE's 300-char limit. */
-function encodePick(match, signalIds) {
+/** Postback data: the chosen fact-check (if any), which weak rules fired and the AI's risk/type. Fits LINE's 300-char limit. */
+function encodePick(match, signalIds, ai) {
   const q = new URLSearchParams({ k: 'pick', r: signalIds.join(',') })
+  if (ai) q.set('a', `${ai.risk}.${ai.type ?? ''}`)
   if (match) {
     const cut = match.id.indexOf('-') // "cofact-<id>" / "afnc-<id>"; ids may contain "-"
     q.set('s', match.id.slice(0, cut) === 'cofact' ? 'c' : 'a')
@@ -30,21 +33,23 @@ function decodePick(data) {
   const src = SOURCES[q.get('s')]
   const id = q.get('i')
   const match = src && id ? { sourceName: src.name, url: src.url(id), verdict: q.get('v') } : null
-  return { rules, match }
+  const [risk, type] = (q.get('a') || '').split('.')
+  const ai = parseAiReply({ risk, type, reasons: [] })
+  return { rules, match, ai }
 }
 
-export async function checkText(input, liffUrl) {
-  const { rules, search } = await checkMessage(input)
+export async function checkText(input, liffUrl, env = {}) {
+  const { rules, search, ai } = await checkMessage(input, { analyze: (t) => analyzeText(env.AI, t) })
   if (search.matches.length) {
     const weak = [...(rules.caution ?? []), ...rules.signals].map((r) => r.id)
-    return pickMessages(search.matches, (m) => encodePick(m, weak))
+    return pickMessages(search.matches, (m) => encodePick(m, weak, ai))
   }
-  return [resultMessage(decide(rules, null), { parts: highlight(input, firedIds(rules)), liffUrl })]
+  return [resultMessage(decide(rules, null, ai), { parts: highlight(input, firedIds(rules)), liffUrl })]
 }
 
 async function checkImageText(env, text, liffUrl) {
   if (!text) return mediaMessages(liffUrl)
-  const result = await checkText(text, liffUrl)
+  const result = await checkText(text, liffUrl, env)
   return [imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
 }
 
@@ -70,6 +75,23 @@ export async function checkImage(env, event, liffUrl) {
   return checkImageText(env, bytes ? await readSafely(env, bytes) : '', liffUrl)
 }
 
+const MAX_VOICE_MS = 3 * 60 * 1000
+
+/** Voice message (often a forwarded "news" clip) → text → same check as a typed message. */
+export async function checkVoice(env, event, liffUrl) {
+  const token = env.LINE_CHANNEL_ACCESS_TOKEN
+  if ((event.message.duration ?? 0) > MAX_VOICE_MS) return mediaMessages(liffUrl)
+  await showLoading(token, event.source.userId)
+  let said = ''
+  try {
+    said = await transcribe(env.AI, await getContent(token, event.message.id))
+  } catch (e) {
+    console.error('voice read failed', String(e))
+  }
+  if (!said) return [voiceUnclearMessage()]
+  return [voiceReadMessage(said), ...(await checkText(said, liffUrl, env))].slice(0, 5)
+}
+
 /** In a group: the tagged message quotes another one. Only pictures can be downloaded. */
 export async function checkQuoted(env, quotedId, liffUrl) {
   let bytes
@@ -82,8 +104,8 @@ export async function checkQuoted(env, quotedId, liffUrl) {
 }
 
 export function answerPick(data, liffUrl) {
-  const { rules, match } = decodePick(data)
-  const v = decide(rules, match)
+  const { rules, match, ai } = decodePick(data)
+  const v = decide(rules, match, ai)
   return [resultMessage(v.basis === 'source' ? { ...v, source: match } : v, { liffUrl })]
 }
 
@@ -113,23 +135,55 @@ async function handleEvent(event, env) {
   if (inGroup) {
     if (m.type !== 'text' || !m.mention?.mentionees?.some((x) => x.isSelf)) return
     const typed = withoutBotMention(m)
-    if (typed) return reply(token, event.replyToken, await checkText(typed, liffUrl))
+    if (typed) return reply(token, event.replyToken, await checkText(typed, liffUrl, env))
     // "Reply" to a picture + tag the bot: check that picture only.
     if (m.quotedMessageId) return reply(token, event.replyToken, await checkQuoted(env, m.quotedMessageId, liffUrl))
     return reply(token, event.replyToken, [groupHowToMessage()])
   }
 
+  // Rich menu "วิธีใช้" button (and people typing it) gets the how-to, not a check.
+  if (m.type === 'text' && /^\s*(วิธีใช้|ใช้ยังไง|ช่วยด้วย|เมนู|help)\s*[?？]?\s*$/i.test(m.text)) {
+    return reply(token, event.replyToken, welcomeMessages(liffUrl))
+  }
   if (m.type === 'text') {
     await showLoading(token, event.source.userId)
-    return reply(token, event.replyToken, await checkText(m.text, liffUrl))
+    return reply(token, event.replyToken, await checkText(m.text, liffUrl, env))
   }
   if (m.type === 'image') return reply(token, event.replyToken, await checkImage(env, event, liffUrl))
-  if (['video', 'audio', 'file'].includes(m.type)) return reply(token, event.replyToken, mediaMessages(liffUrl))
+  if (m.type === 'audio') return reply(token, event.replyToken, await checkVoice(env, event, liffUrl))
+  if (['video', 'file'].includes(m.type)) return reply(token, event.replyToken, mediaMessages(liffUrl))
   return reply(token, event.replyToken, [askTextMessage()])
+}
+
+// The web app (GitHub Pages / LIFF) asks for the AI reading here. Text is analysed and dropped, never stored.
+const WEB_ORIGINS = ['https://jamesjem.github.io', 'http://localhost:5173', 'http://localhost:4173']
+
+async function webAnalyze(request, env) {
+  const origin = request.headers.get('origin') ?? ''
+  const cors = {
+    'access-control-allow-origin': WEB_ORIGINS.includes(origin) ? origin : WEB_ORIGINS[0],
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    vary: 'origin',
+  }
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+  if (request.method !== 'POST' || !WEB_ORIGINS.includes(origin)) return new Response('forbidden', { status: 403, headers: cors })
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  if (env.AI_LIMIT && !(await env.AI_LIMIT.limit({ key: ip })).success) {
+    return Response.json({ ai: null, limited: true }, { status: 429, headers: cors })
+  }
+  let text = ''
+  try {
+    text = String((await request.json()).text ?? '').slice(0, 2000)
+  } catch {
+    return new Response('bad json', { status: 400, headers: cors })
+  }
+  return Response.json({ ai: await analyzeText(env.AI, text) }, { headers: cors })
 }
 
 export default {
   async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === '/api/analyze') return webAnalyze(request, env)
     if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
     const body = await request.text()
     if (!(await verifySignature(body, request.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) {

@@ -152,3 +152,26 @@ describe('links', () => {
     expect(decide(rules, null).key).toBe('red')
   })
 })
+
+describe('AI in the verdict', () => {
+  const none = { strong: [], caution: [], signals: [] }
+  const one = { strong: [], caution: [], signals: [{ id: 'transfer', reason: 'ขอให้โอนเงิน' }] }
+  it('AI high + one rule = red; AI high alone = orange; AI low never green', () => {
+    expect(decide(one, null, { risk: 'high', type: 'job', reasons: [] }).key).toBe('red')
+    expect(decide(none, null, { risk: 'high', type: 'job', reasons: [] }).key).toBe('orange')
+    expect(decide(none, null, { risk: 'low', type: 'none', reasons: [] }).key).toBe('grey')
+    expect(decide(none, null, { risk: 'medium', type: null, reasons: [] }).key).toBe('grey')
+    expect(decide(one, null, { risk: 'medium', type: null, reasons: [] }).key).toBe('orange')
+  })
+  it('misinformation stays orange and gets its own advice', () => {
+    const v = decide(one, null, { risk: 'high', type: 'health_misinfo', reasons: ['อ้างรักษาโรค'] })
+    expect(v.key).toBe('orange')
+    expect(v.kind).toBe('ข้อมูลสุขภาพที่น่าจะไม่จริง')
+    expect(v.reasons[0]).toContain('AI ช่วยอ่าน')
+  })
+  it('a source saying true still wins green, without AI advice', () => {
+    const v = decide(none, { verdict: 'true', sourceName: 'Cofact' }, { risk: 'high', type: 'job', reasons: [] })
+    expect(v.key).toBe('green')
+    expect(v.kind).toBeUndefined()
+  })
+})
