@@ -57,9 +57,17 @@ export function keywords(text, max = 3) {
   return unique.sort((a, b) => b.length - a.length).slice(0, max)
 }
 
-function decodeHtml(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
-  return doc.documentElement.textContent ?? ''
+// WordPress titles come as HTML (e.g. "&#8211;"). Plain string decoding so this also runs
+// outside the browser (the LINE bot on Cloudflare Workers has no DOMParser).
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+export function decodeHtml(html) {
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] !== '#') return NAMED[e.toLowerCase()] ?? m
+      const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m
+    })
 }
 
 async function afncQuery(terms) {

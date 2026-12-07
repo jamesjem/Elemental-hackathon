@@ -1,0 +1,14 @@
+{
+  "name": "check-before-send-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "wrangler": "^4"
+  }
+}

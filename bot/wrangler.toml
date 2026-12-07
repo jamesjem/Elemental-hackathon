@@ -1,0 +1,9 @@
+# LINE bot webhook for "เช็กก่อนส่ง". Secrets (never commit them):
+#   npx wrangler secret put LINE_CHANNEL_SECRET
+#   npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
+name = "check-before-send-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+LIFF_URL = "https://liff.line.me/2013046936-1Bz8Khr2"

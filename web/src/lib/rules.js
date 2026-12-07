@@ -56,6 +56,12 @@ const SIGNALS = [
   },
 ]
 
+/** Rebuild rule hits from their ids (the LINE bot carries ids in button data, not the text). */
+export function rulesFromIds(ids) {
+  const pick = (list) => list.filter((r) => ids.includes(r.id)).map(({ id, reason }) => ({ id, reason }))
+  return { strong: pick(STRONG), signals: pick(SIGNALS) }
+}
+
 export function checkRules(text) {
   const t = text.normalize('NFC')
   return {

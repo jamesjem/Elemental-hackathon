@@ -1,0 +1,122 @@
+// LINE message objects. Limits that matter: button/quick-reply label ≤ 20 chars,
+// postback data ≤ 300 chars, flex text must never be empty.
+const COLOR = { red: '#B42318', orange: '#B54708', grey: '#475467', green: '#067647' }
+const BG = { red: '#FEF3F2', orange: '#FFFAEB', grey: '#F2F4F7', green: '#ECFDF3' }
+const ICON = { red: '⛔', orange: '⚠️', grey: '❔', green: '✅' }
+const NAVY = '#13294B'
+
+const text = (t, extra = {}) => ({ type: 'text', text: t, wrap: true, ...extra })
+const uriButton = (label, uri, style = 'secondary', color) => ({
+  type: 'button', style, height: 'sm', ...(color && { color }), action: { type: 'uri', label, uri },
+})
+
+/** The user's message with suspicious words in red bold. */
+function markedText(parts) {
+  let left = 400
+  const spans = []
+  for (const p of parts) {
+    if (left <= 0) break
+    const t = p.text.slice(0, left)
+    left -= t.length
+    if (t) spans.push(p.hit ? { type: 'span', text: t, color: COLOR.red, weight: 'bold', decoration: 'underline' } : { type: 'span', text: t })
+  }
+  if (left <= 0) spans.push({ type: 'span', text: '…' })
+  return { type: 'text', wrap: true, size: 'sm', contents: spans }
+}
+
+export function resultMessage(v, { parts, liffUrl }) {
+  const danger = v.key === 'red' || v.key === 'orange'
+  const marked = parts?.some((p) => p.hit)
+  const body = [
+    ...v.reasons.slice(0, 2).map((r) => text(`• ${r}`, { size: 'sm', color: '#334155' })),
+    ...(marked
+      ? [{ type: 'separator', margin: 'lg' }, text('คำที่น่าสงสัย', { weight: 'bold', size: 'sm', margin: 'lg', color: NAVY }), markedText(parts)]
+      : []),
+    { type: 'separator', margin: 'lg' },
+    text('ทำอย่างไรต่อ', { weight: 'bold', size: 'sm', margin: 'lg', color: NAVY }),
+    ...v.todo.map((t, i) => text(`${i + 1}. ${t}`, { size: 'sm' })),
+  ]
+  const buttons = [
+    ...(v.source ? [uriButton('ดูที่มา', v.source.url)] : []),
+    ...(danger ? [uriButton('โทร 1441', 'tel:1441', 'primary', '#C4271B')] : []),
+    uriButton('เปิดแอปเช็กก่อนส่ง', liffUrl, danger ? 'secondary' : 'primary', danger ? undefined : NAVY),
+  ]
+  return {
+    type: 'flex',
+    altText: `${ICON[v.key]} ${v.title}`,
+    contents: {
+      type: 'bubble',
+      header: {
+        type: 'box', layout: 'vertical', backgroundColor: BG[v.key], paddingAll: '16px',
+        contents: [
+          text(`ผลตรวจ: ${v.short}`, { size: 'xs', weight: 'bold', color: COLOR[v.key] }),
+          text(`${ICON[v.key]} ${v.title}`, { size: 'lg', weight: 'bold', color: COLOR[v.key] }),
+        ],
+      },
+      body: { type: 'box', layout: 'vertical', spacing: 'sm', contents: body },
+      footer: { type: 'box', layout: 'vertical', spacing: 'sm', contents: buttons },
+    },
+  }
+}
+
+const thaiDate = (iso) => {
+  try {
+    return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })
+  } catch {
+    return ''
+  }
+}
+
+/** Ask which fact-check (if any) is about the same story. data = postback payload builder. */
+export function pickMessages(matches, data) {
+  const bubbles = matches.slice(0, 5).map((m) => ({
+    type: 'bubble', size: 'kilo',
+    body: {
+      type: 'box', layout: 'vertical', spacing: 'sm',
+      contents: [
+        text([m.sourceName, thaiDate(m.date)].filter(Boolean).join(' · '), { size: 'xxs', color: '#64748B' }),
+        text(m.title.trim() || 'ไม่มีหัวข้อ', { size: 'sm', weight: 'bold', maxLines: 5 }),
+      ],
+    },
+    footer: {
+      type: 'box', layout: 'vertical',
+      contents: [{ type: 'button', style: 'primary', height: 'sm', color: NAVY, action: { type: 'postback', label: 'ใช่ เรื่องนี้', data: data(m), displayText: 'ใช่ เรื่องนี้' } }],
+    },
+  }))
+  const none = data(null)
+  return [
+    text('เจอเรื่องที่คล้ายกัน 🔎\nเรื่องไหนตรงกับข้อความของคุณ? เลื่อนดูแล้วกด “ใช่ เรื่องนี้”'),
+    {
+      type: 'flex', altText: 'เรื่องไหนตรงกับข้อความของคุณ?',
+      contents: { type: 'carousel', contents: bubbles },
+      quickReply: { items: [{ type: 'action', action: { type: 'postback', label: 'ไม่ตรงเลย', data: none, displayText: 'ไม่ตรงกับเรื่องไหนเลย' } }] },
+    },
+  ]
+}
+
+export const welcomeMessages = (liffUrl) => [
+  text('สวัสดีค่ะ 🙏 ยินดีต้อนรับสู่ “เช็กก่อนส่ง”\n\nได้ข้อความแปลก ๆ มา? กด “ส่งต่อ” ข้อความนั้นมาที่แชตนี้ แล้วจะตอบให้ว่าน่าเชื่อหรือเป็นกลโกง\n\nถูกหลอกโอนเงิน โทร 1441 ได้ตลอด 24 ชั่วโมง'),
+  {
+    type: 'template', altText: 'เปิดแอปเช็กก่อนส่ง',
+    template: {
+      type: 'buttons', text: 'หรือเปิดแอปเพื่อฝึกจับโกง',
+      actions: [
+        { type: 'uri', label: 'เปิดแอปเช็กก่อนส่ง', uri: liffUrl },
+        { type: 'uri', label: 'ฝึกจับโกง 5 ข้อ', uri: `${liffUrl}?tab=quiz` },
+      ],
+    },
+  },
+]
+
+export const mediaMessages = (liffUrl) => [
+  {
+    type: 'template', altText: 'รูป คลิป หรือเสียง ตรวจอัตโนมัติไม่ได้',
+    template: {
+      type: 'buttons',
+      text: 'รูป คลิป หรือเสียง ระบบยังตรวจอัตโนมัติไม่ได้ เพราะของปลอมสมัยนี้เนียนมาก\nกดดูวิธีเช็กว่ามาจากไหน',
+      actions: [{ type: 'uri', label: 'วิธีเช็กรูป/คลิป', uri: `${liffUrl}?tab=media` }],
+    },
+  },
+]
+
+export const askTextMessage = () => text('ส่งเป็นข้อความหรือลิงก์มาได้เลยค่ะ 😊 กดค้างที่ข้อความแปลก ๆ แล้วเลือก “ส่งต่อ” มาที่แชตนี้')

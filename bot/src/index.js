@@ -1,0 +1,94 @@
+// LINE webhook: people forward a suspicious message to the bot and get a verdict back.
+// Reuses the web app's rules, fact-check search and verdict logic (single source of truth).
+import { checkRules, highlight, rulesFromIds } from '../../web/src/lib/rules.js'
+import { searchAll } from '../../web/src/lib/sources.js'
+import { decide } from '../../web/src/lib/verdict.js'
+import { reply, showLoading, verifySignature } from './line.js'
+import { askTextMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+
+const SOURCES = {
+  c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
+  a: { name: 'ศูนย์ต่อต้านข่าวปลอม (AFNC)', url: (id) => `https://www.antifakenewscenter.com/?p=${id}` },
+}
+
+/** Postback data: the chosen fact-check (if any) + which weak rules fired. Fits LINE's 300-char limit. */
+function encodePick(match, signalIds) {
+  const q = new URLSearchParams({ k: 'pick', r: signalIds.join(',') })
+  if (match) {
+    const cut = match.id.indexOf('-') // "cofact-<id>" / "afnc-<id>"; ids may contain "-"
+    q.set('s', match.id.slice(0, cut) === 'cofact' ? 'c' : 'a')
+    q.set('i', match.id.slice(cut + 1))
+    q.set('v', match.verdict)
+  }
+  return q.toString()
+}
+
+function decodePick(data) {
+  const q = new URLSearchParams(data)
+  const rules = rulesFromIds((q.get('r') || '').split(',').filter(Boolean))
+  const src = SOURCES[q.get('s')]
+  const id = q.get('i')
+  const match = src && id ? { sourceName: src.name, url: src.url(id), verdict: q.get('v') } : null
+  return { rules, match }
+}
+
+export async function checkText(input, liffUrl) {
+  const rules = checkRules(input)
+  const ids = [...rules.strong, ...rules.signals].map((r) => r.id)
+  const parts = highlight(input, ids)
+  if (!rules.strong.length) {
+    const { matches } = await searchAll(input)
+    if (matches.length) return pickMessages(matches, (m) => encodePick(m, rules.signals.map((r) => r.id)))
+  }
+  return [resultMessage(decide(rules, null), { parts, liffUrl })]
+}
+
+export function answerPick(data, liffUrl) {
+  const { rules, match } = decodePick(data)
+  const v = decide(rules, match)
+  return [resultMessage(v.basis === 'source' ? { ...v, source: match } : v, { liffUrl })]
+}
+
+async function handleEvent(event, env) {
+  const token = env.LINE_CHANNEL_ACCESS_TOKEN
+  const liffUrl = env.LIFF_URL
+  // Only answer in 1:1 chats, so a bot added to a family group doesn't reply to every message.
+  if (event.source?.type !== 'user' || !event.replyToken) return
+
+  if (event.type === 'follow') return reply(token, event.replyToken, welcomeMessages(liffUrl))
+  if (event.type === 'postback' && event.postback.data.startsWith('k=pick')) {
+    return reply(token, event.replyToken, answerPick(event.postback.data, liffUrl))
+  }
+  if (event.type !== 'message') return
+
+  const m = event.message
+  if (m.type === 'text') {
+    await showLoading(token, event.source.userId)
+    return reply(token, event.replyToken, await checkText(m.text, liffUrl))
+  }
+  if (['image', 'video', 'audio', 'file'].includes(m.type)) return reply(token, event.replyToken, mediaMessages(liffUrl))
+  return reply(token, event.replyToken, [askTextMessage()])
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
+    const body = await request.text()
+    if (!(await verifySignature(body, request.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) {
+      return new Response('bad signature', { status: 401 })
+    }
+    let events = []
+    try {
+      events = JSON.parse(body).events ?? []
+    } catch {
+      return new Response('bad json', { status: 400 })
+    }
+    // Answer LINE right away; do the (slow) searching in the background.
+    ctx.waitUntil(
+      Promise.allSettled(events.map((e) => handleEvent(e, env))).then((rs) =>
+        rs.filter((r) => r.status === 'rejected').forEach((r) => console.error('event failed', r.reason)),
+      ),
+    )
+    return new Response('ok')
+  },
+}

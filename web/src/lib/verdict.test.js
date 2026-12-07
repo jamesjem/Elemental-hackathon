@@ -84,3 +84,17 @@ describe('speech text', () => {
     expect(cleanForSpeech('ขอรหัส OTP ภายใน 24 ชม.')).toBe('ขอรหัส โอทีพี ภายใน 24 ชั่วโมง')
   })
 })
+
+import { decodeHtml } from './sources.js'
+import { rulesFromIds } from './rules.js'
+
+describe('portable helpers', () => {
+  it('decodes WordPress title HTML without a DOM', () => {
+    expect(decodeHtml('ข่าวปลอม &#8211; อย่าแชร์ &amp; <b>เตือน</b> &#x1F6AB;')).toBe('ข่าวปลอม – อย่าแชร์ & เตือน 🚫')
+  })
+  it('rebuilds rule hits from ids', () => {
+    const r = rulesFromIds(['urgent', 'otp'])
+    expect(r.strong.map((x) => x.id)).toEqual(['otp'])
+    expect(r.signals.map((x) => x.id)).toEqual(['urgent'])
+  })
+})
