@@ -29,6 +29,8 @@ export default function LearnScreen({ onBack, onQuiz }) {
         <h2>{l.title}</h2>
         <p>{l.intro}</p>
 
+        {l.media && <LessonMedia m={l.media} />}
+
         {l.example && (
           <p className="example">
             <strong>{l.example.label}</strong>
@@ -78,5 +80,33 @@ export default function LearnScreen({ onBack, onQuiz }) {
         )}
       </div>
     </div>
+  )
+}
+
+function LessonMedia({ m }) {
+  return (
+    <figure className="lesson-media">
+      <div className="media-frame">
+        <span className="fake-badge">ของปลอม · ตัวอย่าง</span>
+        {m.type === 'video' ? (
+          <video src={m.src} poster={m.poster} controls playsInline preload="none" aria-label={m.alt} />
+        ) : (
+          <img src={m.src} alt={m.alt} loading="lazy" />
+        )}
+      </div>
+      <figcaption>
+        {m.caption}
+        <small>
+          ที่มา:{' '}
+          {m.creditUrl ? (
+            <a href={m.creditUrl} target="_blank" rel="noopener noreferrer">
+              {m.credit}
+            </a>
+          ) : (
+            m.credit
+          )}
+        </small>
+      </figcaption>
+    </figure>
   )
 }

@@ -3,6 +3,14 @@
 export const LESSONS = [
   {
     id: 'ai',
+    media: {
+      type: 'image',
+      src: './media/ai-face.jpg',
+      alt: 'ใบหน้าผู้หญิงยิ้ม ดูเหมือนรูปถ่ายจริง',
+      caption: 'ผู้หญิงคนนี้ไม่มีตัวตนจริง AI สร้างหน้านี้ขึ้นมาทั้งหมด',
+      credit: 'StyleGAN2 · Wikimedia Commons · สาธารณสมบัติ',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:This_Person_Does_Not_Exist_example.jpg',
+    },
     tab: 'AI คืออะไร',
     pill: 'บทที่ 1 · ทำความรู้จัก',
     tone: '',
@@ -18,6 +26,15 @@ export const LESSONS = [
   },
   {
     id: 'deepfake',
+    media: {
+      type: 'video',
+      src: './media/deepfake-putin.mp4',
+      poster: './media/deepfake-putin.jpg',
+      alt: 'คลิปผู้นำรัสเซียกล่าวสุนทรพจน์',
+      caption: 'คลิปนี้ปลอมทั้งคลิป ทั้งหน้าและเสียง ท้ายคลิปเฉลยว่า “ภาพนี้ไม่ใช่ของจริง” (ภาษาอังกฤษ)',
+      credit: 'RepresentUs · Wikimedia Commons · CC BY 3.0',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Vladimir_Putin_warning_Americans_on_election_interference_and_increasing_political_divide.webm',
+    },
     tab: 'Deepfake',
     pill: 'บทที่ 2 · ทำความรู้จัก',
     tone: '',
@@ -36,6 +53,14 @@ export const LESSONS = [
   },
   {
     id: 'ai-media',
+    media: {
+      type: 'image',
+      src: './media/ai-extra-legs.jpg',
+      alt: 'รูปผู้หญิงนั่งบนเก้าอี้ในป่า',
+      caption: 'ลองนับขาดูสิ รูปนี้ AI สร้าง และใส่ขามาเกิน',
+      credit: 'Stable Diffusion โดย Mikko Paananen · Wikimedia Commons · สาธารณสมบัติ',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:AI_generated_woman_with_extra_legs.jpg',
+    },
     tab: 'สื่อ AI',
     pill: 'ประเภทที่ 1 · สื่อที่ AI สร้าง',
     tone: 'pill-amber',
@@ -47,6 +72,13 @@ export const LESSONS = [
   },
   {
     id: 'fake-news',
+    media: {
+      type: 'image',
+      src: './media/fake-news-chain.jpg',
+      alt: 'ข้อความในกลุ่มไลน์ครอบครัว อ้างว่าน้ำมะนาวโซดารักษามะเร็ง',
+      caption: 'หน้าตาข่าวปลอมที่ส่งต่อกันในกลุ่มไลน์ (ภาพจำลองโดยทีม)',
+      credit: 'ภาพจำลองโดยทีมเช็กก่อนส่ง',
+    },
     tab: 'ข่าวปลอม',
     pill: 'ประเภทที่ 2 · ข่าวปลอม',
     tone: 'pill-rose',
@@ -58,6 +90,15 @@ export const LESSONS = [
   },
   {
     id: 'deepfake-media',
+    media: {
+      type: 'video',
+      src: './media/sora-police.mp4',
+      poster: './media/sora-police.jpg',
+      alt: 'คลิปกล้องติดตัวตำรวจตอนกลางคืน',
+      caption: 'คลิป “กล้องติดตัวตำรวจ” นี้ AI (Sora) สร้างทั้งหมด แม้แต่วันที่และคำว่า REC ก็ปลอมได้',
+      credit: 'Sora · Wikimedia Commons · สาธารณสมบัติ',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Example_of_Sora_AI-Generated_Police_Body_Camera_Footage.webm',
+    },
     tab: 'คลิป/เสียงปลอม',
     pill: 'ประเภทที่ 3 · Deepfake',
     tone: 'pill-rose',
@@ -69,6 +110,13 @@ export const LESSONS = [
   },
   {
     id: 'scam',
+    media: {
+      type: 'image',
+      src: './media/scam-sms.jpg',
+      alt: 'SMS อ้างว่าเป็นการไฟฟ้า ให้ชำระค่าไฟผ่านลิงก์',
+      caption: 'SMS หลอกแบบนี้พบบ่อย สังเกตว่าลิงก์ไม่ใช่ pea.co.th (ภาพจำลองโดยทีม)',
+      credit: 'ภาพจำลองโดยทีมเช็กก่อนส่ง',
+    },
     tab: 'ข้อความหลอก',
     pill: 'ประเภทที่ 4 · ข้อความหลอกลวง',
     tone: 'pill-rose',
