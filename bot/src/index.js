@@ -4,7 +4,7 @@ import { checkRules, highlight, rulesFromIds } from '../../web/src/lib/rules.js'
 import { searchAll } from '../../web/src/lib/sources.js'
 import { decide } from '../../web/src/lib/verdict.js'
 import { reply, showLoading, verifySignature } from './line.js'
-import { askTextMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { askTextMessage, groupHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
@@ -49,19 +49,36 @@ export function answerPick(data, liffUrl) {
   return [resultMessage(v.basis === 'source' ? { ...v, source: match } : v, { liffUrl })]
 }
 
+/** Text without the @mentions of the bot (LINE gives their position and length). */
+function withoutBotMention(m) {
+  const own = (m.mention?.mentionees ?? []).filter((x) => x.isSelf).sort((a, b) => b.index - a.index)
+  let t = m.text
+  for (const x of own) t = t.slice(0, x.index) + t.slice(x.index + x.length)
+  return t.trim()
+}
+
 async function handleEvent(event, env) {
   const token = env.LINE_CHANNEL_ACCESS_TOKEN
   const liffUrl = env.LIFF_URL
-  // Only answer in 1:1 chats, so a bot added to a family group doesn't reply to every message.
-  if (event.source?.type !== 'user' || !event.replyToken) return
+  if (!event.replyToken) return
+  const inGroup = event.source?.type === 'group' || event.source?.type === 'room'
 
   if (event.type === 'follow') return reply(token, event.replyToken, welcomeMessages(liffUrl))
+  if (event.type === 'join') return reply(token, event.replyToken, [groupWelcomeMessage()])
   if (event.type === 'postback' && event.postback.data.startsWith('k=pick')) {
     return reply(token, event.replyToken, answerPick(event.postback.data, liffUrl))
   }
   if (event.type !== 'message') return
 
   const m = event.message
+  // In a family group, only answer when someone tags the bot, so it doesn't reply to every message.
+  if (inGroup) {
+    if (m.type !== 'text' || !m.mention?.mentionees?.some((x) => x.isSelf)) return
+    const quoted = withoutBotMention(m)
+    if (!quoted) return reply(token, event.replyToken, [groupHowToMessage()])
+    return reply(token, event.replyToken, await checkText(quoted, liffUrl))
+  }
+
   if (m.type === 'text') {
     await showLoading(token, event.source.userId)
     return reply(token, event.replyToken, await checkText(m.text, liffUrl))
@@ -75,6 +92,8 @@ export default {
     if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
     const body = await request.text()
     if (!(await verifySignature(body, request.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) {
+      // Diagnose setup mistakes without logging the secret itself (a LINE channel secret is 32 chars).
+      console.warn('bad signature', { secretLength: env.LINE_CHANNEL_SECRET?.length ?? 0, hasSignature: request.headers.has('x-line-signature') })
       return new Response('bad signature', { status: 401 })
     }
     let events = []

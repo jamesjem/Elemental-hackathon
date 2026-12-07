@@ -102,7 +102,23 @@ describe('webhook flow', () => {
     expect(replyCall.body.messages[0].altText).toContain('อันตราย')
   })
 
-  it('ignores group chats', async () => {
+  it('in a group, checks the text when the bot is tagged', async () => {
+    const calls = []
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      calls.push({ url: String(url), body: init?.body && JSON.parse(init.body) })
+      return new Response('{}')
+    }))
+    const text = '@เช็กก่อนส่ง ขอรหัส OTP ด่วน'
+    const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'rt', source: { type: 'group', groupId: 'G' }, message: { type: 'text', text, mention: { mentionees: [{ index: 0, length: 12, isSelf: true }] } } }] })
+    const waits = []
+    await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF }, { waitUntil: (p) => waits.push(p) })
+    await Promise.all(waits)
+    expect(calls.some((c) => c.url.includes('loading'))).toBe(false) // loading animation is 1:1 only
+    const r = calls.find((c) => c.url.endsWith('/message/reply'))
+    expect(r.body.messages[0].altText).toContain('อันตราย')
+  })
+
+  it('ignores untagged group messages', async () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'rt', source: { type: 'group', groupId: 'G' }, message: { type: 'text', text: 'สวัสดี' } }] })
