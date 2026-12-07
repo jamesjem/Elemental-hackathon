@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import worker, { answerPick, checkImage, checkText } from './index.js'
+import worker, { answerPick, checkImage, checkQuoted, checkText } from './index.js'
 import { verifySignature } from './line.js'
 
 const LIFF = 'https://liff.line.me/test'
@@ -161,5 +161,33 @@ describe('screenshots', () => {
     vi.stubGlobal('fetch', lineFetch())
     const msgs = await checkImage({ AI: { run: async () => { throw new Error('quota') } }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, event, LIFF)
     expect(msgs[0].type).toBe('template')
+  })
+})
+
+describe('group: reply to a picture and tag the bot', () => {
+  it('checks the quoted picture', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => (String(url).includes('/content') ? new Response(new Uint8Array([1])) : new Response('{}'))))
+    const msgs = await checkQuoted({ AI: { run: async () => ({ response: 'แจ้งรหัส OTP ด่วน' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, 'q1', LIFF)
+    expect(msgs[0].text).toContain('อ่านจากรูปได้ว่า')
+    expect(msgs[1].altText).toContain('อันตราย')
+  })
+
+  it('quoting a text message explains how to paste it instead', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('not found', { status: 404 })))
+    const msgs = await checkQuoted({ AI: { run: vi.fn() }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, 'q1', LIFF)
+    expect(msgs[0].text).toContain('คัดลอกข้อความ')
+  })
+
+  it('webhook: tag with no text but a quote goes to the quoted picture', async () => {
+    const urls = []
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      urls.push(String(url))
+      return String(url).includes('/content') ? new Response(new Uint8Array([1])) : new Response('{}')
+    }))
+    const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'rt', source: { type: 'group', groupId: 'G' }, message: { type: 'text', text: '@เช็กก่อนส่ง', quotedMessageId: 'img9', mention: { mentionees: [{ index: 0, length: 12, isSelf: true }] } } }] })
+    const waits = []
+    await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF, AI: { run: async () => ({ response: 'NO_TEXT' }) } }, { waitUntil: (p) => waits.push(p) })
+    await Promise.all(waits)
+    expect(urls.some((u) => u.includes('/message/img9/content'))).toBe(true)
   })
 })

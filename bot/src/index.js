@@ -5,7 +5,7 @@ import { searchAll } from '../../web/src/lib/sources.js'
 import { decide } from '../../web/src/lib/verdict.js'
 import { getContent, reply, showLoading, verifySignature } from './line.js'
 import { readImageText } from './ocr.js'
-import { askTextMessage, imageReadMessage, groupHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { askTextMessage, imageReadMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
@@ -44,19 +44,43 @@ export async function checkText(input, liffUrl) {
   return [resultMessage(decide(rules, null), { parts, liffUrl })]
 }
 
+async function checkImageText(env, text, liffUrl) {
+  if (!text) return mediaMessages(liffUrl)
+  const result = await checkText(text, liffUrl)
+  return [imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
+}
+
+async function readSafely(env, bytes) {
+  try {
+    return await readImageText(env.AI, bytes)
+  } catch (e) {
+    console.error('image read failed', String(e))
+    return ''
+  }
+}
+
 /** Screenshot → read its text → same check as a typed message. Photos without text get the guide. */
 export async function checkImage(env, event, liffUrl) {
   const token = env.LINE_CHANNEL_ACCESS_TOKEN
   await showLoading(token, event.source.userId)
-  let text = ''
+  let bytes = null
   try {
-    text = await readImageText(env.AI, await getContent(token, event.message.id))
+    bytes = await getContent(token, event.message.id)
   } catch (e) {
-    console.error('image read failed', String(e))
+    console.error('image download failed', String(e))
   }
-  if (!text) return mediaMessages(liffUrl)
-  const result = await checkText(text, liffUrl)
-  return [imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
+  return checkImageText(env, bytes ? await readSafely(env, bytes) : '', liffUrl)
+}
+
+/** In a group: the tagged message quotes another one. Only pictures can be downloaded. */
+export async function checkQuoted(env, quotedId, liffUrl) {
+  let bytes
+  try {
+    bytes = await getContent(env.LINE_CHANNEL_ACCESS_TOKEN, quotedId)
+  } catch {
+    return [quotedTextHowToMessage()] // quoted a text message (its text isn't available to bots) or an expired picture
+  }
+  return checkImageText(env, await readSafely(env, bytes), liffUrl)
 }
 
 export function answerPick(data, liffUrl) {
@@ -90,9 +114,11 @@ async function handleEvent(event, env) {
   // In a family group, only answer when someone tags the bot, so it doesn't reply to every message.
   if (inGroup) {
     if (m.type !== 'text' || !m.mention?.mentionees?.some((x) => x.isSelf)) return
-    const quoted = withoutBotMention(m)
-    if (!quoted) return reply(token, event.replyToken, [groupHowToMessage()])
-    return reply(token, event.replyToken, await checkText(quoted, liffUrl))
+    const typed = withoutBotMention(m)
+    if (typed) return reply(token, event.replyToken, await checkText(typed, liffUrl))
+    // "Reply" to a picture + tag the bot: check that picture only.
+    if (m.quotedMessageId) return reply(token, event.replyToken, await checkQuoted(env, m.quotedMessageId, liffUrl))
+    return reply(token, event.replyToken, [groupHowToMessage()])
   }
 
   if (m.type === 'text') {
