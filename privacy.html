@@ -17,7 +17,7 @@
 
 <h2>1. ข้อมูลที่เราเก็บ</h2>
 <ul>
-<li><strong>เราไม่มีเซิร์ฟเวอร์ของเราเอง</strong> และไม่เก็บข้อความที่คุณวางเพื่อตรวจ</li>
+<li><strong>เราไม่เก็บข้อความ รูป หรือเสียงที่คุณส่งมาตรวจ</strong> ระบบตรวจแล้วทิ้งทันที</li>
 <li>เราไม่ขอชื่อ เบอร์โทร อีเมล หรือข้อมูลโปรไฟล์ LINE ของคุณ</li>
 <li>เราไม่ใช้คุกกี้ติดตาม และไม่ใช้เครื่องมือวิเคราะห์สถิติหรือโฆษณา</li>
 </ul>
@@ -28,10 +28,11 @@
 <li><a href="https://cofact.org" target="_blank" rel="noopener">Cofact ประเทศไทย</a> (cofact.org)</li>
 <li><a href="https://www.antifakenewscenter.com" target="_blank" rel="noopener">ศูนย์ต่อต้านข่าวปลอม</a> (antifakenewscenter.com)</li>
 </ul>
+<p><strong>AI ช่วยอ่าน:</strong> ข้อความจะถูกส่งไปที่ระบบของเราบน Cloudflare เพื่อให้ <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers AI</a> อ่านและบอกว่าคล้ายกลโกงแบบไหน ระบบไม่บันทึกข้อความ และ AI ช่วยได้แค่ทำให้ผลตรวจระวังมากขึ้น ไม่มีวันบอกว่า “จริง”</p>
 <p>การส่งนี้ใช้เพื่อค้นหาเท่านั้น และอยู่ภายใต้นโยบายของเว็บไซต์ดังกล่าว <strong>จึงไม่ควรวางข้อมูลส่วนตัว</strong> เช่น เลขบัตรประชาชน เลขบัญชี หรือรหัส OTP ลงในช่องตรวจ</p>
 
 <h2>3. ไลน์บอทและรูปที่ส่งมา</h2>
-<p>เมื่อส่งข้อความหรือรูปให้ไลน์บอท “เช็กก่อนส่ง” ระบบจะตรวจแล้วตอบกลับทันที โดยไม่บันทึกข้อความหรือรูปไว้ รูปจะถูกส่งให้ AI ของ <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers AI</a> อ่านเฉพาะตัวหนังสือในรูป แล้วนำตัวหนังสือนั้นไปตรวจและค้นหาเหมือนข้อความปกติ ในกลุ่มไลน์ บอทจะอ่านเฉพาะข้อความที่แท็กบอท และรูปที่มีคนกด “ตอบกลับ” พร้อมแท็กบอทเท่านั้น</p>
+<p>เมื่อส่งข้อความหรือรูปให้ไลน์บอท “เช็กก่อนส่ง” ระบบจะตรวจแล้วตอบกลับทันที โดยไม่บันทึกข้อความหรือรูปไว้ รูปจะถูกส่งให้ AI ของ <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers AI</a> อ่านเฉพาะตัวหนังสือในรูป ข้อความเสียงจะถูกแปลงเป็นตัวหนังสือ แล้วนำไปตรวจและค้นหาเหมือนข้อความปกติ ในกลุ่มไลน์ บอทจะอ่านเฉพาะข้อความที่แท็กบอท และรูปที่มีคนกด “ตอบกลับ” พร้อมแท็กบอทเท่านั้น</p>
 
 <h2>4. ข้อมูลที่เก็บในเครื่องของคุณ</h2>
 <p>เว็บจำเพียงการตั้งค่า “ขนาดตัวอักษร” และ “โหมดสว่าง/มืด” ไว้ในเบราว์เซอร์ของคุณ (localStorage) และเก็บไฟล์หน้าเว็บไว้เพื่อให้เปิดได้เร็วขึ้น ลบได้ด้วยการล้างข้อมูลเบราว์เซอร์</p>
@@ -54,7 +55,7 @@
 <ul>
 <li>“Check Before Send” has no server of its own and does not store the messages you check, your name, contact details or LINE profile. No tracking cookies, analytics or ads.</li>
 <li>When no clear scam signal is found on your device, the text is sent to Cofact Thailand and the Anti-Fake News Center Thailand solely to search their fact-checks. Do not paste personal data such as ID numbers, bank accounts or OTPs.</li>
-<li>The LINE bot does not store messages or images. Images are sent to Cloudflare Workers AI only to read the text in them, which is then checked like a normal message. In groups the bot only reads messages that tag it, and pictures someone replies to while tagging it.</li>
+<li>The LINE bot does not store messages or images. Images are sent to Cloudflare Workers AI only to read the text in them, and voice messages only to turn them into text, which is then checked like a normal message. Typed text is also read by Cloudflare Workers AI to name the kind of scam; nothing is stored, and the AI can only make a result more cautious, never "true". In groups the bot only reads messages that tag it, and pictures someone replies to while tagging it.</li>
 <li>Only text-size and light/dark settings are saved in your browser’s local storage.</li>
 <li>Sharing via LINE uses LINE’s share target picker: you choose the recipients; we cannot see your friends or chats.</li>
 <li>Hosted on GitHub Pages, which may log basic access data under GitHub’s privacy statement.</li>
