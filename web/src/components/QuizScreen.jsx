@@ -1,0 +1,79 @@
+import { useState } from 'react'
+import { QUIZ } from '../lib/quiz.js'
+import Icon from './Icon.jsx'
+
+export default function QuizScreen({ onBack }) {
+  const [i, setI] = useState(0)
+  const [answer, setAnswer] = useState(null) // null | true | false (user said "scam")
+  const [score, setScore] = useState(0)
+  const done = i >= QUIZ.length
+
+  if (done) {
+    return (
+      <div className="stack">
+        <section className="verdict verdict-green">
+          <span className="verdict-badge"><Icon name="check" size={40} stroke={3} /></span>
+          <p className="verdict-label">ฝึกครบแล้ว</p>
+          <h1>ตอบถูก {score} จาก {QUIZ.length} ข้อ</h1>
+        </section>
+        <section className="card">
+          <h2 className="section-title">จำไว้ 3 ข้อ</h2>
+          <ol className="reasons">
+            <li>หน่วยงานจริงไม่ขอรหัส OTP และไม่ให้โอนเงินไปตรวจสอบ</li>
+            <li>อะไรที่เร่งให้รีบ ให้หยุดคิดก่อนเสมอ</li>
+            <li>สงสัยเมื่อไหร่ ส่งให้ลูกหลานหรือเช็กในแอปนี้ก่อน</li>
+          </ol>
+        </section>
+        <button className="btn btn-primary" onClick={() => { setI(0); setScore(0); setAnswer(null) }}>
+          เล่นอีกครั้ง
+        </button>
+        <button className="btn btn-ghost" onClick={onBack}>กลับหน้าแรก</button>
+      </div>
+    )
+  }
+
+  const q = QUIZ[i]
+  const correct = answer !== null && answer === q.scam
+
+  function choose(saysScam) {
+    if (answer !== null) return
+    setAnswer(saysScam)
+    if (saysScam === q.scam) setScore((s) => s + 1)
+  }
+
+  return (
+    <div className="stack">
+      <section className="hero small">
+        <p className="eyebrow">ฝึกจับโกง · ข้อ {i + 1} จาก {QUIZ.length}</p>
+        <h1>ข้อความนี้หลอกหรือไม่?</h1>
+        <div className="progress" aria-hidden><span style={{ width: `${(i / QUIZ.length) * 100}%` }} /></div>
+      </section>
+
+      <blockquote className="card bubble">{q.text}</blockquote>
+
+      {answer === null ? (
+        <div className="choice">
+          <button className="btn btn-danger" onClick={() => choose(true)}>
+            <Icon name="x" /> หลอก / ปลอม
+          </button>
+          <button className="btn btn-success" onClick={() => choose(false)}>
+            <Icon name="check" /> ไม่หลอก
+          </button>
+        </div>
+      ) : (
+        <>
+          <section className={`card feedback ${correct ? 'ok' : 'bad'}`} aria-live="polite">
+            <strong>
+              <Icon name={correct ? 'check' : 'x'} /> {correct ? 'ถูกต้อง!' : 'ยังไม่ถูก'} ข้อนี้
+              {q.scam ? 'เป็นกลโกง' : 'ไม่ใช่กลโกง'}
+            </strong>
+            <p>{q.why}</p>
+          </section>
+          <button className="btn btn-primary" onClick={() => { setI(i + 1); setAnswer(null) }}>
+            {i + 1 < QUIZ.length ? 'ข้อต่อไป' : 'ดูคะแนน'}
+          </button>
+        </>
+      )}
+    </div>
+  )
+}

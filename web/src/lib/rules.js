@@ -1,0 +1,112 @@
+// Thai scam-pattern rules. Runs entirely in the browser; nothing is sent anywhere.
+// STRONG rules alone are enough for a red verdict. SIGNALS only count when 2+ appear.
+
+const ADD_LINE = /(แอดไลน์|แอด\s*line|add\s*line|เพิ่มเพื่อน|ไอดีไลน์|line\s*id)/i
+const TRANSFER = /(โอน(เงิน)?|ชำระ(เงิน)?|มัดจำ|ค่าธรรมเนียม)/
+
+const STRONG = [
+  {
+    id: 'fake-officer',
+    test: (t) =>
+      /(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|\bdsi\b|ปปง)/i.test(t) && (ADD_LINE.test(t) || TRANSFER.test(t)),
+    reason: 'อ้างเป็นตำรวจหรือศูนย์ AOC 1441 แล้วให้แอดไลน์หรือโอนเงิน ศูนย์ AOC 1441 ติดต่อได้ทางสายด่วน 1441 เท่านั้น ไม่มีบัญชี LINE',
+  },
+  {
+    id: 'otp',
+    // "asks for a code", but not a bank's own warning like "อย่าบอกรหัส OTP กับใคร"
+    test: (t) =>
+      /(ขอ|แจ้ง|กรอก|ส่ง|บอก|ยืนยัน)\s*(เลข|รหัส)?\s*(otp|รหัสยืนยัน|รหัสผ่าน|รหัส\s*pin|pin)/i.test(t) &&
+      !/(อย่า|ห้าม|ไม่ควร|ไม่มีนโยบาย)\s*(ขอ|แจ้ง|กรอก|ส่ง|บอก)/.test(t),
+    reason: 'ขอรหัส OTP หรือรหัสผ่าน ธนาคารและหน่วยงานจริงจะไม่ขอรหัสเหล่านี้',
+  },
+  {
+    id: 'money-trail',
+    test: (t) => /(ตรวจ(สอบ)?เส้นทางการเงิน|บัญชีปลอดภัย|บัญชีกลาง|พัวพัน.{0,15}(ฟอกเงิน|ยาเสพติด))/.test(t),
+    reason: 'ให้โอนเงินไป "ตรวจเส้นทางการเงิน" หรือเข้า "บัญชีปลอดภัย" เป็นกลโกงแก๊งคอลเซ็นเตอร์ที่พบบ่อย',
+  },
+]
+
+const SHORT_LINK = /(bit\.ly|tinyurl|cutt\.ly|shorturl|rb\.gy|is\.gd|s\.id\/|t\.ly|lnk\.to|t\.co\/)/i
+const ODD_TLD = /\.(xyz|top|cc|vip|shop|icu|club|live|site|online|buzz|win|bond|cfd|sbs|monster|rest)(\/|\b)/i
+
+const SIGNALS = [
+  {
+    id: 'urgent',
+    test: (t) => /(ด่วน|ภายใน\s*\d+\s*(ชม|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/.test(t),
+    reason: 'เร่งให้รีบทำ เช่น "ด่วน" หรือ "ภายใน 24 ชม." มิจฉาชีพชอบเร่งไม่ให้เรามีเวลาคิด',
+  },
+  { id: 'short-link', test: (t) => SHORT_LINK.test(t), reason: 'มีลิงก์ย่อ ซึ่งซ่อนว่าลิงก์จริงพาไปที่ไหน' },
+  { id: 'odd-domain', test: (t) => ODD_TLD.test(t), reason: 'ลิงก์ใช้ชื่อเว็บแปลก ๆ ที่หน่วยงานไทยไม่ใช้' },
+  { id: 'add-line', test: (t) => ADD_LINE.test(t), reason: 'ชวนให้แอดไลน์คนแปลกหน้า' },
+  { id: 'transfer', test: (t) => TRANSFER.test(t), reason: 'ขอให้โอนเงินหรือจ่ายค่าธรรมเนียมก่อน' },
+  {
+    id: 'high-return',
+    test: (t) => /((กำไร|ผลตอบแทน|ปันผล)\s*\d+\s*%|รายได้\s*(วันละ|ต่อวัน)|ลงทุน(น้อย|เริ่มต้น)|การันตี|ไม่มีความเสี่ยง)/.test(t),
+    reason: 'สัญญาว่าได้เงินเยอะ ได้ง่าย หรือไม่มีความเสี่ยง',
+  },
+  {
+    id: 'bill',
+    test: (t) => /(ค่าน้ำ|ค่าไฟ|การไฟฟ้า|การประปา|ภาษี|พัสดุ).{0,25}(ค้าง|เกินกำหนด|คืนเงิน|ตัด|ตกค้าง|ชำระ)/.test(t),
+    reason: 'อ้างว่าค่าน้ำ ค่าไฟ ภาษี หรือพัสดุมีปัญหา แล้วให้กดลิงก์หรือจ่ายเงิน',
+  },
+  {
+    id: 'prize',
+    test: (t) => /(ได้รับรางวัล|ถูกรางวัล|รับสิทธิ์|รับเงินคืน|ของฟรี|แจกฟรี)/.test(t),
+    reason: 'บอกว่าได้รางวัลหรือได้ของฟรี',
+  },
+]
+
+export function checkRules(text) {
+  const t = text.normalize('NFC')
+  return {
+    strong: STRONG.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })),
+    signals: SIGNALS.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })),
+  }
+}
+
+// Words to highlight in the user's message for each rule that fired.
+const URL_WITH = (re) => new RegExp(`\\S*${re.source}\\S*`, 'gi')
+const MARKS = {
+  'fake-officer': [/(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|ปปง)/gi, ADD_LINE, TRANSFER],
+  otp: [/(otp|รหัสยืนยัน|รหัสผ่าน|รหัส\s*pin|pin)/gi],
+  'money-trail': [/(ตรวจ(สอบ)?เส้นทางการเงิน|บัญชีปลอดภัย|บัญชีกลาง|ฟอกเงิน|ยาเสพติด)/g],
+  urgent: [/(ด่วน|ภายใน\s*\d+\s*(ชม\.?|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/g],
+  'short-link': [URL_WITH(SHORT_LINK)],
+  'odd-domain': [URL_WITH(ODD_TLD)],
+  'add-line': [ADD_LINE, /@[\w.-]+/g],
+  transfer: [TRANSFER],
+  'high-return': [/((กำไร|ผลตอบแทน|ปันผล)\s*\d+\s*%|รายได้\s*(วันละ|ต่อวัน)|ลงทุน(น้อย|เริ่มต้น)|การันตี|ไม่มีความเสี่ยง)/g],
+  bill: [/(ค่าน้ำ|ค่าไฟ|การไฟฟ้า|การประปา|ภาษี|พัสดุ|ค้างชำระ|เกินกำหนด|ตกค้าง)/g],
+  prize: [/(ได้รับรางวัล|ถูกรางวัล|รับสิทธิ์|รับเงินคืน|ของฟรี|แจกฟรี)/g],
+}
+
+/**
+ * Split text into pieces, flagging the parts that match the fired rules.
+ * @returns {{text: string, hit: boolean}[]}
+ */
+export function highlight(text, ids) {
+  const t = text.normalize('NFC')
+  const ranges = []
+  for (const id of ids) {
+    for (const re of MARKS[id] ?? []) {
+      const g = re.global ? re : new RegExp(re.source, re.flags + 'g')
+      for (const m of t.matchAll(g)) if (m[0]) ranges.push([m.index, m.index + m[0].length])
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0])
+  const merged = []
+  for (const r of ranges) {
+    const last = merged.at(-1)
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1])
+    else merged.push([...r])
+  }
+  const out = []
+  let pos = 0
+  for (const [s, e] of merged) {
+    if (s > pos) out.push({ text: t.slice(pos, s), hit: false })
+    out.push({ text: t.slice(s, e), hit: true })
+    pos = e
+  }
+  if (pos < t.length) out.push({ text: t.slice(pos), hit: false })
+  return out
+}

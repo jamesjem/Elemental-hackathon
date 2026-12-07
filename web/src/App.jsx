@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react'
+import TopBar from './components/TopBar.jsx'
+import HomeScreen from './components/HomeScreen.jsx'
+import CheckingScreen from './components/CheckingScreen.jsx'
+import PickScreen from './components/PickScreen.jsx'
+import ResultScreen from './components/ResultScreen.jsx'
+import MediaScreen from './components/MediaScreen.jsx'
+import QuizScreen from './components/QuizScreen.jsx'
+import { checkRules, highlight } from './lib/rules.js'
+import { searchAll } from './lib/sources.js'
+import { decide } from './lib/verdict.js'
+import { initLiff } from './lib/share.js'
+
+const MIN_CHECK_MS = 1200 // let the 3-step checklist be seen; reassures older users
+
+export default function App() {
+  const [screen, setScreen] = useState('home')
+  const [text, setText] = useState('')
+  const [step, setStep] = useState(0)
+  const [rules, setRules] = useState(null)
+  const [search, setSearch] = useState({ matches: [], failed: 0 })
+  const [result, setResult] = useState(null)
+  const [big, setBig] = useState(() => localStorage.getItem('bigText') === '1')
+
+  useEffect(() => {
+    document.documentElement.dataset.size = big ? 'big' : 'normal'
+    localStorage.setItem('bigText', big ? '1' : '0')
+  }, [big])
+
+  useEffect(() => {
+    initLiff()
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('tab') === 'media') setScreen('media')
+    if (q.get('tab') === 'quiz') setScreen('quiz')
+    // Shared into the app from another app (PWA share target): prefill the box.
+    const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n')
+    if (shared) setText(shared)
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [screen])
+
+  async function runCheck() {
+    const input = text.trim()
+    if (!input) return
+    setScreen('checking')
+    setStep(1)
+    const started = Date.now()
+    const r = checkRules(input)
+    setRules(r)
+
+    let s = { matches: [], failed: 0 }
+    if (!r.strong.length) {
+      setStep(2)
+      s = await searchAll(input)
+    }
+    setStep(3)
+    setSearch(s)
+    await new Promise((ok) => setTimeout(ok, Math.max(0, MIN_CHECK_MS - (Date.now() - started))))
+
+    if (!r.strong.length && s.matches.length) {
+      setScreen('pick')
+    } else {
+      setResult(withParts(decide(r, null), input, r))
+      setScreen('result')
+    }
+  }
+
+  // Attach the user's text split into highlighted / plain pieces.
+  function withParts(v, input, r) {
+    const ids = [...r.strong, ...r.signals].map((x) => x.id)
+    return { ...v, parts: highlight(input, ids) }
+  }
+
+  function confirmMatch(match) {
+    const v = withParts(decide(rules, match), text.trim(), rules)
+    setResult(match && v.basis === 'source' ? { ...v, source: match } : v)
+    setScreen('result')
+  }
+
+  function reset() {
+    setText('')
+    setResult(null)
+    setSearch({ matches: [], failed: 0 })
+    setScreen('home')
+  }
+
+  return (
+    <div className="app">
+      <TopBar big={big} onToggleSize={() => setBig((b) => !b)} onHome={reset} />
+      <main className="main">
+        {screen === 'home' && (
+          <HomeScreen text={text} onText={setText} onCheck={runCheck} onMedia={() => setScreen('media')}
+            onQuiz={() => setScreen('quiz')}
+          />
+        )}
+        {screen === 'checking' && <CheckingScreen step={step} />}
+        {screen === 'pick' && (
+          <PickScreen matches={search.matches} onPick={confirmMatch} onNone={() => confirmMatch(null)} />
+        )}
+        {screen === 'result' && result && (
+          <ResultScreen result={result} sourcesFailed={search.failed} onAgain={reset} />
+        )}
+        {screen === 'media' && <MediaScreen onBack={reset} />}
+        {screen === 'quiz' && <QuizScreen onBack={reset} />}
+      </main>
+    </div>
+  )
+}
