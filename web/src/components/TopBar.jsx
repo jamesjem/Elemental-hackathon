@@ -1,21 +1,30 @@
-export default function TopBar({ big, onToggleSize, onHome }) {
+import Icon from './Icon.jsx'
+
+export default function TopBar({ big, onToggleSize, dark, onToggleTheme, onHome }) {
   return (
     <header className="topbar">
       <button className="brand" onClick={onHome} aria-label="กลับหน้าแรก">
-        <img src="./icon.svg" alt="" width="36" height="36" />
-        <span>
-          <strong>เช็กก่อนส่ง</strong>
-          <small>ตรวจข่าวปลอมและกลโกง</small>
-        </span>
+        <img src="./icon.svg" alt="" width="34" height="34" />
+        <strong>เช็กก่อนส่ง</strong>
       </button>
-      <button
-        className={`size-toggle ${big ? 'on' : ''}`}
-        onClick={onToggleSize}
-        aria-pressed={big}
-        aria-label={big ? 'ตัวหนังสือขนาดปกติ' : 'ขยายตัวหนังสือ'}
-      >
-        ก<span>+</span>
-      </button>
+      <div className="top-actions">
+        <button
+          className="top-btn"
+          onClick={onToggleTheme}
+          aria-pressed={dark}
+          aria-label={dark ? 'โหมดสว่าง' : 'โหมดมืด'}
+        >
+          <Icon name={dark ? 'sun' : 'moon'} size={22} />
+        </button>
+        <button
+          className={`top-btn ${big ? 'on' : ''}`}
+          onClick={onToggleSize}
+          aria-pressed={big}
+          aria-label={big ? 'ตัวหนังสือขนาดปกติ' : 'ขยายตัวหนังสือ'}
+        >
+          ก<span>+</span>
+        </button>
+      </div>
     </header>
   )
 }

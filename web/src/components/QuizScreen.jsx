@@ -12,16 +12,18 @@ export default function QuizScreen({ onBack }) {
     return (
       <div className="stack">
         <section className="verdict verdict-green">
-          <span className="verdict-badge"><Icon name="check" size={40} stroke={3} /></span>
-          <p className="verdict-label">ฝึกครบแล้ว</p>
-          <h1>ตอบถูก {score} จาก {QUIZ.length} ข้อ</h1>
+          <span className="verdict-badge"><Icon name="check" size={34} stroke={3} /></span>
+          <div>
+            <p className="verdict-label">ฝึกครบแล้ว</p>
+            <h1>ตอบถูก {score} จาก {QUIZ.length} ข้อ</h1>
+          </div>
         </section>
         <section className="card">
           <h2 className="section-title">จำไว้ 3 ข้อ</h2>
-          <ol className="reasons">
-            <li>หน่วยงานจริงไม่ขอรหัส OTP และไม่ให้โอนเงินไปตรวจสอบ</li>
-            <li>อะไรที่เร่งให้รีบ ให้หยุดคิดก่อนเสมอ</li>
-            <li>สงสัยเมื่อไหร่ ส่งให้ลูกหลานหรือเช็กในแอปนี้ก่อน</li>
+          <ol className="todo-list todo-green">
+            <li>หน่วยงานจริงไม่ขอ OTP ไม่ให้โอนเงิน</li>
+            <li>ถูกเร่งให้รีบ = หยุดคิดก่อน</li>
+            <li>สงสัยเมื่อไหร่ เช็กก่อนส่ง</li>
           </ol>
         </section>
         <button className="btn btn-primary" onClick={() => { setI(0); setScore(0); setAnswer(null) }}>

@@ -12,7 +12,7 @@ export default function PickScreen({ matches, onPick, onNone }) {
     <div className="stack">
       <section className="hero small">
         <h1>เจอเรื่องที่คล้ายกัน</h1>
-        <p>เรื่องไหนตรงกับข้อความที่คุณได้รับ?</p>
+        <p>เรื่องไหนตรงกับข้อความของคุณ?</p>
       </section>
 
       {matches.map((m) => (

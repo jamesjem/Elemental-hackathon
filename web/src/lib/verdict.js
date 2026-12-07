@@ -6,44 +6,25 @@ export const VERDICTS = {
     key: 'red',
     title: 'อันตราย อย่าเชื่อ อย่าโอน',
     short: 'อันตราย',
-    icon: '✕',
-    todo: [
-      'อย่าโอนเงิน อย่ากดลิงก์ และอย่าให้รหัสใด ๆ',
-      'ถ้าโอนเงินไปแล้ว โทร 1441 ทันที เพื่อขออายัดบัญชี',
-      'บล็อกผู้ส่ง แล้วลบข้อความนี้',
-    ],
+    todo: ['อย่าโอน อย่ากดลิงก์ อย่าให้รหัส', 'โอนไปแล้ว? โทร 1441 ทันที', 'บล็อกแล้วลบข้อความนี้'],
   },
   orange: {
     key: 'orange',
     title: 'ระวัง น่าสงสัย',
     short: 'น่าสงสัย',
-    icon: '!',
-    todo: [
-      'อย่าเพิ่งกดลิงก์หรือโอนเงิน',
-      'โทรถามหน่วยงานนั้นเอง ด้วยเบอร์จากเว็บไซต์ทางการ',
-      'ส่งให้ลูกหลานหรือคนที่ไว้ใจช่วยดูอีกคน',
-    ],
+    todo: ['อย่าเพิ่งกดลิงก์หรือโอนเงิน', 'โทรถามหน่วยงานเอง ด้วยเบอร์ทางการ', 'ส่งให้ลูกหลานช่วยดู'],
   },
   grey: {
     key: 'grey',
-    title: 'ยังไม่พบข้อมูลยืนยัน อย่าเพิ่งส่งต่อ',
+    title: 'ยังไม่มีใครยืนยัน อย่าเพิ่งส่งต่อ',
     short: 'ยังไม่ยืนยัน',
-    icon: '?',
-    todo: [
-      'ยังไม่มีใครยืนยันเรื่องนี้ จึงยังไม่ควรส่งต่อ',
-      'รอดูข่าวจากหน่วยงานหรือสำนักข่าวที่เชื่อถือได้',
-      'ถ้ามีลิงก์ ลองตรวจที่ Cyber Scammer Shield (css.ncsa.or.th)',
-    ],
+    todo: ['ยังไม่ควรส่งต่อ', 'รอข่าวจากแหล่งที่เชื่อถือได้', 'มีลิงก์? ตรวจที่ css.ncsa.or.th'],
   },
   green: {
     key: 'green',
-    title: 'พบแหล่งข่าวยืนยันว่าเป็นเรื่องจริง',
+    title: 'มีแหล่งข่าวยืนยันว่าจริง',
     short: 'มีแหล่งยืนยัน',
-    icon: '✓',
-    todo: [
-      'อ่านคำอธิบายเต็มจากแหล่งที่มาด้านล่าง',
-      'ถ้าจะส่งต่อ ให้แนบลิงก์แหล่งที่มาไปด้วย',
-    ],
+    todo: ['อ่านคำอธิบายจากแหล่งที่มา', 'ถ้าส่งต่อ แนบลิงก์แหล่งที่มาด้วย'],
   },
 }
 
@@ -56,10 +37,10 @@ export function decide(rules, confirmed) {
     return { ...VERDICTS.red, reasons: rules.strong.map((r) => r.reason), basis: 'rules' }
   }
   if (confirmed?.verdict === 'false') {
-    return { ...VERDICTS.red, title: 'ข่าวปลอมหรือกลโกง อย่าเชื่อ', reasons: [`${confirmed.sourceName} ตรวจสอบแล้วว่าเรื่องนี้ไม่จริงหรือเป็นกลโกง`], basis: 'source' }
+    return { ...VERDICTS.red, title: 'ข่าวปลอมหรือกลโกง อย่าเชื่อ', reasons: [`${confirmed.sourceName} ตรวจแล้ว: ไม่จริงหรือเป็นกลโกง`], basis: 'source' }
   }
   if (confirmed?.verdict === 'true') {
-    return { ...VERDICTS.green, reasons: [`${confirmed.sourceName} ตรวจสอบแล้วว่าเรื่องนี้เป็นความจริง`], basis: 'source' }
+    return { ...VERDICTS.green, reasons: [`${confirmed.sourceName} ตรวจแล้ว: เป็นเรื่องจริง`], basis: 'source' }
   }
   if (rules.signals.length >= 2) {
     return { ...VERDICTS.orange, reasons: rules.signals.map((r) => r.reason), basis: 'rules' }
@@ -67,7 +48,7 @@ export function decide(rules, confirmed) {
   return {
     ...VERDICTS.grey,
     reasons: [
-      'ระบบยังหาเรื่องนี้ในฐานข้อมูลข่าวปลอมไม่เจอ',
+      'ยังไม่พบเรื่องนี้ในฐานข้อมูลข่าวปลอม',
       ...rules.signals.map((r) => r.reason),
     ],
     basis: 'none',

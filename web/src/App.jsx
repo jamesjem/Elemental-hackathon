@@ -21,6 +21,23 @@ export default function App() {
   const [search, setSearch] = useState({ matches: [], failed: 0 })
   const [result, setResult] = useState(null)
   const [big, setBig] = useState(() => localStorage.getItem('bigText') === '1')
+  // Follow the phone's setting until the person picks one.
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem('theme')
+    return saved ? saved === 'dark' : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0b1220' : '#13294B')
+  }, [dark])
+
+  function toggleTheme() {
+    setDark((d) => {
+      localStorage.setItem('theme', d ? 'light' : 'dark')
+      return !d
+    })
+  }
 
   useEffect(() => {
     document.documentElement.dataset.size = big ? 'big' : 'normal'
@@ -88,7 +105,13 @@ export default function App() {
 
   return (
     <div className="app">
-      <TopBar big={big} onToggleSize={() => setBig((b) => !b)} onHome={reset} />
+      <TopBar
+        big={big}
+        onToggleSize={() => setBig((b) => !b)}
+        dark={dark}
+        onToggleTheme={toggleTheme}
+        onHome={reset}
+      />
       <main className="main">
         {screen === 'home' && (
           <HomeScreen text={text} onText={setText} onCheck={runCheck} onMedia={() => setScreen('media')}
