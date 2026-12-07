@@ -1,8 +1,14 @@
-/* Design: calm navy brand, big type and targets for older users, colour never used alone.
+/* Design follows the team's SecurityAI/Aether mock: deep navy #0F294A + amber action colour,
+   pill badges, rounded bordered cards. Big type and targets for older users, colour never used alone.
    All colours are variables so dark mode only swaps the palette. */
 :root {
-  --brand: #13294b; /* button / band background */
-  --brand-2: #24508f;
+  --brand: #0f294a; /* button / band background */
+  --brand-2: #1b3f6e;
+  --amber: #fbbf24; /* main action, from the Aether mock (Tailwind amber-400) */
+  --amber-hover: #fcd34d;
+  --amber-ink: #0f294a;
+  --pill-bg: #e0f2fe; /* section badge, sky-100 */
+  --pill-ink: #0f294a;
   --brand-ink: #1d3d6e; /* headings and links on cards */
   --ink: #1a1f2b;
   --muted: #556177;
@@ -49,6 +55,8 @@
 }
 
 html[data-theme='dark'] {
+  --pill-bg: #17314f;
+  --pill-ink: #bae6fd;
   --brand: #1c3a6b;
   --brand-2: #2f63b0;
   --brand-ink: #9cc0ff;
@@ -151,7 +159,8 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 8px 14px;
-  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 140%);
+  background: var(--brand);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #fff;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
@@ -230,6 +239,50 @@ h2 {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Pill badge used to label sections (Aether mock: "ฟีเจอร์ที่ 1 : ...") */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pill-amber {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.pill-rose {
+  background: #ffe4e6;
+  color: #9f1239;
+}
+
+.pill-emerald {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+html[data-theme='dark'] .pill-amber {
+  background: #3a2c12;
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .pill-rose {
+  background: #3a1a22;
+  color: #fda4af;
+}
+
+html[data-theme='dark'] .pill-emerald {
+  background: #10302a;
+  color: #6ee7b7;
 }
 
 .section-title {
@@ -346,21 +399,29 @@ h2 {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--brand-2) 0%, var(--brand) 100%);
+  background: var(--brand);
   color: #fff;
-  box-shadow: 0 4px 14px rgba(19, 41, 75, 0.3);
+  box-shadow: 0 4px 14px rgba(15, 41, 74, 0.3);
 }
 
-.btn-light {
-  background: #fff;
-  color: #13294b;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+/* Main call to action: amber with navy text, as in the Aether mock */
+.btn-light,
+.btn-amber {
+  background: var(--amber);
+  color: var(--amber-ink);
+  box-shadow: 0 6px 18px rgba(251, 191, 36, 0.35);
+}
+
+.btn-light:hover:not(:disabled),
+.btn-amber:hover:not(:disabled) {
+  background: var(--amber-hover);
 }
 
 .btn-light:disabled {
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px dashed rgba(251, 191, 36, 0.55);
   opacity: 1;
-  color: rgba(19, 41, 75, 0.6);
+  color: rgba(253, 230, 138, 0.8);
   box-shadow: none;
 }
 
@@ -426,9 +487,9 @@ h2 {
   border-radius: 24px;
   color: #fff;
   background:
-    radial-gradient(circle at 105% -15%, rgba(255, 255, 255, 0.16) 0 110px, transparent 111px),
-    linear-gradient(140deg, var(--brand) 0%, var(--brand-2) 100%);
-  box-shadow: 0 12px 30px rgba(19, 41, 75, 0.3);
+    radial-gradient(circle at 105% -15%, rgba(251, 191, 36, 0.14) 0 110px, transparent 111px),
+    linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 100%);
+  box-shadow: 0 12px 30px rgba(15, 41, 74, 0.3);
 }
 
 .hero-band h1 {
@@ -1109,4 +1170,195 @@ mark {
 
 .legal a {
   color: var(--muted);
+}
+
+/* Highlighted words in the hero, like the Aether headline */
+.hl {
+  color: var(--amber);
+}
+
+/* Pulsing ring behind an icon (from the Aether mock) */
+.pulse {
+  position: relative;
+}
+
+.pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.25;
+  animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* ---------- Learn ---------- */
+.learn-steps {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.learn-steps button {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.learn-steps button[aria-current='true'] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 24px;
+}
+
+.lesson h2 {
+  font-size: 1.15rem;
+  color: var(--brand-ink);
+}
+
+.lesson p {
+  margin: 0;
+}
+
+.example {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--grey-bg);
+  border: 1px dashed var(--line);
+  font-size: 0.92rem;
+}
+
+.example strong {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.signs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.signs-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.signs-list .icon {
+  margin-top: 3px;
+  color: var(--red);
+}
+
+.do-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-line);
+  color: var(--ink);
+}
+
+.do-box strong {
+  color: var(--green);
+}
+
+.learn-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.learn-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 2px solid var(--amber);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s var(--ease), box-shadow 0.2s;
+}
+
+.learn-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.learn-card:active {
+  transform: scale(0.98);
+}
+
+.learn-card > span:nth-child(2) {
+  flex: 1;
+}
+
+.learn-card strong,
+.learn-card small {
+  display: block;
+}
+
+.learn-card small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.learn-card .tile-icon {
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  color: #b45309;
+}
+
+.hl-ink {
+  color: #d97706;
+}
+
+.pill-hero {
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e0f2fe;
+}
+
+.hero.small {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }

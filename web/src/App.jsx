@@ -6,6 +6,7 @@ import PickScreen from './components/PickScreen.jsx'
 import ResultScreen from './components/ResultScreen.jsx'
 import MediaScreen from './components/MediaScreen.jsx'
 import QuizScreen from './components/QuizScreen.jsx'
+import LearnScreen from './components/LearnScreen.jsx'
 import { highlight } from './lib/rules.js'
 import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
@@ -49,6 +50,7 @@ export default function App() {
     const q = new URLSearchParams(window.location.search)
     if (q.get('tab') === 'media') setScreen('media')
     if (q.get('tab') === 'quiz') setScreen('quiz')
+    if (q.get('tab') === 'learn') setScreen('learn')
     // Shared into the app from another app (PWA share target): prefill the box.
     const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n')
     if (shared) setText(shared)
@@ -111,6 +113,7 @@ export default function App() {
         {screen === 'home' && (
           <HomeScreen text={text} onText={setText} onCheck={runCheck} onMedia={() => setScreen('media')}
             onQuiz={() => setScreen('quiz')}
+            onLearn={() => setScreen('learn')}
           />
         )}
         {screen === 'checking' && <CheckingScreen step={step} />}
@@ -122,6 +125,7 @@ export default function App() {
         )}
         {screen === 'media' && <MediaScreen onBack={reset} />}
         {screen === 'quiz' && <QuizScreen onBack={reset} />}
+        {screen === 'learn' && <LearnScreen onBack={reset} onQuiz={() => setScreen('quiz')} />}
       </main>
     </div>
   )

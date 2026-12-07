@@ -46,7 +46,7 @@ export default function QuizScreen({ onBack }) {
   return (
     <div className="stack">
       <section className="hero small">
-        <p className="eyebrow">ฝึกจับโกง · ข้อ {i + 1} จาก {QUIZ.length}</p>
+        <span className="pill pill-amber">ฝึกจับโกง · ข้อ {i + 1} จาก {QUIZ.length}</span>
         <h1>ข้อความนี้หลอกหรือไม่?</h1>
         <div className="progress" aria-hidden><span style={{ width: `${(i / QUIZ.length) * 100}%` }} /></div>
       </section>

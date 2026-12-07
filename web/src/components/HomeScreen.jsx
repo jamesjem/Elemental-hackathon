@@ -7,7 +7,7 @@ const EXAMPLE =
 
 const canPaste = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
 
-export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz }) {
+export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz, onLearn }) {
   const tip = tipOfTheDay()
   const [pasteFailed, setPasteFailed] = useState(false)
 
@@ -30,8 +30,11 @@ export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz }) {
           onCheck()
         }}
       >
+        <span className="pill pill-hero">ตรวจข่าวปลอม · กลโกง · ลิงก์</span>
         <h1>
-          <label htmlFor="claim">ได้ข้อความแปลก ๆ มา?</label>
+          <label htmlFor="claim">
+            ได้ข้อความ<span className="hl">แปลก ๆ</span> มา?
+          </label>
         </h1>
         <p className="hero-sub">วางข้อความหรือลิงก์ แล้วกดตรวจ</p>
         <div className="claim-wrap">
@@ -81,6 +84,15 @@ export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz }) {
           <strong>โทร 1441</strong>
         </a>
       </div>
+
+      <button className="learn-card" onClick={onLearn}>
+        <span className="tile-icon tile-amber pulse"><Icon name="book" size={24} /></span>
+        <span>
+          <strong>รู้ทัน AI และสื่อปลอม</strong>
+          <small>AI · Deepfake · ข่าวปลอม · ข้อความหลอก</small>
+        </span>
+        <Icon name="arrow" className="nudge" />
+      </button>
 
       <details className="tip">
         <summary>

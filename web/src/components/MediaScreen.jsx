@@ -20,6 +20,7 @@ export default function MediaScreen({ onBack }) {
   return (
     <div className="stack">
       <section className="hero small">
+        <span className="pill">ตรวจรูป · คลิป · เสียง</span>
         <h1>รูป คลิป หรือเสียงน่าสงสัย</h1>
         <p>คลิปปลอมเนียนมาก ดูไม่ออกก็ไม่แปลก ให้เช็กว่ามาจากไหน</p>
       </section>
