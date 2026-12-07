@@ -1,0 +1,6 @@
+Example media for the "รู้ทัน AI" lessons. All files are fakes shown on purpose, as teaching examples.
+- ai-face.jpg: StyleGAN2, public domain. https://commons.wikimedia.org/wiki/File:This_Person_Does_Not_Exist_example.jpg
+- ai-extra-legs.jpg: Stable Diffusion, prompted by Mikko Paananen, public domain. https://commons.wikimedia.org/wiki/File:AI_generated_woman_with_extra_legs.jpg
+- deepfake-putin.mp4/.jpg: RepresentUs, CC BY 3.0 (re-encoded, resized). https://commons.wikimedia.org/wiki/File:Vladimir_Putin_warning_Americans_on_election_interference_and_increasing_political_divide.webm
+- sora-police.mp4/.jpg: OpenAI Sora, public domain (re-encoded). https://commons.wikimedia.org/wiki/File:Example_of_Sora_AI-Generated_Police_Body_Camera_Footage.webm
+- fake-news-chain.jpg, scam-sms.jpg: mock-ups made by the team; names and messages are invented.
