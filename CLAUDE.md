@@ -1,0 +1,72 @@
+# เช็กก่อนส่ง (Check Before Send)
+
+High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news checker for older Thai users, with three parts: a web app, a LINE LIFF version of it, and a LINE bot. Claude acts as the team's mentor.
+
+## How to talk to the user
+- Answer in Thai, with simple words and short points.
+- Don't end with "want me to…?" style lines.
+
+## Layout
+- `web/`: Vite + React app.
+  - `src/lib/` holds the shared logic, which the bot also imports:
+    - `rules.js`: Thai scam rules
+    - `links.js`: link checks (fake brand domains, odd TLDs, shorteners, domain age via RDAP)
+    - `check.js`, `verdict.js`: combine results into a red/orange/grey/green verdict
+    - `sources.js`: fact-check sources
+    - `ai.js`, `aiClient.js`: the "AI ช่วยอ่าน" verdict
+    - `lessons.js`, `quiz.js`, `tips.js`: content for the "รู้ทัน AI" learn page
+    - `speech.js`: Thai read-aloud
+    - `share.js`: LINE share
+  - Screens are in `src/components/`. The learn tab opens with `?tab=learn`.
+- `bot/`: Cloudflare Worker that serves as the LINE webhook.
+  - `src/index.js`: routes requests
+  - `line.js`: LINE API calls
+  - `messages.js`: reply texts
+  - `analyze.js`: `/api/analyze`, called by the web app (CORS allows jamesjem.github.io; rate limit `AI_LIMIT` is 15 per minute per IP)
+  - `ocr.js`: reads text from images
+  - It uses Workers AI models: Llama 4 Scout for reading and Whisper for voice messages. Whisper is weak on Thai, so transcripts are filtered.
+  - 1:1 chats: the bot answers every message.
+  - Group chats: the bot answers only when @mentioned.
+- `bot/richmenu/`: `richmenu.png` (2500×843, 3 tiles) and a README with the OA Manager setup.
+  - วิธีใช้: sends the text "วิธีใช้"
+  - รู้ทัน AI: opens `https://liff.line.me/2013046936-1Bz8Khr2?tab=learn`
+  - เปิดแอป: opens `https://liff.line.me/2013046936-1Bz8Khr2`
+- Root `.md` spec files: the original product specs. `asdasd.html` and `securityai-aether.html`: teammate uploads; the Aether style comes from the latter.
+
+## Commands
+- Web: `cd web && npm run dev | build | test`
+- Bot: `cd bot && npm run dev | deploy | test` (deploy uses wrangler)
+- Tests should all pass: bot 28, web 26.
+
+## Deploy
+- **Web**: https://jamesjem.github.io/Elemental-hackathon/ (privacy.html and terms.html are on the same site).
+  - GitHub Pages is in legacy mode and serves the `gh-pages` branch.
+  - It does not deploy itself. Run `npm run build`, then push `web/dist` to `gh-pages`.
+  - LIFF ID `2013046936-1Bz8Khr2` is set in `web/.env.production`.
+- **Bot**: https://check-before-send-bot.checkbot-2569.workers.dev, deployed with `npx wrangler deploy` in `bot/`.
+  - Secrets: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`.
+
+## Git rules
+- Code work has happened in the worktree `.claude/worktrees/fire-air-app/` (branch `worktree-fire-air-app`), pushed to `main`. Pull the main checkout to see the changes.
+- Teammates upload files to `main` through the GitHub web UI, so always `git fetch` and rebase before pushing.
+- Never commit these folders: `docs/`, `ether/`, `reports/`, `research_notes/`, `fire-air/`, `.wrangler/`.
+- Ask before any GitHub-side merge: it puts the user's private email in the merge commit.
+
+## Safety rules
+- Never ask the user to paste secrets into chat. They set them with `npx wrangler secret put …` in their own terminal. A `!` command in chat can't answer interactive prompts, and once saved a wrong value that way.
+- Don't read the Cloudflare OAuth token.
+- Never send the user's personal details to outside services.
+
+## Status (2026-12-08)
+- Done:
+  - Link checks
+  - Aether style
+  - Learn page with media
+  - AI ช่วยอ่าน
+  - 9 new Thai scam rules
+  - Voice messages
+  - Rich menu, set up by the user in OA Manager
+- Left:
+  - Test the 3 rich-menu buttons on a phone. Auto-reply must be off in OA Manager.
+  - Test a voice message and web checks on a phone.
+  - Team work: collect real scam messages, make pitch slides and a demo script, record a backup video.
