@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecurityAI — ระบบผู้ช่วยความปลอดภัยออนไลน์ที่ใช้งานง่าย</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: IBM Plex Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- แถบเมนูด้านบน (เรียบง่าย เมนูน้อย ตัวใหญ่) -->
+  <header class="bg-[#0F294A] text-white sticky top-0 z-50 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- โลโก้ -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="bg-amber-400 text-[#0F294A] p-2.5 rounded-xl shadow-sm group-hover:scale-105 transition-transform">
+          <i data-lucide="shield-check" class="w-8 h-8 stroke-[2.5]"></i>
+        </div>
+        <span class="text-2xl sm:text-3xl font-bold tracking-tight">Security<span class="text-amber-400">AI</span></span>
+      </a>
+
+      <!-- เมนูหลัก -->
+      <nav class="hidden md:flex items-center gap-8 text-xl font-medium text-slate-200">
+        <a href="#why-us" class="hover:text-amber-300 transition-colors">ทำไมต้องใช้เรา</a>
+        <a href="#checker" class="hover:text-amber-300 transition-colors">ตรวจข้อความ</a>
+        <a href="#help" class="hover:text-amber-300 transition-colors">ติดต่อช่วยเหลือ</a>
+      </nav>
+
+      <!-- ปุ่มเริ่มใช้งานมุมขวาบน -->
+      <a href="#checker" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-[#0F294A] font-bold text-xl px-6 py-3 rounded-xl shadow-md transition-all">
+        เริ่มใช้งาน
+      </a>
+    </div>
+  </header>
+
+  <!-- ส่วนต้อนรับ (Hero Section) -->
+  <section class="bg-gradient-to-b from-[#0F294A] to-[#163A68] text-white py-14 sm:py-20 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+      
+      <!-- ข้อความฝั่งซ้าย -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-4 py-2 rounded-full text-amber-300 text-lg font-medium">
+          <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+          <span>ออกแบบมาเพื่อความอุ่นใจของทุกคนในครอบครัว</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
+          ปกป้องคุณในโลกดิจิทัล<br />
+          <span class="text-amber-400">ใช้งานง่าย ไม่ซับซ้อน</span>
+        </h1>
+
+        <p class="text-xl sm:text-2xl text-slate-200 leading-relaxed max-w-2xl">
+          ไม่แน่ใจว่าข้อความ ลิงก์ หรือเบอร์โทรที่ส่งมาเป็นมิจฉาชีพหรือไม่? ให้ <strong class="text-white">SecurityAI</strong> ช่วยตรวจเช็กให้คุณฟรี ทันทีในปุ่มเดียว
+        </p>
+
+        <!-- ปุ่มกดขนาดใหญ่พิเศษ -->
+        <div class="pt-4 flex flex-col sm:flex-row gap-4">
+          <a href="#checker" class="inline-flex items-center justify-center gap-3 bg-amber-400 hover:bg-amber-300 active:scale-95 text-[#0F294A] font-bold text-2xl px-8 py-5 rounded-2xl shadow-lg transition-all text-center">
+            <i data-lucide="search-check" class="w-7 h-7 stroke-[2.5]"></i>
+            <span>เริ่มใช้งานเลย (ฟรี)</span>
+          </a>
+          <a href="#why-us" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border-2 border-white/40 text-white font-semibold text-xl px-7 py-5 rounded-2xl transition-all text-center">
+            <span>ดูวิธีทำงาน</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- การ์ดภาพประกอบฝั่งขวา (จำลองหน้าจอที่ดูเป็นมิตร) -->
+      <div class="lg:col-span-5">
+        <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-400/30">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="shield" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <p class="text-lg font-bold text-slate-900">สถานะการดูแลของคุณ</p>
+                <p class="text-base text-emerald-600 font-medium">● ระบบพร้อมช่วยเหลือตลอด 24 ชม.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <p class="text-base text-slate-500 mb-1">ตัวอย่างการตรวจสอบ</p>
+              <p class="text-lg font-medium text-slate-800">"คุณได้รับสิทธิ์กู้เงินด่วน 50,000 บาท กดลิงก์เพื่อยืนยันตัวตน..."</p>
+            </div>
+
+            <div class="bg-rose-50 border-2 border-rose-200 p-4 rounded-2xl flex items-start gap-3">
+              <i data-lucide="alert-triangle" class="w-7 h-7 text-rose-600 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-lg font-bold text-rose-700">พบความเสี่ยงสูง (มิจฉาชีพ)</p>
+                <p class="text-base text-rose-900 mt-1">ห้ามกดลิงก์และห้ามโอนเงินเด็ดขาด แนะนำให้ลบทิ้งทันที</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ส่วนใช้งานจริง (Interactive AI Checker) -->
+  <section id="checker" class="py-16 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-10">
+      <div class="text-center mb-8">
+        <span class="inline-block bg-blue-100 text-[#0F294A] font-bold text-lg px-4 py-1.5 rounded-full mb-3">
+          ทดลองใช้งานได้ทันที
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#0F294A]">
+          วางข้อความ หรือ ลิงก์ ที่สงสัยตรงนี้
+        </h2>
+        <p class="text-xl text-slate-600 mt-2">
+          คัดลอกข้อความจาก LINE หรือ SMS มาวาง แล้วกดปุ่มสีเหลืองด้านล่าง
+        </p>
+      </div>
+
+      <!-- ช่องกรอกข้อความขนาดใหญ่ -->
+      <div class="space-y-5">
+        <textarea 
+          id="messageInput" 
+          rows="4" 
+          placeholder="ตัวอย่าง: พัสดุของคุณตกค้าง กรุณากดลิงก์เพื่อชำระค่าธรรมเนียม..."
+          class="w-full text-xl p-5 rounded-2xl border-2 border-slate-300 focus:border-[#0F294A] focus:ring-4 focus:ring-blue-100 outline-none transition-all placeholder:text-slate-400"
+        ></textarea>
+
+        <!-- ปุ่มตัวอย่างข้อความเผื่อคนอยากลองกดดู -->
+        <div class="flex flex-wrap items-center gap-2 text-base">
+          <span class="text-slate-500 font-medium">ลองกดตัวอย่าง:</span>
+          <button type="button" onclick="fillExample('scam')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-1.5 rounded-lg font-medium transition-colors">
+            ข้อความหลอกโอนเงิน
+          </button>
+          <button type="button" onclick="fillExample('safe')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-1.5 rounded-lg font-medium transition-colors">
+            ข้อความแจ้งเตือนปกติ
+          </button>
+          <button type="button" onclick="clearInput()" class="text-slate-500 hover:text-slate-800 underline px-2 py-1.5">
+            ล้างข้อความ
+          </button>
+        </div>
+
+        <!-- ปุ่มกดตรวจสอบขนาดใหญ่ -->
+        <button 
+          type="button" 
+          onclick="analyzeMessage()" 
+          class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-[#0F294A] font-bold text-2xl py-5 px-8 rounded-2xl shadow-md transition-all flex items-center justify-center gap-3 cursor-pointer"
+        >
+          <i data-lucide="shield-question" class="w-8 h-8 stroke-[2.5]"></i>
+          <span>ตรวจสอบความปลอดภัยเดี๋ยวนี้</span>
+        </button>
+      </div>
+
+      <!-- กล่องแสดงผลการตรวจสอบ -->
+      <div id="resultBox" class="hidden mt-8 p-6 sm:p-8 rounded-2xl border-2 transition-all">
+        <div class="flex items-start gap-4">
+          <div id="resultIcon" class="p-3 rounded-2xl shrink-0"></div>
+          <div class="space-y-2">
+            <h3 id="resultTitle" class="text-2xl sm:text-3xl font-bold"></h3>
+            <p id="resultDesc" class="text-xl leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนสร้างความมั่นใจ (Why SecurityAI?) -->
+  <section id="why-us" class="py-14 sm:py-16 px-4 sm:px-6 bg-white border-t border-slate-200">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-3xl sm:text-4xl font-bold text-center text-[#0F294A] mb-12">
+        ทำไมใครๆ ก็วางใจใช้ SecurityAI?
+      </h2>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- ข้อ 1 -->
+        <div class="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center space-y-4">
+          <div class="w-16 h-16 mx-auto bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-9 h-9"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-slate-900">ป้องกันด้วย AI อัจฉริยะ</h3>
+          <p class="text-xl text-slate-600 leading-relaxed">
+            ช่วยตรวจจับกลโกงรูปแบบใหม่ๆ ตลอด 24 ชั่วโมง รู้ทันมิจฉาชีพก่อนที่คุณจะเสียหาย
+          </p>
+        </div>
+
+        <!-- ข้อ 2 -->
+        <div class="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center space-y-4">
+          <div class="w-16 h-16 mx-auto bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center">
+            <i data-lucide="lock" class="w-9 h-9"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-slate-900">ปลอดภัย ข้อมูลไม่รั่วไหล</h3
