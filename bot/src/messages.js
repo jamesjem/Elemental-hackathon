@@ -99,9 +99,10 @@ export const welcomeMessages = (liffUrl) => [
   {
     type: 'template', altText: 'เปิดแอปเช็กก่อนส่ง',
     template: {
-      type: 'buttons', text: 'หรือเปิดแอปเพื่อฝึกจับโกง',
+      type: 'buttons', text: 'หรือเปิดแอปเพื่อเรียนรู้และฝึกจับโกง',
       actions: [
         { type: 'uri', label: 'เปิดแอปเช็กก่อนส่ง', uri: liffUrl },
+        { type: 'uri', label: 'รู้ทัน AI และสื่อปลอม', uri: `${liffUrl}?tab=learn` },
         { type: 'uri', label: 'ฝึกจับโกง 5 ข้อ', uri: `${liffUrl}?tab=quiz` },
       ],
     },
