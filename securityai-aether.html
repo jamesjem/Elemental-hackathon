@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecurityAI — Aether Vision: ทำให้ภัยที่มองไม่เห็น กลายเป็นสิ่งที่เข้าใจได้ทันที</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: IBM Plex Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      scroll-behavior: smooth;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- แถบเมนูด้านบน -->
+  <header class="bg-[#0F294A] text-white sticky top-0 z-50 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- โลโก้ -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="bg-amber-400 text-[#0F294A] p-2.5 rounded-xl shadow-sm group-hover:scale-105 transition-transform">
+          <i data-lucide="shield-check" class="w-8 h-8 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <span class="text-2xl sm:text-3xl font-bold tracking-tight block leading-none">Security<span class="text-amber-400">AI</span></span>
+          <span class="text-xs sm:text-sm text-sky-300 font-medium tracking-wider uppercase">Element of Aether Edition</span>
+        </div>
+      </a>
+
+      <!-- เมนูหลัก -->
+      <nav class="hidden lg:flex items-center gap-7 text-lg font-medium text-slate-200">
+        <a href="#checker" class="hover:text-amber-300 transition-colors">ส่องภัยซ่อนเร้น</a>
+        <a href="#family-shield" class="hover:text-amber-300 transition-colors">เตือนภัยคนในครอบครัว</a>
+        <a href="#voice-sim" class="hover:text-amber-300 transition-colors">ตรวจสายโทรเข้า</a>
+        <a href="#help" class="hover:text-amber-300 transition-colors">สายด่วน</a>
+      </nav>
+
+      <!-- ปุ่มเริ่มใช้งานมุมขวาบน -->
+      <a href="#checker" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-[#0F294A] font-bold text-xl px-6 py-3 rounded-xl shadow-md transition-all">
+        เริ่มใช้งาน
+      </a>
+    </div>
+  </header>
+
+  <!-- ส่วนต้อนรับ (Hero Section) ตอบโจทย์ธาตุอีเธอร์ (Aether: สิ่งที่มองไม่เห็นแต่เชื่อมโยงและปกป้องทุกคน) -->
+  <section class="bg-gradient-to-b from-[#0F294A] via-[#13335C] to-[#1A4378] text-white py-14 sm:py-20 px-4 sm:px-6 relative overflow-hidden">
+    <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center relative z-10">
+      
+      <!-- ข้อความฝั่งซ้าย -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2.5 bg-sky-500/20 border border-sky-300/30 px-4 py-2 rounded-full text-sky-200 text-lg font-medium">
+          <i data-lucide="eye" class="w-5 h-5 text-amber-400"></i>
+          <span>ธาตุอีเธอร์ (Aether) • เปิดเผยภัยที่ซ่อนอยู่ในอากาศและโลกดิจิทัล</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
+          ทำให้ <span class="text-amber-400">"ภัยที่มองไม่เห็น"</span><br />
+          กลายเป็นสิ่งที่คนที่คุณรักเข้าใจได้ทันที
+        </h1>
+
+        <p class="text-xl sm:text-2xl text-slate-200 leading-relaxed max-w-2xl">
+          กลโกงมิจฉาชีพ ลิงก์แฝงไวรัส และเสียงปลอม AI ล้วนมองไม่เห็นด้วยตาเปล่า <strong class="text-white">SecurityAI</strong> ทำหน้าที่เป็น "ดวงตาที่มองเห็นคลื่นภัย" คอยแปลความเสี่ยงให้ผู้ใหญ่และคนในครอบครัวเห็นชัดเจนก่อนกดพลาด
+        </p>
+
+        <!-- ปุ่มกดขนาดใหญ่พิเศษ -->
+        <div class="pt-4 flex flex-col sm:flex-row gap-4">
+          <a href="#checker" class="inline-flex items-center justify-center gap-3 bg-amber-400 hover:bg-amber-300 active:scale-95 text-[#0F294A] font-bold text-2xl px-8 py-5 rounded-2xl shadow-lg transition-all text-center">
+            <i data-lucide="scan-eye" class="w-7 h-7 stroke-[2.5]"></i>
+            <span>เริ่มส่องภัยเลย (ฟรี)</span>
+          </a>
+          <a href="#family-shield" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border-2 border-white/40 text-white font-semibold text-xl px-7 py-5 rounded-2xl transition-all text-center">
+            <i data-lucide="users" class="w-6 h-6 text-amber-300"></i>
+            <span>ระบบดูแลคนที่เรารัก</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- การ์ดจำลอง Aether Radar (ทำให้ภัยที่มองไม่เห็น กลายเป็นภาพที่เห็นชัด) -->
+      <div class="lg:col-span-5">
+        <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-sky-300/40">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="relative w-12 h-12 rounded-full bg-sky-100 text-[#0F294A] flex items-center justify-center">
+                <span class="absolute inset-0 rounded-full bg-sky-400 animate-pulse-ring"></span>
+                <i data-lucide="radar" class="w-7 h-7 relative z-10"></i>
+              </div>
+              <div>
+                <p class="text-lg font-bold text-slate-900">Aether Lens • เลนส์ส่องภัยซ่อนเร้น</p>
+                <p class="text-base text-emerald-600 font-medium">● กำลังคุ้มครองคุณและครอบครัว</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="flex items-center justify-between text-sm text-slate-500 mb-1">
+                <span>สิ่งที่ตาเปล่าเห็น:</span>
+                <span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-medium">ดูเหมือนปกติ</span>
+              </div>
+              <p class="text-lg font-medium text-slate-800">"แจ้งเตือนพัสดุตกค้าง กรุณากดยืนยันที่อยู่ <span class="underline text-blue-600">th-post-track.vip</span>"</p>
+            </div>
+
+            <div class="bg-rose-50 border-2 border-rose-300 p-4 rounded-2xl space-y-2">
+              <div class="flex items-center gap-2 text-rose-700 font-bold text-lg">
+                <i data-lucide="eye-off" class="w-6 h-6 shrink-0"></i>
+                <span>สิ่งที่ SecurityAI มองเห็นแทนคุณ:</span>
+              </div>
+              <ul class="text-base text-rose-950 space-y-1.5 pl-1">
+                <li>• <strong>ลิงก์ปลอมแอบอ้าง:</strong> เว็บจริงต้องลงท้ายด้วย <code>.co.th</code> ไม่ใช่ <code>.vip</code></li>
+                <li>• <strong>กับดักดูดเงิน:</strong> หน้าเว็บนี้แอบฝังโค้ดขโมยรหัสผ่านธนาคาร</li>
+                <li>• <strong>แจ้งเตือนครอบครัวแล้ว:</strong> ส่งสัญญาณเตือนไปที่มือถือลูกหลานอัตโนมัติ</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ฟีเจอร์ที่ 1: เลนส์ส่องภัยที่มองไม่เห็น (X-Ray Message & Link Checker) -->
+  <section id="checker" class="py-16 sm:py-20 px-4 sm:px-6 max-w-5xl mx-auto">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-10">
+      <div class="text-center mb-8">
+        <span class="inline-flex items-center gap-2 bg-sky-100 text-[#0F294A] font-bold text-lg px-4 py-1.5 rounded-full mb-3">
+          <i data-lucide="scan-line" class="w-5 h-5"></i>
+          <span>ฟีเจอร์ที่ 1 : เลนส์เอกซเรย์ข้อความและลิงก์</span>
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#0F294A]">
+          เปิดโปงกลลวงที่ซ่อนอยู่หลังข้อความ
+        </h2>
+        <p class="text-xl text-slate-600 mt-2">
+          วางข้อความหรือลิงก์ที่ได้รับ ระบบจะ "เอกซเรย์" ให้เห็นทีละจุดว่าอันตรายตรงไหน และอ่านออกเสียงให้ฟังได้
+        </p>
+      </div>
+
+      <!-- ช่องกรอกข้อความขนาดใหญ่ -->
+      <div class="space-y-5">
+        <textarea 
+          id="messageInput" 
+          rows="4" 
+          placeholder="วางข้อความจาก LINE, SMS หรือลิงก์ที่สงสัยตรงนี้..."
+          class="w-full text-xl p-5 rounded-2xl border-2 border-slate-300 focus:border-[#0F294A] focus:ring-4 focus:ring-blue-100 outline-none transition-all placeholder:text-slate-400"
+        ></textarea>
+
+        <!-- ปุ่มตัวอย่างข้อความ -->
+        <div class="flex flex-wrap items-center gap-2.5 text-base">
+          <span class="text-slate-600 font-semibold">ทดลองกดตัวอย่าง:</span>
+          <button type="button" onclick="fillExample('scam')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-4 py-2 rounded-xl font-medium transition-colors cursor-pointer">
+            1. ลิงก์ปลอมหลอกโอนเงิน
+          </button>
+          <button type="button" onclick="fillExample('investment')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-4 py-2 rounded-xl font-medium transition-colors cursor-pointer">
+            2. ชวนลงทุน/กู้เงินด่วน
+          </button>
+          <button type="button" onclick="fillExample('safe')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-4 py-2 rounded-xl font-medium transition-colors cursor-pointer">
+            3. ข้อความลูกหลานทักทาย
+          </button>
+          <button type="button" onclick="clearInput()" class="text-slate-500 hover:text-slate-800 underline px-2 py-2 cursor-pointer">
+            ล้างข้อความ
+          </button>
+        </div>
+
+        <!-- ปุ่มกดตรวจสอบขนาดใหญ่ -->
+        <button 
+          type="button" 
+          onclick="analyzeMessage()" 
+          class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-[#0F294A] font-bold text-2xl py-5 px-8 rounded-2xl shadow-md transition-all flex items-center justify-center gap-3 cursor-pointer"
+        >
+          <i data-lucide="scan-eye" class="w-8 h-8 stroke-[2.5]"></i>
+          <span>ส่องดูภัยที่ซ่อนอยู่เดี๋ยวนี้</span>
+        </button>
+      </div>
+
+      <!-- กล่องแสดงผลการตรวจสอบแบบ X-Ray Breakdown -->
+      <div id="resultBox" class="hidden mt-8 p-6 sm:p-8 rounded-2xl border-2 transition-all space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div id="resultIcon" class="p-3.5 rounded-2xl shrink-0"></div>
+            <div class="space-y-2">
+              <h3 id="resultTitle" class="text-2xl sm:text-3xl font-bold"></h3>
+              <p id="resultDesc" class="text-xl leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- ปุ่มอ่านออกเสียงให้ผู้สูงอายุฟัง -->
+          <button 
+            type="button" 
+            onclick="speakResult()" 
+            class="shrink-0 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 font-bold text-lg px-5 py-3 rounded-xl shadow-sm transition-all cursor-pointer"
+          >
+            <i data-lucide="volume-2" class="w-6 h-6 text-[#0F294A]"></i>
+            <span>ฟังเสียงอธิบาย</span>
+          </button>
+        </div>
+
+        <!-- จุดที่ AI เอกซเรย์เจอ (Hidden Signals) -->
+        <div id="xrayDetails" class="bg-white/80 rounded-2xl p-5 border border-black/10 space-y-3">
+          <p class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="microscope" class="w-5 h-5 text-[#0F294A]"></i>
+            <span>สิ่งที่ระบบตรวจพบใต้ข้อความนี้:</span>
+          </p>
+          <ul id="xrayList" class="space-y-2 text-lg text-slate-800"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ฟีเจอร์ที่ 2: เกราะเชื่อมโยงคนในครอบครัว (Aether Family Link) -->
+  <section id="family-shield" class="py-16 px-4 sm:px-6 bg-white border-y border-slate-200">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 font-bold text-lg px-4 py-1.5 rounded-full mb-3">
+          <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+          <span>ฟีเจอร์ที่ 2 : เกราะอีเธอร์เชื่อมใจครอบครัว</span>
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#0F294A]">
+          ช่วยให้คนที่เรารัก ไม่ต้องเผชิญภัยลำพัง
+        </h2>
+        <p class="text-xl text-slate-600 mt-3">
+          เมื่อผู้สูงอายุเจอข้อความหรือสายโทรที่น่าสงสัย ระบบจะส่งสัญญาณเตือนไปยังลูกหลานที่ผูกบัญชีไว้ทันที เพื่อให้ช่วยกันตัดสินใจก่อนโอนเงิน
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <!-- ฝั่งตั้งค่าผู้ดูแล -->
+        <div class="bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200 space-y-5">
+          <h3 class="text-2xl font-bold text-[#0F294A] flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-7 h-7 text-amber-500"></i>
+            <span>จำลองการแจ้งเตือนถึงลูกหลาน</span>
+          </h3>
+          <p class="text-lg text-slate-600">
+            ลองกรอกชื่อคนที่คุณห่วงใย (เช่น คุณแม่, คุณตา) เพื่อดูตัวอย่างหน้าจอแจ้งเตือนเมื่อระบบตรวจพบภัยซ่อนเร้น
+          </p>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-lg font-semibold text-slate-800 mb-1.5">ชื่อคนที่คุณดูแล:</label>
+              <input id="familyName" type="text" value="คุณแม่สมศรี" class="w-full text-xl p-4 rounded-xl border-2 border-slate-300 bg-white focus:border-[#0F294A] outline-none" />
+            </div>
+            <div>
+              <label class="block text-lg font-semibold text-slate-800 mb-1.5">สถานการณ์ภัยที่มองไม่เห็น:</label>
+              <select id="threatScenario" class="w-full text-xl p-4 rounded-xl border-2 border-slate-300 bg-white focus:border-[#0F294A] outline-none">
+                <option value="link">กำลังจะกดลิงก์แอปดูดเงินปลอม</option>
+                <option value="call">คุยโทรศัพท์กับเบอร์มิจฉาชีพเกิน 3 นาที</option>
+                <option value="transfer">กำลังจะโอนเงินให้บัญชีที่เพิ่งเพิ่มใหม่</option>
+              </select>
+            </div>
+            <button type="button" onclick="simulateFamilyAlert()" class="w-full bg-[#0F294A] hover:bg-[#193d6b] text-white font-bold text-xl py-4 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="bell-ring" class="w-6 h-6 text-amber-400"></i>
+              <span>ทดสอบส่งสัญญาณเตือนทันที</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ฝั่งหน้าจอมือถือลูกหลานที่ได้รับการแจ้งเตือน -->
+        <div class="bg-[#0F294A] text-white p-6 sm:p-8 rounded-3xl shadow-xl space-y-5">
+          <div class="flex items-center justify-between border-b border-white/15 pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-amber-400 text-[#0F294A] flex items-center justify-center font-bold">
+                <i data-lucide="smartphone" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-lg font-bold">หน้าจอมือถือของลูกหลาน (ผู้ดูแล)</p>
+                <p class="text-sm text-sky-300">เชื่อมต่อผ่านเครือข่ายความปลอดภัย Aether</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="familyAlertCard" class="bg-white text-slate-900 rounded-2xl p-5 space-y-3 shadow-lg border-l-8 border-amber-400">
+            <div class="flex items-center justify-between">
+              <span class="bg-rose-100 text-rose-700 font-bold text-sm px-3 py-1 rounded-full">แจ้งเตือนด่วนจาก SecurityAI</span>
+              <span class="text-sm text-slate-500">เมื่อสักครู่</span>
+            </div>
+            <p id="familyAlertTitle" class="text-xl font-bold text-slate-900">
+              ตรวจพบความเสี่ยงที่เครื่องของ "คุณแม่สมศรี"
+            </p>
+            <p id="familyAlertBody" class="text-lg text-slate-700 leading-relaxed">
+              ระบบตรวจพบลิงก์แปลกปลอมแอบอ้างหน่วยงานรัฐและได้ "ระงับการเปิดลิงก์ชั่วคราว" ให้แล้ว แนะนำให้โทรพูดคุยกับคุณแม่ตอนนี้เพื่อความอุ่นใจ
+            </p>
+            <div class="pt-2">
+              <a href="tel:1441" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-5 py-2.5 rounded-xl transition-colors">
+                <i data-lucide="phone-call" class="w-5 h-5"></i>
+                <span>โทรหาคนที่เรารักทันที</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ฟีเจอร์ที่ 3: ตัวช่วยเช็กสายโทรเข้าและเสียง AI (Voice & Call Guard) -->
+  <section id="voice-sim" class="py-16 px-4 sm:px-6 max-w-5xl mx-auto">
+    <div class="bg-gradient-to-br from-slate-900 to-[#0F294A] text-white rounded-3xl p-6 sm:p-10 shadow-xl">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-flex items-center gap-2 bg-white/10 text-amber-300 font-bold text-lg px-4 py-1.5 rounded-full">
+            <i data-lucide="phone-incoming" class="w-5 h-5"></i>
+            <span>ฟีเจอร์ที่ 3 : จับพิรุธสายโทรเข้า & เสียงปลอม</span>
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-bold">
+            รู้ทันมิจฉาชีพตั้งแต่ยังไม่ทันรับสาย
+          </h2>
+          <p class="text-xl text-slate-200 leading-relaxed">
+            เบอร์แปลกที่โทรเข้ามาอาจเป็นแก๊งคอลเซ็นเตอร์หรือใช้ AI เลียนแบบเสียงคนรู้จัก ลองกดเช็กเบอร์โทรศัพท์ต้องสงสัยด้านล่างนี้
+          </p>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <input 
+              id="phoneInput" 
+              type="text" 
+              placeholder="กรอกเบอร์โทร เช่น 099-999-xxxx หรือ +697..." 
+              class="flex-1 text-xl p-4 rounded-2xl text-slate-900 bg-white outline-none"
+            />
+            <button 
+              type="button" 
+              onclick="checkPhone()" 
+              class="bg-amber-400 hover:bg-amber-300 text-[#0F294A] font-bold text-xl px-7 py-4 rounded-2xl shadow-md transition-all cursor-pointer shrink-0"
+            >
+              ตรวจเบอร์โทร
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-sm text-sky-200">
+            <span>ลองกดเบอร์ตัวอย่าง:</span>
+            <button type="button" onclick="document.getElementById('phoneInput').value='+697-882-1940'; checkPhone();" class="underline hover:text-amber-300 cursor-pointer">+697-882-1940 (เบอร์ต่างประเทศ)</button>
+            <span>|</span>
+            <button type="button" onclick="document.getElementById('phoneInput').value='02-111-1111'; checkPhone();" class="underline hover:text-amber-300 cursor-pointer">02-111-1111 (ธนาคาร)</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div id="phoneResult" class="bg-white/10 border border-white/20 rounded-2xl p-6 space-y-3">
+            <div class="flex items-center gap-3 text-amber-300 font-bold text-xl">
+              <i data-lucide="shield-alert" class="w-7 h-7"></i>
+              <span>ผลการวิเคราะห์สายโทรเข้า</span>
+            </div>
+            <p id="phoneResultText" class="text-lg text-slate-200 leading-relaxed">
+              กรอกเบอร์โทรศัพท์ด้านซ้าย หรือกดเบอร์ตัวอย่าง เพื่อดูว่าเบอร์นั้นมีประวัติแอบอ้างเป็นเจ้าหน้าที่หรือไม่
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนท้ายเว็บ (Footer) -->
+  <footer id="help" class="bg-[#0F294A] text-slate-300 py-12 px-4 sm:px-6 border-t border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div>
+        <div class="flex items-center justify-center md:justify-start gap-2 text-white text-2xl font-bold mb-2">
+          <i data-lucide="shield-check" class="w-7 h-7 text-amber-400"></i>
+          <span>SecurityAI — Element of Aether</span>
+        </div>
+        <p class="text-lg">เปลี่ยนภัยที่มองไม่เห็น ให้กลายเป็นเกราะคุ้มครองทุกคนที่คุณรัก</p>
+      </div>
+      <div class="text-lg space-y-1">
+        <p class="text-white font-semibold">ต้องการความช่วยเหลือเร่งด่วน?</p>
+        <p>โทรสายด่วนศูนย์ AOC ภัยออนไลน์: <span class="text-amber-400 font-bold text-2xl">1441</span> (ฟรี ตลอด 24 ชม.)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- สคริปต์การทำงานทั้งหมด -->
+  <script>
+    lucide.createIcons();
+
+    let lastSpokenSummary = "";
+
+    function fillExample(type) {
+      const input = document.getElementById('messageInput');
+      if (type === 'scam') {
+        input.value = 'แจ้งเตือนด่วน! พัสดุของคุณตกค้างและบัญชีมีความผิดปกติ กรุณากดลิงก์ bit.ly/verify-th-post เพื่อยืนยันตัวตนและโอนค่าธรรมเนียมภายใน 15 นาที';
+      } else if (type === 'investment') {
+        input.value = 'โอกาสพิเศษสำหรับผู้สูงอายุ! ลงทุนออมทองออนไลน์ การันตีกำไรวันละ 3,000 บาท แอดไลน์คลิกเลย ไม่ต้องมีประสบการณ์';
+      } else {
+        input.value = 'สวัสดีครับแม่ เย็นนี้เลิกงานแล้วเดี๋ยวแวะซื้อกับข้าวเข้าไปทานด้วยนะครับ ดูแลสุขภาพด้วยนะ';
+      }
+      document.getElementById('resultBox').classList.add('hidden');
+    }
+
+    function clearInput() {
+      document.getElementById('messageInput').value = '';
+      document.getElementById('resultBox').classList.add('hidden');
+      window.speechSynthesis.cancel();
+    }
+
+    function analyzeMessage() {
+      const text = document.getElementById('messageInput').value.trim();
+      const resultBox = document.getElementById('resultBox');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultDesc = document.getElementById('resultDesc');
+      const resultIcon = document.getElementById('resultIcon');
+      const xrayList = document.getElementById('xrayList');
+
+      if (!text) {
+        alert('กรุณาวางข้อความที่ต้องการตรวจสอบก่อนกดปุ่มครับ');
+        return;
+      }
+
+      const findings = [];
+      const lower = text.toLowerCase();
+
+      if (lower.includes('http') || lower.includes('bit.ly') || lower.includes('ลิงก์') || lower.includes('.vip') || lower.includes('.xyz')) {
+        findings.push('🔗 <strong>พบลิงก์ซ่อนเร้น:</strong> มีการชักชวนให้กดลิงก์ออกนอกแอป ซึ่งอาจพาไปยังหน้าเว็บปลอมเพื่อขโมยข้อมูล');
+      }
+      if (lower.includes('ด่วน') || lower.includes('15 นาที') || lower.includes('ระงับ') || lower.includes('ตกค้าง')) {
+        findings.push('⏰ <strong>ใช้จิตวิทยาเร่งรัด:</strong> สร้างความตกใจหรือเร่งเวลา เพื่อไม่ให้คุณมีเวลาปรึกษาลูกหลาน');
+      }
+      if (lower.includes('โอน') || lower.includes('ค่าธรรมเนียม') || lower.includes('กำไร') || lower.includes('ลงทุน') || lower.includes('กู้เงิน')) {
+        findings.push('💸 <strong>เป้าหมายทางการเงิน:</strong> มีคำที่เกี่ยวข้องกับการโอนเงินหรือผลตอบแทนสูงเกินจริง ซึ่งเป็นรูปแบบหลักของมิจฉาชีพ');
+      }
+      if (lower.includes('ยืนยันตัวตน') || lower.includes('รหัส') || lower.includes('otp')) {
+        findings.push('🔑 <strong>พยายามขอข้อมูลลับ:</strong> หน่วยงานจริงจะไม่มีวันส่งข้อความให้กดลิงก์เพื่อยืนยันตัวตนหรือขอรหัส OTP');
+      }
+
+      resultBox.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      resultIcon.classList.remove('bg-rose-100', 'text-rose-600', 'bg-emerald-100', 'text-emerald-600');
+      xrayList.innerHTML = '';
+
+      if (findings.length > 0) {
+        resultBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+        resultIcon.classList.add('bg-rose-100', 'text-rose-600');
+        resultIcon.innerHTML = '<i data-lucide="alert-octagon" class="w-10 h-10"></i>';
+        resultTitle.textContent = '⚠️ อันตราย! พบสัญญาณมิจฉาชีพซ่อนอยู่';
+        resultDesc.textContent = 'ระบบเอกซเรย์พบกลลวงที่ตาเปล่าอาจมองข้าม แนะนำให้ "ห้ามกดลิงก์" และ "ห้ามโอนเงิน" เด็ดขาด ควรโทรถามลูกหลานหรือโทร 1441 ทันที';
+        
+        findings.forEach(item => {
+          const li = document.createElement('li');
+          li.innerHTML = item;
+          xrayList.appendChild(li);
+        });
+
+        lastSpokenSummary = "เตือนภัยจาก SecurityAI ครับ ข้อความนี้มีแนวโน้มเป็นมิจฉาชีพ ห้ามกดลิงก์และห้ามโอนเงินเด็ดขาด แนะนำให้ปรึกษาลูกหลานหรือโทร 1441 ทันทีครับ";
+      } else {
+        resultBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        resultIcon.classList.add('bg-emerald-100', 'text-emerald-600');
+        resultIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-10 h-10"></i>';
+        resultTitle.textContent = '✅ ปลอดภัย ไม่พบภัยซ่อนเร้น';
+        resultDesc.textContent = 'ข้อความนี้ไม่มีลิงก์อันตราย คำข่มขู่ หรือการหลอกให้โอนเงิน สามารถอ่านและตอบกลับได้ตามปกติ';
+        
+        const li = document.createElement('li');
+        li.innerHTML = '🛡️ <strong>ไม่พบลิงก์แปลกปลอมและไม่มีคำหลอกลวงทางการเงิน</strong> อย่างไรก็ตาม ควรระวังไม่บอกรหัสผ่านส่วนตัวกับใครเสมอ';
+        xrayList.appendChild(li);
+
+        lastSpokenSummary = "ตรวจสอบแล้วครับ เบื้องต้นข้อความนี้ปลอดภัย ไม่พบลิงก์อันตรายหรือคำหลอกลวงให้โอนเงินครับ";
+      }
+
+      lucide.createIcons();
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function speakResult() {
+      if (!lastSpokenSummary) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(lastSpokenSummary);
+      utterance.lang = 'th-TH';
+      utterance.rate = 0.92; // พูดช้าลงเล็กน้อยให้ผู้สูงอายุฟังชัด
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function simulateFamilyAlert() {
+      const name = document.getElementById('familyName').value.trim() || 'คนที่คุณรัก';
+      const scenario = document.getElementById('threatScenario').value;
+      const titleEl = document.getElementById('familyAlertTitle');
+      const bodyEl = document.getElementById('familyAlertBody');
+
+      titleEl.textContent = `ตรวจพบความเสี่ยงที่เครื่องของ "${name}"`;
+
+      if (scenario === 'link') {
+        bodyEl.textContent = `ระบบตรวจพบลิงก์แปลกปลอมแอบอ้างหน่วยงานรัฐและได้ "ระงับการเปิดลิงก์ชั่วคราว" ให้แล้ว แนะนำให้โทรพูดคุยกับ${name}ตอนนี้เพื่อความอุ่นใจ`;
+      } else if (scenario === 'call') {
+        bodyEl.textContent = `ตรวจพบสายโทรเข้าจากเบอร์เสี่ยงสูงที่เครื่องของ${name} คุยต่อเนื่องเกิน 3 นาที ระบบได้ขึ้นหน้าจอเตือนสีแดงให้วางสายแล้ว แนะนำให้รีบโทรเช็กทันที`;
+      } else {
+        bodyEl.textContent = `ตรวจพบความพยายามโอนเงินจำนวนมากไปยังบัญชีใหม่ที่ไม่เคยโอนมาก่อน ระบบได้แจ้งเตือนให้หยุดพัก 5 นาทีเพื่อยืนยันกับครอบครัวก่อนโอน`;
+      }
+    }
+
+    function checkPhone() {
+      const phone = document.getElementById('phoneInput').value.trim();
+      const resultText = document.getElementById('phoneResultText');
+
+      if (!phone) {
+        resultText.textContent = 'กรุณากรอกเบอร์โทรศัพท์ที่ต้องการตรวจสอบก่อนครับ';
+        return;
+      }
+
+      if (phone.startsWith('+697') || phone.startsWith('+698') || phone.startsWith('+')) {
+        resultText.innerHTML = `<strong class="text-rose-300 text-xl block mb-1">🚨 อันตราย! เบอร์โทรจากต่างประเทศ (${phone})</strong> หมายเลขขึ้นต้นด้วย +697 หรือ +698 มักเป็นแก๊งคอลเซ็นเตอร์ที่โทรผ่านอินเทอร์เน็ต แนะนำให้ <strong>กดวางสายทันที</strong> ห้ามพูดคุยหรือบอกข้อมูลส่วนตัว`;
+      } else {
+        resultText.innerHTML = `<strong class="text-emerald-300 text-xl block mb-1">ℹ️ ข้อแนะนำสำหรับเบอร์ (${phone})</strong> หากปลายสายอ้างเป็นตำรวจ ศาล กรมที่ดิน หรือธนาคาร แล้วบอกให้ "โอนเงินไปตรวจสอบ" หรือ "แอดไลน์คุยกับเจ้าหน้าที่" ให้วางสายทันที เพราะหน่วยงานจริงไม่ติดต่อทางไลน์ครับ`;
+      }
+    }
+  </script>
+</body>
+</html>
