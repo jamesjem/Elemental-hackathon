@@ -17,7 +17,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
     - `lessons.js`, `quiz.js`, `tips.js`: content for the "รู้ทัน AI" learn page
     - `speech.js`: Thai read-aloud
     - `share.js`: LINE share
-  - Screens are in `src/components/`. The learn tab opens with `?tab=learn`.
+  - Screens are in `src/components/`. The learn tab opens with `?tab=learn`. Text in `?text=`/`?url=`/`?title=` (Android share menu, PWA share target) is checked right away.
 - `bot/`: Cloudflare Worker that serves as the LINE webhook.
   - `src/index.js`: routes requests
   - `line.js`: LINE API calls
@@ -30,6 +30,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
   - It uses Workers AI models: Llama 4 Scout for reading and Whisper for voice messages. Whisper is weak on Thai, so transcripts are filtered.
   - 1:1 chats: the bot answers every message.
   - Group chats: the bot answers only when @mentioned.
+- `android/`: prototype Android app (Java, no libraries). An accessibility service reads the address bar of Chrome/Samsung/Firefox/Edge and the links on screen in LINE, and pops a warning for fake-brand, short, IP or odd-TLD links. Tapping opens the web app with `?text=`. `sync-links.mjs` copies the lists from `links.js` into `assets/links.json` on every build. Demo only: needs "Allow restricted settings" when sideloaded, and is not meant for the Play Store. See `android/README.md`.
 - `bot/richmenu/`: `richmenu.png` (2500×843, 3 tiles) and a README with the OA Manager setup.
   - วิธีใช้: sends the text "วิธีใช้"
   - รู้ทัน AI: opens `https://liff.line.me/2013046936-1Bz8Khr2?tab=learn`

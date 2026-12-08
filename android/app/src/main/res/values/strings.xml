@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">เช็กก่อนส่ง เฝ้าเว็บ</string>
+    <string name="service_name">เช็กก่อนส่ง: เตือนเว็บหลอก</string>
+    <string name="service_description">อ่านเฉพาะที่อยู่เว็บใน Chrome, Samsung Internet, Firefox, Edge และลิงก์ในแอป LINE เพื่อเตือนเมื่อเจอเว็บปลอม ตรวจในเครื่องนี้เท่านั้น ไม่เก็บและไม่ส่งข้อมูลไปที่ไหน</string>
+    <string name="channel_name">เตือนเว็บหลอก</string>
+    <string name="warn_danger">🔴 เว็บนี้อันตราย อย่ากรอกข้อมูล</string>
+    <string name="warn_caution">🟠 เว็บนี้น่าสงสัย ระวังก่อนกด</string>
+    <string name="tap_to_check">แตะเพื่อเช็กละเอียด</string>
+    <string name="main_title">เช็กก่อนส่ง เฝ้าเว็บ</string>
+    <string name="main_what">แอปนี้ดูที่อยู่เว็บที่เปิดในเบราว์เซอร์และลิงก์ในแอป LINE ถ้าเจอเว็บปลอมเป็นธนาคารหรือหน่วยงาน ลิงก์ย่อ หรือชื่อเว็บแปลก จะเด้งเตือนทันที\n\nในแอป LINE จะอ่านข้อความบนจอเพื่อหาลิงก์ แต่ไม่เก็บ และไม่ส่งข้อมูลไปที่ไหน ตรวจในเครื่องนี้เท่านั้น</string>
+    <string name="main_on">✅ เปิดเฝ้าเว็บอยู่</string>
+    <string name="main_off">⚪ ยังไม่ได้เปิด กดปุ่มด้านล่าง แล้วเลือก \"เช็กก่อนส่ง: เตือนเว็บหลอก\"</string>
+    <string name="main_enable">เปิด / ปิด การเฝ้าเว็บ</string>
+    <string name="main_test">ลองดูการเตือน</string>
+</resources>

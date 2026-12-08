@@ -4,7 +4,7 @@
 // Everything except the domain-age lookup runs locally.
 
 // Real sites of brands scammers copy most in Thailand. brand token → [name, real domains]
-const BRANDS = {
+export const BRANDS = {
   pea: ['การไฟฟ้าส่วนภูมิภาค', ['pea.co.th']],
   mea: ['การไฟฟ้านครหลวง', ['mea.or.th']],
   pwa: ['การประปาส่วนภูมิภาค', ['pwa.co.th']],
@@ -38,7 +38,7 @@ const BRANDS = {
 }
 
 // Sites that are fine to link to (exact domain or subdomain of it).
-const KNOWN = [
+export const KNOWN = [
   ...Object.values(BRANDS).flatMap(([, d]) => d),
   'google.com', 'youtube.com', 'youtu.be', 'facebook.com', 'fb.watch', 'fb.com', 'line.me', 'tiktok.com',
   'instagram.com', 'x.com', 'twitter.com', 'wikipedia.org', 'apple.com', 'microsoft.com',
@@ -48,10 +48,10 @@ const KNOWN = [
   'jamesjem.github.io',
 ]
 // Thai second-level domains that need documents to register.
-const TRUSTED_SUFFIX = /\.(go|ac|mi|or|co)\.th$/
+export const TRUSTED_SUFFIX = /\.(go|ac|mi|or|co)\.th$/
 
-const SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 'cutt.ly', 'shorturl.at', 'rb.gy', 'is.gd', 's.id', 't.ly', 'lnk.to', 't.co', 'ow.ly', 'shorturl.asia', 'tiny.cc', 'goo.gl', 'reurl.cc'])
-const ODD_TLD = /\.(xyz|top|cc|vip|shop|icu|club|live|site|online|buzz|win|bond|cfd|sbs|monster|rest|click|link|work|fun|store|asia|info|cyou|lol|pw|tk|ml|ga|cf|gq)$/
+export const SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 'cutt.ly', 'shorturl.at', 'rb.gy', 'is.gd', 's.id', 't.ly', 'lnk.to', 't.co', 'ow.ly', 'shorturl.asia', 'tiny.cc', 'goo.gl', 'reurl.cc'])
+export const ODD_TLD = /\.(xyz|top|cc|vip|shop|icu|club|live|site|online|buzz|win|bond|cfd|sbs|monster|rest|click|link|work|fun|store|asia|info|cyou|lol|pw|tk|ml|ga|cf|gq)$/
 
 // Finds links with or without http(s):// ("pea-billpay.xyz/th"). Skips e-mail addresses and @line-ids.
 const LINK = /(?<![@\w.-])(?:https?:\/\/)?((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}|\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?(?:\/[^\s<>"'”]*)?/gi
