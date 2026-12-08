@@ -38,7 +38,8 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
 ## Commands
 - Web: `cd web && npm run dev | build | test`
 - Bot: `cd bot && npm run dev | deploy | test` (deploy uses wrangler)
-- Tests should all pass: bot 28, web 26.
+- Accuracy for the pitch: put real messages in `web/eval/messages.csv` (label,text; label = scam/fake/normal), run `cd web && npm run eval` (or `-- --offline` for rules only). See `web/eval/README.md`.
+- Tests should all pass: bot 36, web 30.
 
 ## Deploy
 - **Web**: https://jamesjem.github.io/Elemental-hackathon/ (privacy.html and terms.html are on the same site).
