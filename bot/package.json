@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "vitest run"
+    "test": "vitest run",
+    "feedback": "wrangler d1 execute check-before-send-feedback --remote --command \"SELECT id, at, channel, verdict, vote, comment FROM feedback ORDER BY id DESC LIMIT 50\""
   },
   "devDependencies": {
     "vitest": "^5.1.2",
