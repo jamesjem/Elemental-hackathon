@@ -20,11 +20,17 @@ const SIGNS = [
   'เสียงราบเรียบ ไม่มีเสียงหายใจ',
 ]
 
-/** Online check of a video: its start, middle and end frames; the most AI-looking one counts. */
+/** Online check of a video: its start, middle and end frames; the most suspicious frame counts. */
 async function checkVideoOnline(file) {
-  const scores = (await Promise.all((await videoFrames(file)).map((f) => checkImageOnline(f)))).filter(Boolean)
-  if (!scores.length) return null
-  return scores.reduce((a, b) => (b.score > a.score ? b : a))
+  const all = (await Promise.all((await videoFrames(file)).map((f) => checkImageOnline(f)))).filter(Boolean)
+  if (!all.length) return null
+  const max = (k) => Math.max(...all.map((r) => r[k] ?? 0))
+  return {
+    score: max('score'),
+    likely: all.some((r) => r.likely),
+    faceSwapScore: max('faceSwapScore'),
+    faceSwap: all.some((r) => r.faceSwap),
+  }
 }
 
 function Verdict({ tone, label, title, children }) {
@@ -90,13 +96,19 @@ function ImageCheck() {
         </Verdict>
       )}
 
-      {done && !done.label && !done.genai?.likely && (
+      {done && !done.label && !done.genai?.likely && done.genai?.faceSwap && (
+        <Verdict tone="orange" label="น่าจะเป็น deepfake" title={`หน้าคนใน${it}น่าจะถูกเปลี่ยนด้วย AI`}>
+          ระบบตรวจมั่นใจ {Math.round(done.genai.faceSwapScore * 100)}% อย่าเชื่อว่าคนนี้พูดหรือทำแบบนั้นจริง และอย่าส่งต่อ
+        </Verdict>
+      )}
+
+      {done && !done.label && !done.genai?.likely && !done.genai?.faceSwap && (
         <Verdict
           tone="grey"
           label="ไม่แน่ใจ"
           title={done.unreadable ? 'เปิดคลิปนี้ตรวจในเครื่องไม่ได้' : done.genai ? `ตรวจไม่พบว่า${it}ทำด้วย AI` : 'ไม่พบป้าย AI ในไฟล์'}
         >
-          {done.video && !done.unreadable ? `คลิปที่เปลี่ยนหน้าคนจับยาก ${unsure}` : unsure}
+          {done.video && !done.unreadable ? `คลิปเปลี่ยนหน้าคนบางแบบยังจับไม่ได้ ${unsure}` : unsure}
         </Verdict>
       )}
     </section>

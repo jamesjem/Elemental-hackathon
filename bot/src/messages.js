@@ -146,8 +146,11 @@ export const voiceUnclearMessage = () =>
 export const aiImageMessage = (score) =>
   text(`🤖 รูปนี้น่าจะสร้างด้วย AI (ระบบตรวจรูปมั่นใจ ${Math.round(score * 100)}%)\nอย่าเชื่อว่าเป็นเหตุการณ์จริง และอย่าส่งต่อ`)
 
+export const faceSwapMessage = (score) =>
+  text(`🎭 หน้าคนในรูปนี้น่าจะถูกเปลี่ยนด้วย AI (deepfake) ระบบตรวจมั่นใจ ${Math.round(score * 100)}%\nอย่าเชื่อว่าคนนี้พูดหรือทำแบบนั้นจริง และอย่าส่งต่อ`)
+
 export const notAiImageMessage = () =>
-  text('🔍 ตรวจแล้ว ไม่พบร่องรอยว่ารูปนี้สร้างด้วย AI\nแต่ไม่ได้แปลว่าเรื่องในรูปเป็นเรื่องจริง เครื่องตรวจพลาดได้')
+  text('🔍 ตรวจแล้ว ไม่พบร่องรอยว่ารูปนี้ทำด้วย AI\nแต่ไม่ได้แปลว่าเรื่องในรูปเป็นเรื่องจริง เครื่องตรวจพลาดได้')
 
 /** Videos can't be checked in chat (the server can't take frames out of a clip); the app can. */
 export const videoMessages = (liffUrl) => [

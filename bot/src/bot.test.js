@@ -168,6 +168,31 @@ describe('screenshots', () => {
     checkLineLimits(msgs)
   })
 
+  it('flags a face swap on a real-looking photo', async () => {
+    const f = lineFetch()
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => (String(url).includes('sightengine') ? Response.json({ status: 'success', type: { ai_generated: 0.1, deepfake: 0.93 } }) : f(url, init))))
+    const env = { AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't', SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's' }
+    const msgs = await checkImage(env, event, LIFF)
+    expect(msgs[0].text).toContain('deepfake')
+    expect(msgs[0].text).toContain('93%')
+  })
+
+  it('if the plan refuses face-swap detection, still checks "made by AI"', async () => {
+    const f = lineFetch()
+    const models = []
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      if (!String(url).includes('sightengine')) return f(url, init)
+      models.push(init.body.get('models'))
+      return init.body.get('models').includes('deepfake')
+        ? Response.json({ status: 'failure', error: { message: 'model not available on plan' } })
+        : Response.json({ status: 'success', type: { ai_generated: 0.97 } })
+    }))
+    const env = { AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't', SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's' }
+    const msgs = await checkImage(env, event, LIFF)
+    expect(models).toEqual(['genai,deepfake', 'genai'])
+    expect(msgs[0].text).toContain('น่าจะสร้างด้วย AI')
+  })
+
   it('a low AI score says no AI was found, never "real"', async () => {
     const f = lineFetch()
     vi.stubGlobal('fetch', vi.fn(async (url, init) => (String(url).includes('sightengine') ? Response.json({ status: 'success', type: { ai_generated: 0.3 } }) : f(url, init))))
@@ -358,9 +383,9 @@ describe('web /api/image', () => {
     vi.stubGlobal('fetch', f)
     const res = await worker.fetch(new Request('https://x/api/image', { method: 'POST', headers: { origin }, body: new Uint8Array([1, 2, 3]) }), keys, {})
     expect(res.headers.get('access-control-allow-origin')).toBe(origin)
-    expect(await res.json()).toEqual({ genai: { score: 0.95, likely: true } })
+    expect(await res.json()).toEqual({ genai: { score: 0.95, likely: true, faceSwapScore: null, faceSwap: false } })
     const form = f.mock.calls[0][1].body
-    expect(form.get('models')).toBe('genai')
+    expect(form.get('models')).toBe('genai,deepfake')
   })
 
   it('refuses other sites and empty bodies', async () => {

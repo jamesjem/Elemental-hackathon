@@ -8,7 +8,7 @@ import { getContent, reply, showLoading, verifySignature } from './line.js'
 import { readImageText } from './ocr.js'
 import { analyzeText, transcribe } from './analyze.js'
 import { aiImageScore, MAX_IMAGE_BYTES } from './genai.js'
-import { aiImageMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
@@ -50,7 +50,10 @@ export async function checkText(input, liffUrl, env = {}) {
 
 async function checkImageText(env, text, liffUrl, genai = null) {
   // checked + low score: say so, but never call the picture "real"; no opinion: say nothing
-  const flag = genai ? [genai.likely ? aiImageMessage(genai.score) : notAiImageMessage()] : []
+  const flag = !genai ? []
+    : genai.likely ? [aiImageMessage(genai.score)]
+    : genai.faceSwap ? [faceSwapMessage(genai.faceSwapScore)]
+    : [notAiImageMessage()]
   if (!text) return [...flag, ...mediaMessages(liffUrl)].slice(0, 5)
   const result = await checkText(text, liffUrl, env)
   return [...flag, imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
