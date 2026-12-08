@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { shareResult } from '../lib/share.js'
 import { speak, stopSpeaking, useThaiVoice } from '../lib/speech.js'
+import FeedbackCard from './FeedbackCard.jsx'
 import Icon from './Icon.jsx'
 
 const BADGE = { red: 'x', orange: 'alert', grey: 'question', green: 'check' }
@@ -93,6 +94,8 @@ export default function ResultScreen({ result, sourcesFailed, onAgain }) {
           <p className="note">ผลจากเครื่องมืออัตโนมัติ อาจผิดพลาดได้</p>
         </details>
       )}
+
+      <FeedbackCard verdict={result.key} />
 
       {shareNote && <p className="note center">{shareNote}</p>}
       <button className="link center" onClick={onAgain}>

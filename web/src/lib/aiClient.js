@@ -51,3 +51,17 @@ export async function checkImageOnline(file, { timeoutMs = 15000 } = {}) {
     clearTimeout(timer)
   }
 }
+
+/** 👍/👎 and an optional comment on a result. Only the verdict colour, vote and comment are sent, never the checked text. */
+export async function sendFeedback({ verdict, vote = null, comment = '' }) {
+  try {
+    const res = await fetch(`${BOT_URL}/api/feedback`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ verdict, vote, comment }),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}

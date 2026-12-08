@@ -19,3 +19,12 @@ binding = "AI"
 name = "AI_LIMIT"
 namespace_id = "1001"
 simple = { limit = 15, period = 60 }
+
+# "Was this result right?" votes and comments (no message text, no user ids). Setup once:
+#   npx wrangler d1 create check-before-send-feedback   → paste the database_id below
+#   npx wrangler d1 migrations apply check-before-send-feedback --remote
+# Read them: npx wrangler d1 execute check-before-send-feedback --remote --command "SELECT * FROM feedback ORDER BY id DESC LIMIT 50"
+[[d1_databases]]
+binding = "DB"
+database_name = "check-before-send-feedback"
+database_id = "PASTE_DATABASE_ID_HERE"

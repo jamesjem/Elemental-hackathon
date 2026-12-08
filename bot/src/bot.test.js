@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import worker, { answerPick, checkImage, checkQuoted, checkText } from './index.js'
+import worker, { answerFeedback, answerPick, checkImage, checkQuoted, checkText, typedComment } from './index.js'
+import { cleanFeedback } from './feedback.js'
 import { verifySignature } from './line.js'
 
 const LIFF = 'https://liff.line.me/test'
@@ -406,5 +407,59 @@ describe('video in chat', () => {
     const sent = JSON.parse(fetchSpy.mock.calls.find(([u]) => String(u).includes('/reply'))[1].body)
     expect(sent.messages[0].template.text).toContain('คลิป')
     expect(sent.messages[0].template.actions[0].uri).toBe(`${LIFF}?tab=media`)
+  })
+})
+
+describe('feedback', () => {
+  // A fake D1 that keeps the rows it was given.
+  const fakeDb = () => {
+    const rows = []
+    return { rows, prepare: () => ({ bind: (...v) => ({ run: async () => rows.push(v) }) }) }
+  }
+
+  it('every result asks whether it was right, within LINE limits', async () => {
+    const [card] = await checkText('บัญชีของท่านถูกระงับ กรุณายืนยันตัวตนที่ http://kbank-th.top', LIFF)
+    expect(card.quickReply.items.map((i) => i.action.data)).toEqual(['k=fb&v=red&y=1', 'k=fb&v=red&y=0', 'k=fb&v=red&c=1'])
+    checkLineLimits(card)
+  })
+
+  it('a vote is saved with the verdict only, and a wrong vote invites a comment', async () => {
+    const DB = fakeDb()
+    const [msg] = await answerFeedback({ DB }, 'k=fb&v=red&y=0')
+    expect(msg.text).toContain('ความเห็น')
+    expect(DB.rows[0].slice(1)).toEqual(['line', 'red', 0, null])
+  })
+
+  it('"ความเห็น …" typed in chat is saved as a comment, not checked', async () => {
+    const DB = fakeDb()
+    const sent = []
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => { if (String(url).includes('/reply')) sent.push(JSON.parse(init.body)); return Response.json({}) }))
+    const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U' }, message: { type: 'text', id: '1', text: 'ความเห็น: อันนี้เป็น SMS จริงของธนาคาร' } }] })
+    let job
+    await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF, DB }, { waitUntil: (p) => (job = p) })
+    await job
+    expect(DB.rows[0].slice(1)).toEqual(['line', null, null, 'อันนี้เป็น SMS จริงของธนาคาร'])
+    expect(JSON.stringify(sent)).toContain('ได้รับความเห็นแล้ว')
+  })
+
+  it('only a separate "ความเห็น" word starts a comment', () => {
+    expect(typedComment('ความเห็นของแพทย์: ดื่มน้ำมะนาวรักษามะเร็ง')).toBeNull()
+    expect(typedComment('feedback too slow')).toBe('too slow')
+  })
+
+  it('drops bad values and empty feedback', () => {
+    expect(cleanFeedback({ channel: 'web', verdict: 'purple', vote: 5, comment: '  ' })).toBeNull()
+    expect(cleanFeedback({ channel: 'x', verdict: 'green', vote: 1, comment: 'ก'.repeat(900) })).toEqual({ channel: 'line', verdict: 'green', vote: 1, comment: 'ก'.repeat(500) })
+  })
+
+  it('web /api/feedback saves from our site only', async () => {
+    const DB = fakeDb()
+    const call = (origin, body) =>
+      worker.fetch(new Request('https://x/api/feedback', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) }), { DB }, {})
+    const res = await call('https://jamesjem.github.io', { verdict: 'orange', vote: 0, comment: 'จริง ๆ เป็นข่าวจริง', text: 'not stored' })
+    expect(await res.json()).toEqual({ saved: true })
+    expect(DB.rows[0].slice(1)).toEqual(['web', 'orange', 0, 'จริง ๆ เป็นข่าวจริง'])
+    expect((await call('https://evil.example', { vote: 1 })).status).toBe(403)
+    expect((await call('https://jamesjem.github.io', {})).status).toBe(400)
   })
 })

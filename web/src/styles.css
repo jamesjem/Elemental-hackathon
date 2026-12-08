@@ -1424,3 +1424,21 @@ mark {
   color: inherit;
   border: 1px solid currentColor;
 }
+
+/* "ผลตรวจนี้ถูกไหม?" */
+.feedback-votes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.feedback form {
+  display: grid;
+  gap: 10px;
+}
+
+.feedback textarea {
+  min-height: 88px;
+  padding: 12px 14px;
+  border-color: var(--line);
+}

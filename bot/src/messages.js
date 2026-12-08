@@ -56,8 +56,26 @@ export function resultMessage(v, { parts, liffUrl }) {
       body: { type: 'box', layout: 'vertical', spacing: 'sm', contents: body },
       footer: { type: 'box', layout: 'vertical', spacing: 'sm', contents: buttons },
     },
+    quickReply: feedbackQuickReply(v.key),
   }
 }
+
+// "Was this right?" under every result. Postback k=fb: v = verdict shown, y = 1 right / 0 wrong, c = wants to comment.
+const feedbackAction = (label, data, displayText) => ({ type: 'action', action: { type: 'postback', label, data, displayText } })
+const feedbackQuickReply = (key) => ({
+  items: [
+    feedbackAction('👍 ผลนี้ถูก', `k=fb&v=${key}&y=1`, '👍 ผลนี้ถูก'),
+    feedbackAction('👎 ผลนี้ผิด', `k=fb&v=${key}&y=0`, '👎 ผลนี้ผิด'),
+    feedbackAction('💬 บอกความเห็น', `k=fb&v=${key}&c=1`, '💬 อยากบอกความเห็น'),
+  ],
+})
+
+export const COMMENT_PREFIX = 'ความเห็น'
+const HOW_TO_COMMENT = `พิมพ์ “${COMMENT_PREFIX}” ตามด้วยสิ่งที่อยากบอก เช่น\n${COMMENT_PREFIX} ข้อความนี้เป็นของธนาคารจริง`
+export const feedbackThanksMessage = (vote) =>
+  text(vote === 0 ? `ขอบคุณค่ะ 🙏 จะนำไปปรับปรุงให้ตรวจแม่นขึ้น\nถ้าอยากบอกว่าผิดตรงไหน ${HOW_TO_COMMENT}` : 'ขอบคุณค่ะ 🙏 ดีใจที่ช่วยได้')
+export const commentHowToMessage = () => text(`ยินดีรับฟังค่ะ 😊\n${HOW_TO_COMMENT}`)
+export const commentThanksMessage = () => text('ได้รับความเห็นแล้ว ขอบคุณมากค่ะ 🙏')
 
 const thaiDate = (iso) => {
   try {

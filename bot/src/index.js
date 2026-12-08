@@ -8,7 +8,8 @@ import { getContent, reply, showLoading, verifySignature } from './line.js'
 import { readImageText } from './ocr.js'
 import { analyzeText, transcribe } from './analyze.js'
 import { aiImageScore, MAX_IMAGE_BYTES } from './genai.js'
-import { aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { saveFeedback } from './feedback.js'
+import { COMMENT_PREFIX, commentHowToMessage, commentThanksMessage, feedbackThanksMessage, aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
@@ -122,6 +123,27 @@ export function answerPick(data, liffUrl) {
   return [resultMessage(v.basis === 'source' ? { ...v, source: match } : v, { liffUrl })]
 }
 
+/** 👍/👎/💬 under a result (postback k=fb). */
+export async function answerFeedback(env, data) {
+  const q = new URLSearchParams(data)
+  if (q.get('c')) return [commentHowToMessage()]
+  const vote = q.get('y') === '1' ? 1 : 0
+  await saveFeedback(env.DB, { channel: 'line', verdict: q.get('v'), vote })
+  return [feedbackThanksMessage(vote)]
+}
+
+const COMMENT = new RegExp(`^\\s*(?:${COMMENT_PREFIX}|feedback)(?:\\s*[:：]\\s*|\\s+)([\\s\\S]+)$`, 'i')
+
+/** "ความเห็น …" typed in chat: the comment, or null if the text is not one. */
+export function typedComment(t) {
+  return COMMENT.exec(t)?.[1].trim() || null
+}
+
+async function answerComment(env, comment) {
+  await saveFeedback(env.DB, { channel: 'line', comment })
+  return [commentThanksMessage()]
+}
+
 /** Text without the @mentions of the bot (LINE gives their position and length). */
 function withoutBotMention(m) {
   const own = (m.mention?.mentionees ?? []).filter((x) => x.isSelf).sort((a, b) => b.index - a.index)
@@ -141,6 +163,9 @@ async function handleEvent(event, env) {
   if (event.type === 'postback' && event.postback.data.startsWith('k=pick')) {
     return reply(token, event.replyToken, answerPick(event.postback.data, liffUrl))
   }
+  if (event.type === 'postback' && event.postback.data.startsWith('k=fb')) {
+    return reply(token, event.replyToken, await answerFeedback(env, event.postback.data))
+  }
   if (event.type !== 'message') return
 
   const m = event.message
@@ -148,6 +173,7 @@ async function handleEvent(event, env) {
   if (inGroup) {
     if (m.type !== 'text' || !m.mention?.mentionees?.some((x) => x.isSelf)) return
     const typed = withoutBotMention(m)
+    if (typedComment(typed)) return reply(token, event.replyToken, await answerComment(env, typedComment(typed)))
     if (typed) return reply(token, event.replyToken, await checkText(typed, liffUrl, env))
     // "Reply" to a picture + tag the bot: check that picture only.
     if (m.quotedMessageId) return reply(token, event.replyToken, await checkQuoted(env, m.quotedMessageId, liffUrl))
@@ -157,6 +183,9 @@ async function handleEvent(event, env) {
   // Rich menu "วิธีใช้" button (and people typing it) gets the how-to, not a check.
   if (m.type === 'text' && /^\s*(วิธีใช้|ใช้ยังไง|ช่วยด้วย|เมนู|help)\s*[?？]?\s*$/i.test(m.text)) {
     return reply(token, event.replyToken, welcomeMessages(liffUrl))
+  }
+  if (m.type === 'text' && typedComment(m.text)) {
+    return reply(token, event.replyToken, await answerComment(env, typedComment(m.text)))
   }
   if (m.type === 'text') {
     await showLoading(token, event.source.userId)
@@ -214,11 +243,27 @@ async function webImage(request, env) {
   return Response.json({ genai: await aiImageScore(env, bytes) }, { headers: cors })
 }
 
+// The web app's 👍/👎 and comment box. Only the verdict colour, the vote and the comment are kept.
+async function webFeedback(request, env) {
+  const cors = corsHeaders()
+  const early = await webGuard(request, env, cors)
+  if (early) return early
+  let body
+  try {
+    body = await request.json()
+  } catch {
+    return new Response('bad json', { status: 400, headers: cors })
+  }
+  const saved = await saveFeedback(env.DB, { ...body, channel: 'web' })
+  return Response.json({ saved }, { status: saved ? 200 : 400, headers: cors })
+}
+
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname
     if (path === '/api/analyze') return webAnalyze(request, env)
     if (path === '/api/image') return webImage(request, env)
+    if (path === '/api/feedback') return webFeedback(request, env)
     if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
     const body = await request.text()
     if (!(await verifySignature(body, request.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) {
