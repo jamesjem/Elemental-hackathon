@@ -1,4 +1,4 @@
-// Looks for AI labels that generators write into the image file itself (C2PA/IPTC tags, EXIF, PNG text).
+// Looks for AI labels that generators write into the picture or video file itself (C2PA/IPTC tags, EXIF, PNG text).
 // Runs on the phone; the picture never leaves it.
 // Only proves "made with AI" when a label is found. No label proves nothing: LINE, Facebook and
 // screenshots strip this data, so a clean file must never be shown as "real".
@@ -8,7 +8,7 @@ const SIGNS = [
   { re: /compositewithtrainedalgorithmicmedia|edited with google ai/, tool: null, edited: true },
   { re: /trainedalgorithmicmedia|made with google ai/, tool: null },
   { re: /midjourney/, tool: 'Midjourney' },
-  { re: /chatgpt|openai|dall[-· ]?e/, tool: 'ChatGPT / DALL·E' },
+  { re: /chatgpt|openai|dall[-· ]?e/, tool: 'OpenAI (ChatGPT / DALL·E / Sora)' },
   { re: /adobe firefly/, tool: 'Adobe Firefly' },
   { re: /novelai/, tool: 'NovelAI' },
   { re: /"class_type"/, tool: 'ComfyUI (Stable Diffusion)' },
@@ -27,6 +27,12 @@ export function findAiLabel(bytes) {
   return { edited: Boolean(hit.edited), tool }
 }
 
-export async function checkImageFile(file) {
-  return findAiLabel(new Uint8Array(await file.arrayBuffer()))
+// Labels sit in the file's header or trailer, so a big video is read only at both ends (keeps phones from running out of memory).
+const EDGE = 8 * 1024 * 1024
+
+/** Picture or video file → { edited, tool } or null. */
+export async function checkFileLabel(file) {
+  if (file.size <= 2 * EDGE) return findAiLabel(new Uint8Array(await file.arrayBuffer()))
+  const [head, tail] = await Promise.all([file.slice(0, EDGE), file.slice(-EDGE)].map((b) => b.arrayBuffer()))
+  return findAiLabel(new Uint8Array(head)) ?? findAiLabel(new Uint8Array(tail))
 }

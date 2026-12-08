@@ -168,12 +168,14 @@ describe('screenshots', () => {
     checkLineLimits(msgs)
   })
 
-  it('a low AI score adds nothing (never says "real")', async () => {
+  it('a low AI score says no AI was found, never "real"', async () => {
     const f = lineFetch()
     vi.stubGlobal('fetch', vi.fn(async (url, init) => (String(url).includes('sightengine') ? Response.json({ status: 'success', type: { ai_generated: 0.3 } }) : f(url, init))))
     const env = { AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't', SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's' }
     const msgs = await checkImage(env, event, LIFF)
-    expect(msgs[0].type).toBe('template')
+    expect(msgs[0].text).toContain('ไม่พบร่องรอย')
+    expect(msgs.map((m) => m.text ?? m.template.text).join(' ')).not.toMatch(/ภาพจริง|รูปจริง/)
+    expect(msgs[1].type).toBe('template')
   })
 
   it('without Sightengine keys it never calls the service', async () => {
@@ -365,5 +367,19 @@ describe('web /api/image', () => {
     vi.stubGlobal('fetch', vi.fn())
     expect((await worker.fetch(new Request('https://x/api/image', { method: 'POST', headers: { origin: 'https://evil.example' }, body: 'x' }), keys, {})).status).toBe(403)
     expect((await worker.fetch(new Request('https://x/api/image', { method: 'POST', headers: { origin } }), keys, {})).status).toBe(400)
+  })
+})
+
+describe('video in chat', () => {
+  it('points to the app to check the clip', async () => {
+    const fetchSpy = vi.fn(async () => new Response('{}'))
+    vi.stubGlobal('fetch', fetchSpy)
+    const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'rt', source: { type: 'user', userId: 'U1' }, message: { id: 'v1', type: 'video' } }] })
+    const waits = []
+    await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LIFF_URL: LIFF }, { waitUntil: (p) => waits.push(p) })
+    await Promise.all(waits)
+    const sent = JSON.parse(fetchSpy.mock.calls.find(([u]) => String(u).includes('/reply'))[1].body)
+    expect(sent.messages[0].template.text).toContain('คลิป')
+    expect(sent.messages[0].template.actions[0].uri).toBe(`${LIFF}?tab=media`)
   })
 })

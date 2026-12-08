@@ -146,6 +146,21 @@ export const voiceUnclearMessage = () =>
 export const aiImageMessage = (score) =>
   text(`🤖 รูปนี้น่าจะสร้างด้วย AI (ระบบตรวจรูปมั่นใจ ${Math.round(score * 100)}%)\nอย่าเชื่อว่าเป็นเหตุการณ์จริง และอย่าส่งต่อ`)
 
+export const notAiImageMessage = () =>
+  text('🔍 ตรวจแล้ว ไม่พบร่องรอยว่ารูปนี้สร้างด้วย AI\nแต่ไม่ได้แปลว่าเรื่องในรูปเป็นเรื่องจริง เครื่องตรวจพลาดได้')
+
+/** Videos can't be checked in chat (the server can't take frames out of a clip); the app can. */
+export const videoMessages = (liffUrl) => [
+  {
+    type: 'template', altText: 'ตรวจคลิปในแอป',
+    template: {
+      type: 'buttons',
+      text: 'คลิปตรวจในแชตไม่ได้ กดปุ่มด้านล่าง แล้วเลือกคลิปจากเครื่อง ระบบจะดูว่าคลิปทำด้วย AI ไหม',
+      actions: [{ type: 'uri', label: 'ตรวจคลิปในแอป', uri: `${liffUrl}?tab=media` }],
+    },
+  },
+]
+
 export const imageReadMessage = (t) => {
   const short = t.length > 300 ? `${t.slice(0, 300)}…` : t
   return text(`📷 อ่านจากรูปได้ว่า:\n“${short}”`)

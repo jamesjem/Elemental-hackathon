@@ -6,7 +6,7 @@ const bytes = (s) => new Uint8Array([0xff, 0xd8, 0x00, 0x91, ...new TextEncoder(
 describe('findAiLabel', () => {
   it('finds the IPTC "made by AI" tag and names the tool', () => {
     const r = findAiLabel(bytes('<Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia</x> claim_generator ChatGPT'))
-    expect(r).toEqual({ edited: false, tool: 'ChatGPT / DALL·E' })
+    expect(r).toEqual({ edited: false, tool: 'OpenAI (ChatGPT / DALL·E / Sora)' })
   })
 
   it('marks AI-edited photos as edited', () => {
