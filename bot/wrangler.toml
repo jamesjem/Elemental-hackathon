@@ -1,6 +1,8 @@
 # LINE bot webhook for "เช็กก่อนส่ง". Secrets (never commit them):
 #   npx wrangler secret put LINE_CHANNEL_SECRET
 #   npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
+#   npx wrangler secret put SIGHTENGINE_USER     (optional: AI-image check, sightengine.com free plan)
+#   npx wrangler secret put SIGHTENGINE_SECRET
 name = "check-before-send-bot"
 main = "src/index.js"
 compatibility_date = "2026-12-01"

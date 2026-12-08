@@ -24,6 +24,8 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
   - `messages.js`: reply texts
   - `analyze.js`: `/api/analyze`, called by the web app (CORS allows jamesjem.github.io; rate limit `AI_LIMIT` is 15 per minute per IP)
   - `ocr.js`: reads text from images
+  - `genai.js`: "made by AI?" score from Sightengine (free plan 2,000/month, 500/day); also served to the web at `/api/image`. Only a score ≥ 0.9 is shown; never shown as "real".
+- `web/src/lib/imageMeta.js`: reads AI labels in the file itself (C2PA/IPTC, EXIF, PNG text) on the phone, before asking Sightengine.
   - It uses Workers AI models: Llama 4 Scout for reading and Whisper for voice messages. Whisper is weak on Thai, so transcripts are filtered.
   - 1:1 chats: the bot answers every message.
   - Group chats: the bot answers only when @mentioned.
@@ -44,7 +46,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
   - It does not deploy itself. Run `npm run build`, then push `web/dist` to `gh-pages`.
   - LIFF ID `2013046936-1Bz8Khr2` is set in `web/.env.production`.
 - **Bot**: https://check-before-send-bot.checkbot-2569.workers.dev, deployed with `npx wrangler deploy` in `bot/`.
-  - Secrets: `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`.
+  - Secrets: `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, and optional `SIGHTENGINE_USER` + `SIGHTENGINE_SECRET` (AI-image check; without them it is skipped).
 
 ## Git rules
 - Code work has happened in the worktree `.claude/worktrees/fire-air-app/` (branch `worktree-fire-air-app`), pushed to `main`. Pull the main checkout to see the changes.

@@ -2,6 +2,7 @@
 // We only read AI labels written in the file, then guide people to tools that find where a picture came from.
 import { useState } from 'react'
 import { checkImageFile } from '../lib/imageMeta.js'
+import { checkImageOnline } from '../lib/aiClient.js'
 import Icon from './Icon.jsx'
 
 const TOOLS = [
@@ -19,7 +20,7 @@ const SIGNS = [
 ]
 
 function ImageCheck() {
-  const [state, setState] = useState(null) // null | 'busy' | { label } | 'error'
+  const [state, setState] = useState(null) // null | 'busy' | { label, genai } | 'error'
 
   async function onFile(e) {
     const file = e.target.files?.[0]
@@ -27,17 +28,20 @@ function ImageCheck() {
     if (!file) return
     setState('busy')
     try {
-      setState({ label: await checkImageFile(file) })
+      // The label in the file is certain and stays on the phone; only without one ask the online checker.
+      const label = await checkImageFile(file)
+      setState({ label, genai: label ? null : await checkImageOnline(file) })
     } catch {
       setState('error')
     }
   }
 
   const label = state?.label
+  const genai = state?.genai
   return (
     <section className="card stack">
       <h2 className="section-title">ตรวจไฟล์รูปว่าทำด้วย AI ไหม</h2>
-      <p className="note">อ่านป้ายที่โปรแกรม AI ฝังไว้ในไฟล์ รูปไม่ถูกส่งออกจากเครื่อง</p>
+      <p className="note">ดูป้ายที่โปรแกรม AI ฝังไว้ในไฟล์ ถ้าไม่มี จะส่งรูปไปให้ระบบตรวจรูป AI ดู (ไม่เก็บรูปไว้)</p>
       <label className="btn btn-primary">
         <Icon name="image" /> {state === 'busy' ? 'กำลังตรวจ…' : 'เลือกรูปจากเครื่อง'}
         <input type="file" accept="image/*" onChange={onFile} hidden />
@@ -59,14 +63,27 @@ function ImageCheck() {
         </div>
       )}
 
-      {state && typeof state === 'object' && !label && (
+      {state && typeof state === 'object' && !label && genai?.likely && (
+        <div className="verdict verdict-orange" aria-live="polite">
+          <span className="verdict-badge"><Icon name="alert" size={30} stroke={3} /></span>
+          <div>
+            <p className="verdict-label">ผลตรวจ: น่าจะเป็นรูป AI</p>
+            <h1>รูปนี้น่าจะสร้างด้วย AI</h1>
+            <p className="verdict-reason">
+              ระบบตรวจรูปมั่นใจ {Math.round(genai.score * 100)}% อย่าเชื่อว่าเป็นเหตุการณ์จริง และอย่าส่งต่อ
+            </p>
+          </div>
+        </div>
+      )}
+
+      {state && typeof state === 'object' && !label && !genai?.likely && (
         <div className="verdict verdict-grey" aria-live="polite">
           <span className="verdict-badge"><Icon name="question" size={30} stroke={3} /></span>
           <div>
             <p className="verdict-label">ผลตรวจ: ไม่แน่ใจ</p>
-            <h1>ไม่พบป้าย AI ในไฟล์</h1>
+            <h1>{genai ? 'ตรวจไม่พบว่าเป็นรูป AI' : 'ไม่พบป้าย AI ในไฟล์'}</h1>
             <p className="verdict-reason">
-              แต่ยังปลอมได้ รูปที่ส่งผ่าน LINE หรือ Facebook ป้ายนี้มักถูกลบไปแล้ว ให้เช็กว่ารูปมาจากไหนด้านล่าง
+              แต่ยังปลอมได้ เครื่องตรวจพลาดได้ ให้เช็กว่ารูปมาจากไหนด้านล่าง
             </p>
           </div>
         </div>

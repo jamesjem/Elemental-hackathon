@@ -143,6 +143,9 @@ export const voiceReadMessage = (t) => {
 export const voiceUnclearMessage = () =>
   text('🎙️ ฟังเสียงนี้ไม่ชัด หรือไม่มีคำพูด\nลองพิมพ์ข้อความ หรือส่งรูปหน้าจอแทนได้ไหมคะ')
 
+export const aiImageMessage = (score) =>
+  text(`🤖 รูปนี้น่าจะสร้างด้วย AI (ระบบตรวจรูปมั่นใจ ${Math.round(score * 100)}%)\nอย่าเชื่อว่าเป็นเหตุการณ์จริง และอย่าส่งต่อ`)
+
 export const imageReadMessage = (t) => {
   const short = t.length > 300 ? `${t.slice(0, 300)}…` : t
   return text(`📷 อ่านจากรูปได้ว่า:\n“${short}”`)

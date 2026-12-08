@@ -22,3 +22,32 @@ export async function analyzeOnline(text, { timeoutMs = 9000 } = {}) {
     clearTimeout(timer)
   }
 }
+
+const MAX_UPLOAD = 8 * 1024 * 1024 // same cap as the bot
+
+/** Big photos are shrunk on the phone first, so they upload fast and fit the bot's limit. */
+async function uploadable(file) {
+  if (file.size <= MAX_UPLOAD) return file
+  const img = await createImageBitmap(file)
+  const k = Math.min(1, 2048 / Math.max(img.width, img.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(img.width * k)
+  canvas.height = Math.round(img.height * k)
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+  return new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9))
+}
+
+/** The bot's /api/image (Sightengine). Returns { score, likely } or null when there is no opinion. */
+export async function checkImageOnline(file, { timeoutMs = 15000 } = {}) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  try {
+    const res = await fetch(`${BOT_URL}/api/image`, { method: 'POST', body: await uploadable(file), signal: ctrl.signal })
+    if (!res.ok) return null
+    return (await res.json()).genai ?? null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}

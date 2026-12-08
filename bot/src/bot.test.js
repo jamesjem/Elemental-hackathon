@@ -157,6 +157,32 @@ describe('screenshots', () => {
     checkLineLimits(msgs)
   })
 
+  it('flags a picture Sightengine scores as AI, even with no text', async () => {
+    const f = lineFetch()
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => (String(url).includes('sightengine') ? Response.json({ status: 'success', type: { ai_generated: 0.97 } }) : f(url, init))))
+    const env = { AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't', SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's' }
+    const msgs = await checkImage(env, event, LIFF)
+    expect(msgs[0].text).toContain('น่าจะสร้างด้วย AI')
+    expect(msgs[0].text).toContain('97%')
+    expect(msgs[1].template.actions[0].uri).toContain('tab=media')
+    checkLineLimits(msgs)
+  })
+
+  it('a low AI score adds nothing (never says "real")', async () => {
+    const f = lineFetch()
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => (String(url).includes('sightengine') ? Response.json({ status: 'success', type: { ai_generated: 0.3 } }) : f(url, init))))
+    const env = { AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't', SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's' }
+    const msgs = await checkImage(env, event, LIFF)
+    expect(msgs[0].type).toBe('template')
+  })
+
+  it('without Sightengine keys it never calls the service', async () => {
+    const f = vi.fn(lineFetch())
+    vi.stubGlobal('fetch', f)
+    await checkImage({ AI: { run: async () => ({ response: 'NO_TEXT' }) }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, event, LIFF)
+    expect(f.mock.calls.some(([u]) => String(u).includes('sightengine'))).toBe(false)
+  })
+
   it('an AI failure still answers with the guide', async () => {
     vi.stubGlobal('fetch', lineFetch())
     const msgs = await checkImage({ AI: { run: async () => { throw new Error('quota') } }, LINE_CHANNEL_ACCESS_TOKEN: 't' }, event, LIFF)
@@ -319,5 +345,25 @@ describe('rich menu how-to button', () => {
     await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF }, { waitUntil: (p) => (job = p) })
     await job
     expect(JSON.stringify(sent)).toContain('ยินดีต้อนรับ')
+  })
+})
+
+describe('web /api/image', () => {
+  const origin = 'https://jamesjem.github.io'
+  const keys = { SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's' }
+  it('returns the AI score for a picture from the web app', async () => {
+    const f = vi.fn(async () => Response.json({ status: 'success', type: { ai_generated: 0.95 } }))
+    vi.stubGlobal('fetch', f)
+    const res = await worker.fetch(new Request('https://x/api/image', { method: 'POST', headers: { origin }, body: new Uint8Array([1, 2, 3]) }), keys, {})
+    expect(res.headers.get('access-control-allow-origin')).toBe(origin)
+    expect(await res.json()).toEqual({ genai: { score: 0.95, likely: true } })
+    const form = f.mock.calls[0][1].body
+    expect(form.get('models')).toBe('genai')
+  })
+
+  it('refuses other sites and empty bodies', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    expect((await worker.fetch(new Request('https://x/api/image', { method: 'POST', headers: { origin: 'https://evil.example' }, body: 'x' }), keys, {})).status).toBe(403)
+    expect((await worker.fetch(new Request('https://x/api/image', { method: 'POST', headers: { origin } }), keys, {})).status).toBe(400)
   })
 })

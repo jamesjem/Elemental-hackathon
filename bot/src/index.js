@@ -7,7 +7,8 @@ import { parseAiReply } from '../../web/src/lib/ai.js'
 import { getContent, reply, showLoading, verifySignature } from './line.js'
 import { readImageText } from './ocr.js'
 import { analyzeText, transcribe } from './analyze.js'
-import { askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
+import { aiImageScore, MAX_IMAGE_BYTES } from './genai.js'
+import { aiImageMessage, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
   c: { name: 'Cofact ประเทศไทย', url: (id) => `https://cofact.org/article/${id}` },
@@ -47,10 +48,18 @@ export async function checkText(input, liffUrl, env = {}) {
   return [resultMessage(decide(rules, null, ai), { parts: highlight(input, firedIds(rules)), liffUrl })]
 }
 
-async function checkImageText(env, text, liffUrl) {
-  if (!text) return mediaMessages(liffUrl)
+async function checkImageText(env, text, liffUrl, genai = null) {
+  const flag = genai?.likely ? [aiImageMessage(genai.score)] : []
+  if (!text) return [...flag, ...mediaMessages(liffUrl)].slice(0, 5)
   const result = await checkText(text, liffUrl, env)
-  return [imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
+  return [...flag, imageReadMessage(text), ...result].slice(0, 5) // LINE allows 5 messages per reply
+}
+
+/** Read the picture's text and ask whether it was made by AI, at the same time. */
+async function checkImageBytes(env, bytes, liffUrl) {
+  if (!bytes) return checkImageText(env, '', liffUrl)
+  const [text, genai] = await Promise.all([readSafely(env, bytes), aiImageScore(env, bytes)])
+  return checkImageText(env, text, liffUrl, genai)
 }
 
 async function readSafely(env, bytes) {
@@ -72,7 +81,7 @@ export async function checkImage(env, event, liffUrl) {
   } catch (e) {
     console.error('image download failed', String(e))
   }
-  return checkImageText(env, bytes ? await readSafely(env, bytes) : '', liffUrl)
+  return checkImageBytes(env, bytes, liffUrl)
 }
 
 const MAX_VOICE_MS = 3 * 60 * 1000
@@ -100,7 +109,7 @@ export async function checkQuoted(env, quotedId, liffUrl) {
   } catch {
     return [quotedTextHowToMessage()] // quoted a text message (its text isn't available to bots) or an expired picture
   }
-  return checkImageText(env, await readSafely(env, bytes), liffUrl)
+  return checkImageBytes(env, bytes, liffUrl)
 }
 
 export function answerPick(data, liffUrl) {
@@ -158,20 +167,29 @@ async function handleEvent(event, env) {
 // The web app (GitHub Pages / LIFF) asks for the AI reading here. Text is analysed and dropped, never stored.
 const WEB_ORIGINS = ['https://jamesjem.github.io', 'http://localhost:5173', 'http://localhost:4173']
 
-async function webAnalyze(request, env) {
+/** CORS, origin check and per-IP rate limit shared by the web API routes. Returns a Response to send back early, or null. */
+async function webGuard(request, env, cors) {
   const origin = request.headers.get('origin') ?? ''
-  const cors = {
-    'access-control-allow-origin': WEB_ORIGINS.includes(origin) ? origin : WEB_ORIGINS[0],
-    'access-control-allow-methods': 'POST, OPTIONS',
-    'access-control-allow-headers': 'content-type',
-    vary: 'origin',
-  }
+  cors['access-control-allow-origin'] = WEB_ORIGINS.includes(origin) ? origin : WEB_ORIGINS[0]
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
   if (request.method !== 'POST' || !WEB_ORIGINS.includes(origin)) return new Response('forbidden', { status: 403, headers: cors })
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
   if (env.AI_LIMIT && !(await env.AI_LIMIT.limit({ key: ip })).success) {
-    return Response.json({ ai: null, limited: true }, { status: 429, headers: cors })
+    return Response.json({ limited: true }, { status: 429, headers: cors })
   }
+  return null
+}
+
+const corsHeaders = () => ({
+  'access-control-allow-methods': 'POST, OPTIONS',
+  'access-control-allow-headers': 'content-type',
+  vary: 'origin',
+})
+
+async function webAnalyze(request, env) {
+  const cors = corsHeaders()
+  const early = await webGuard(request, env, cors)
+  if (early) return early
   let text = ''
   try {
     text = String((await request.json()).text ?? '').slice(0, 2000)
@@ -181,9 +199,21 @@ async function webAnalyze(request, env) {
   return Response.json({ ai: await analyzeText(env.AI, text) }, { headers: cors })
 }
 
+// The web app sends a picture (raw bytes) when its file has no AI label. Checked and dropped, never stored.
+async function webImage(request, env) {
+  const cors = corsHeaders()
+  const early = await webGuard(request, env, cors)
+  if (early) return early
+  const bytes = new Uint8Array(await request.arrayBuffer())
+  if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) return new Response('bad image', { status: 400, headers: cors })
+  return Response.json({ genai: await aiImageScore(env, bytes) }, { headers: cors })
+}
+
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname === '/api/analyze') return webAnalyze(request, env)
+    const path = new URL(request.url).pathname
+    if (path === '/api/analyze') return webAnalyze(request, env)
+    if (path === '/api/image') return webImage(request, env)
     if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
     const body = await request.text()
     if (!(await verifySignature(body, request.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) {
