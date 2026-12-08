@@ -522,3 +522,25 @@ describe('AI notices a request to the bot', () => {
     expect(msgs[0].altText).toContain('อันตราย')
   })
 })
+
+describe('similar examples for the AI', async () => {
+  const { similarExamples, analyzeText } = await import('./analyze.js')
+  const { EXAMPLES } = await import('./examples.js')
+  // Fake embeddings: a message "looks like" an example when they share its first word.
+  const vec = (t) => Array.from({ length: 8 }, (_, k) => (t.split(/\s/)[0].charCodeAt(k % t.length) % 7) + (k === 0 ? 50 * (t === EXAMPLES[0].text) : 0))
+  const embedAi = (calls = []) => ({ run: async (model, input) => (calls.push(model), model.includes('bge') ? { data: input.text.map(vec) } : { response: '{"risk":"low","type":"none","reasons":[]}' }) })
+
+  it('finds the closest labelled examples and puts them in the prompt', async () => {
+    const got = await similarExamples(embedAi(), EXAMPLES[0].text)
+    expect(got).toHaveLength(4)
+    expect(got[0]).toEqual(EXAMPLES[0])
+    let system = ''
+    await analyzeText({ run: async (m, input) => (m.includes('bge') ? { data: input.text.map(vec) } : ((system = input.messages[0].content), { response: '{"risk":"low","type":"none","reasons":[]}' })) }, EXAMPLES[0].text)
+    expect(system).toContain(EXAMPLES[0].text)
+  })
+
+  it('still answers without examples when embeddings fail', async () => {
+    const ai = { run: async (m) => (m.includes('bge') ? { error: 'down' } : { response: '{"risk":"high","type":"phishing","reasons":[]}' }) }
+    expect((await analyzeText(ai, 'ข้อความทดสอบ')).risk).toBe('high')
+  })
+})

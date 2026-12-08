@@ -1,15 +1,66 @@
 // The AI reading (Workers AI). Any failure or slow answer just means "no AI opinion".
 import { AI_PROMPT, parseAiReply } from '../../web/src/lib/ai.js'
+import { EXAMPLES } from './examples.js'
 
 const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct' // tested best on Thai scam/normal messages
 const MAX_CHARS = 2000
 const TIMEOUT_MS = 9000
 
+// Retrieval few-shot: show the model the labelled messages most like this one.
+// Cheaper and faster to improve than fine-tuning: add rows to web/eval/messages.csv, run make-examples.mjs, deploy.
+const EMBED = '@cf/baai/bge-m3' // multilingual, handles Thai
+const SHOWN = 4
+const LABEL = { scam: 'scam (risk high)', fake: 'false information (risk medium or high)', normal: 'normal (risk low)' }
+let bank = null // Promise of unit vectors for EXAMPLES, made once per Worker instance
+
+const unit = (v) => {
+  const n = Math.hypot(...v) || 1
+  return v.map((x) => x / n)
+}
+
+async function embed(ai, texts) {
+  const vecs = []
+  for (let i = 0; i < texts.length; i += 50) {
+    const batch = texts.slice(i, i + 50)
+    const out = await ai.run(EMBED, { text: batch })
+    if (!Array.isArray(out?.data) || out.data.length !== batch.length) throw new Error('no embeddings')
+    vecs.push(...out.data.map(unit))
+  }
+  return vecs
+}
+
+/** The SHOWN labelled examples closest to text, or [] if embeddings are unavailable. */
+export async function similarExamples(ai, text) {
+  if (!EXAMPLES.length) return []
+  try {
+    bank ??= embed(ai, EXAMPLES.map((e) => e.text)).catch((e) => {
+      bank = null // try again on the next message
+      throw e
+    })
+    const [vecs, [q]] = await Promise.all([bank, embed(ai, [text.slice(0, MAX_CHARS)])])
+    return vecs
+      .map((v, i) => ({ i, score: v.reduce((sum, x, k) => sum + x * q[k], 0) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, SHOWN)
+      .map(({ i }) => EXAMPLES[i])
+  } catch (e) {
+    console.error('examples failed', String(e))
+    return []
+  }
+}
+
+function examplesBlock(examples) {
+  if (!examples.length) return ''
+  const lines = examples.map((e) => `- ${LABEL[e.label]}: "${e.text}"`)
+  return `\n\nSimilar messages that people already labelled (for calibration only; judge the new message on its own words):\n${lines.join('\n')}`
+}
+
 export async function analyzeText(ai, text) {
   if (!ai || !text?.trim()) return null
+  const examples = await Promise.race([similarExamples(ai, text), new Promise((ok) => setTimeout(() => ok([]), 3000))])
   const run = ai.run(MODEL, {
     messages: [
-      { role: 'system', content: AI_PROMPT },
+      { role: 'system', content: AI_PROMPT + examplesBlock(examples) },
       { role: 'user', content: `Message:\n"""\n${text.slice(0, MAX_CHARS)}\n"""` },
     ],
     max_tokens: 300,

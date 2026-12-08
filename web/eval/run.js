@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { checkMessage } from '../src/lib/check.js'
 import { checkRules } from '../src/lib/rules.js'
 import { decide } from '../src/lib/verdict.js'
+import { parseCsv } from './csv.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -19,26 +20,6 @@ const BOT = process.env.EVAL_BOT ?? 'https://check-before-send-bot.checkbot-2569
 const GAP_MS = 4500 // the bot allows 15 AI readings a minute
 
 /** Minimal CSV (quotes, commas and line breaks inside quotes), as Google Sheets exports it. */
-function parseCsv(src) {
-  const rows = [[]]
-  let cell = ''
-  let quoted = false
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i]
-    if (quoted) {
-      if (c === '"' && src[i + 1] === '"') (cell += '"'), i++
-      else if (c === '"') quoted = false
-      else cell += c
-    } else if (c === '"') quoted = true
-    else if (c === ',') rows.at(-1).push(cell), (cell = '')
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && src[i + 1] === '\n') i++
-      rows.at(-1).push(cell), (cell = ''), rows.push([])
-    } else cell += c
-  }
-  rows.at(-1).push(cell)
-  return rows.filter((r) => r.some((x) => x.trim()))
-}
 
 const csvCell = (s) => `"${String(s).replaceAll('"', '""')}"`
 
