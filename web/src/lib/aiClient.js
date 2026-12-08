@@ -65,3 +65,22 @@ export async function sendFeedback({ verdict, vote = null, comment = '' }) {
     return false
   }
 }
+
+/** Our fact-check index (bot /api/factcheck): fact-checks that mean the same as text. Any failure = none. */
+export async function searchIndexOnline(text, { timeoutMs = 8000 } = {}) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  try {
+    const res = await fetch(`${BOT_URL}/api/factcheck`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: text.slice(0, 1000) }),
+      signal: ctrl.signal,
+    })
+    return res.ok ? ((await res.json()).matches ?? []) : []
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timer)
+  }
+}

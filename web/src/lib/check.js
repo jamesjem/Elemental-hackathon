@@ -11,11 +11,11 @@ const NO_SEARCH = { matches: [], failed: 0 }
  * @param {string} text
  * @param {{analyze?: (text: string) => Promise<null | {risk: string, type: string|null, reasons: string[]}>}} [opts]
  */
-export async function checkMessage(text, { analyze } = {}) {
+export async function checkMessage(text, { analyze, searchIndex } = {}) {
   const rules = checkRules(text)
   const aiJob = analyze ? analyze(text).catch(() => null) : Promise.resolve(null)
   if (rules.strong.length) return { rules, search: NO_SEARCH, ai: await aiJob }
-  const [search, age, ai] = await Promise.all([searchAll(text), linkAgeRules(text), aiJob])
+  const [search, age, ai] = await Promise.all([searchAll(text, { index: searchIndex }), linkAgeRules(text), aiJob])
   if (age.length) return { rules: { ...rules, strong: age }, search: NO_SEARCH, ai }
   return { rules, search, ai }
 }

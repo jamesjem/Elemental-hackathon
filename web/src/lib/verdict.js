@@ -83,8 +83,12 @@ export function cofactVerdict(replyTypes) {
   return 'unknown'
 }
 
-// AFNC puts its verdict in the headline text.
-export function afncVerdict(title) {
+// AFNC tags each post (#ข่าวปลอม 11, #ข่าวบิดเบือน 374, #ข่าวจริง 35); older posts only said it in the headline.
+export const AFNC_TAGS = { 11: 'false', 374: 'false', 35: 'true' }
+export function afncVerdict(title, tags = []) {
+  const tagged = tags.map((t) => AFNC_TAGS[t]).filter(Boolean)
+  if (tagged.includes('false')) return 'false'
+  if (tagged.includes('true')) return 'true'
   if (/(ไม่ใช่ข่าวจริง|ข่าวปลอม|ปลอม|หลอก|บิดเบือน|อย่าแชร์|มิจฉาชีพ)/.test(title)) return 'false'
   if (/ข่าวจริง/.test(title)) return 'true'
   return 'unknown'

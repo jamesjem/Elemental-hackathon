@@ -18,7 +18,7 @@ const unit = (v) => {
   return v.map((x) => x / n)
 }
 
-async function embed(ai, texts) {
+export async function embed(ai, texts) {
   const vecs = []
   for (let i = 0; i < texts.length; i += 50) {
     const batch = texts.slice(i, i + 50)

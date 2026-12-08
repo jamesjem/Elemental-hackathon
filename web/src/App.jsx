@@ -10,7 +10,7 @@ import LearnScreen from './components/LearnScreen.jsx'
 import { highlight } from './lib/rules.js'
 import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
-import { analyzeOnline } from './lib/aiClient.js'
+import { analyzeOnline, searchIndexOnline } from './lib/aiClient.js'
 import { initLiff, sharedInput } from './lib/share.js'
 
 const MIN_CHECK_MS = 1200 // let the 3-step checklist be seen; reassures older users
@@ -71,7 +71,7 @@ export default function App() {
     setStep(1)
     const started = Date.now()
     const stepTimer = setTimeout(() => setStep(2), 300)
-    const { rules: r, search: s, ai: a } = await checkMessage(input, { analyze: analyzeOnline })
+    const { rules: r, search: s, ai: a } = await checkMessage(input, { analyze: analyzeOnline, searchIndex: searchIndexOnline })
     clearTimeout(stepTimer)
     setRules(r)
     setAi(a)

@@ -71,7 +71,7 @@ export function decodeHtml(html) {
 }
 
 async function afncQuery(terms) {
-  const url = `https://www.antifakenewscenter.com/wp-json/wp/v2/posts?per_page=3&_fields=id,date,link,title&search=${encodeURIComponent(terms)}`
+  const url = `https://www.antifakenewscenter.com/wp-json/wp/v2/posts?per_page=3&_fields=id,date,link,title,tags&search=${encodeURIComponent(terms)}`
   const posts = await fetchJson(url)
   return posts.map((p) => {
     const title = decodeHtml(p.title?.rendered ?? '')
@@ -80,7 +80,7 @@ async function afncQuery(terms) {
       sourceName: 'ศูนย์ต่อต้านข่าวปลอม (AFNC)',
       title,
       explanation: '',
-      verdict: afncVerdict(title),
+      verdict: afncVerdict(title, p.tags ?? []),
       date: p.date,
       url: p.link,
     }
@@ -105,11 +105,16 @@ export function isRelevant(text, match) {
   return new Set(theirs.filter((w) => mine.has(w))).size >= 2
 }
 
-/** Runs both searches; a failing source is reported, not thrown. */
-export async function searchAll(text) {
-  const [cofact, afnc] = await Promise.allSettled([searchCofact(text), searchAfnc(text)])
+/**
+ * Runs the live searches and, when given, our own index of ~25,000 fact-checks (matched by meaning, see bot/src/factcheck.js).
+ * Index matches come first; a failing source is reported, not thrown.
+ */
+export async function searchAll(text, { index } = {}) {
+  const [indexed, cofact, afnc] = await Promise.allSettled([index ? index(text) : [], searchCofact(text), searchAfnc(text)])
   const ok = (r) => (r.status === 'fulfilled' ? r.value : [])
-  const matches = [...ok(cofact).slice(0, 3), ...ok(afnc).slice(0, 2)].filter((m) => m.verdict !== 'unknown' && isRelevant(text, m))
+  const live = [...ok(cofact).slice(0, 3), ...ok(afnc).slice(0, 2)].filter((m) => m.verdict !== 'unknown' && isRelevant(text, m))
+  const seen = new Set()
+  const matches = [...ok(indexed), ...live].filter((m) => m.verdict !== 'unknown' && !seen.has(m.id) && seen.add(m.id)).slice(0, 5)
   return {
     matches,
     failed: [cofact, afnc].filter((r) => r.status === 'rejected').length,

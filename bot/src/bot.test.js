@@ -544,3 +544,57 @@ describe('similar examples for the AI', async () => {
     expect((await analyzeText(ai, 'ข้อความทดสอบ')).risk).toBe('high')
   })
 })
+
+describe('fact-check index', async () => {
+  const { searchIndex, words } = await import('./factcheck.js')
+  const rows = [
+    { id: 'afnc-1', source: 'afnc', title: 'ข่าวปลอม อย่าแชร์! มะนาวโซดารักษามะเร็ง', explanation: '', verdict: 'false', date: '2024', url: 'u1' },
+    { id: 'cofact-2', source: 'cofact', title: 'ประกาศวันหยุดราชการ', explanation: '', verdict: 'true', date: '2024', url: 'u2' },
+  ]
+  let bound
+  const DB = { prepare: () => ({ bind: (...a) => ((bound = a), { all: async () => ({ results: rows }) }) }) }
+  // Fake embeddings: the message is close to the first row only.
+  const AI = { run: async (_m, { text }) => ({ data: text.map((t) => (t.includes('มะนาว') ? [1, 0] : [0, 1])) }) }
+
+  it('cuts Thai into words for full-text search', () => {
+    expect(words('ดื่มมะนาวโซดา รักษามะเร็ง https://x.y')).toContain('มะเร็ง')
+    expect(words('ดื่มมะนาวโซดา https://x.y')).not.toContain('http')
+  })
+
+  it('keeps only fact-checks that mean the same thing, named by source', async () => {
+    const got = await searchIndex({ DB, AI }, 'ดื่มน้ำมะนาวโซดาฆ่ามะเร็ง')
+    expect(bound[0]).toMatch(/^words : \(".+" OR /)
+    expect(got).toHaveLength(1)
+    expect(got[0]).toMatchObject({ id: 'afnc-1', verdict: 'false', sourceName: 'ศูนย์ต่อต้านข่าวปลอม (AFNC)' })
+  })
+
+  it('returns nothing when the index or AI is down', async () => {
+    expect(await searchIndex({ DB: { prepare: () => { throw new Error('down') } }, AI }, 'มะนาวโซดา')).toEqual([])
+    expect(await searchIndex({ AI }, 'มะนาวโซดา')).toEqual([])
+  })
+})
+
+describe('fact-check judge', async () => {
+  const { searchIndex } = await import('./factcheck.js')
+  const rows = ['มะนาวโซดารักษามะเร็ง', 'มะนาวช่วยลดน้ำหนัก'].map((title, i) => ({ id: `afnc-${i}`, source: 'afnc', title, explanation: '', verdict: 'false', date: '', url: '' }))
+  const DB = { prepare: () => ({ bind: () => ({ all: async () => ({ results: rows }) }) }) }
+  const AI = (judgeReply) => ({ run: async (_m, input) => (input.text ? { data: input.text.map(() => [1, 0]) } : { response: judgeReply }) })
+
+  it('keeps only what the model says is the same claim', async () => {
+    const got = await searchIndex({ DB, AI: AI('{"same":[1]}') }, 'ดื่มมะนาวโซดาฆ่ามะเร็ง')
+    expect(got.map((m) => m.id)).toEqual(['afnc-0'])
+  })
+
+  it('keeps none when the model says none match', async () => {
+    expect(await searchIndex({ DB, AI: AI('{"same":[]}') }, 'มะนาวราคาแพง')).toEqual([])
+  })
+})
+
+describe('fact-check judge reply shapes', async () => {
+  const { searchIndex } = await import('./factcheck.js')
+  it('accepts a reply that Workers AI already parsed into an object', async () => {
+    const DB = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [{ id: 'afnc-9', source: 'afnc', title: 'ไมโครเวฟทำให้เป็นมะเร็ง', explanation: '', verdict: 'false', date: '', url: '' }] }) }) }) }
+    const AI = { run: async (_m, input) => (input.text ? { data: input.text.map(() => [0.7, 0.71]) } : { response: { same: [1] } }) }
+    expect((await searchIndex({ DB, AI }, 'อุ่นอาหารด้วยไมโครเวฟเป็นมะเร็ง')).map((m) => m.id)).toEqual(['afnc-9'])
+  })
+})

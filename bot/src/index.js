@@ -10,6 +10,7 @@ import { analyzeText, transcribe } from './analyze.js'
 import { aiImageScore, MAX_IMAGE_BYTES } from './genai.js'
 import { saveFeedback } from './feedback.js'
 import { commandMessages, commandOf } from './commands.js'
+import { searchIndex } from './factcheck.js'
 import { COMMENT_PREFIX, commentHowToMessage, commentThanksMessage, feedbackThanksMessage, aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
@@ -48,7 +49,7 @@ function talksToBot(input, rules, ai) {
 }
 
 export async function checkText(input, liffUrl, env = {}) {
-  const { rules, search, ai } = await checkMessage(input, { analyze: (t) => analyzeText(env.AI, t) })
+  const { rules, search, ai } = await checkMessage(input, { analyze: (t) => analyzeText(env.AI, t), searchIndex: (t) => searchIndex(env, t) })
   if (talksToBot(input, rules, ai)) return welcomeMessages(liffUrl)
   if (search.matches.length) {
     const weak = [...(rules.caution ?? []), ...rules.signals].map((r) => r.id)
@@ -272,12 +273,31 @@ async function webFeedback(request, env) {
   return Response.json({ saved }, { status: saved ? 200 : 400, headers: cors })
 }
 
+// The web app's search of our fact-check index (bot/src/factcheck.js).
+async function webFactcheck(request, env) {
+  const cors = corsHeaders()
+  const early = await webGuard(request, env, cors)
+  if (early) return early
+  let text = ''
+  let min
+  try {
+    const body = await request.json()
+    text = String(body.text ?? '').slice(0, 1000)
+    // scripts/eval-factchecks.mjs asks for raw scores (lower cut-off, no judge); this never changes a verdict
+    if (Number.isFinite(body.min)) min = Math.min(0.95, Math.max(0.3, body.min))
+  } catch {
+    return new Response('bad json', { status: 400, headers: cors })
+  }
+  return Response.json({ matches: text.trim() ? await searchIndex(env, text, min === undefined ? {} : { min, judge: false }) : [] }, { headers: cors })
+}
+
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname
     if (path === '/api/analyze') return webAnalyze(request, env)
     if (path === '/api/image') return webImage(request, env)
     if (path === '/api/feedback') return webFeedback(request, env)
+    if (path === '/api/factcheck') return webFactcheck(request, env)
     if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
     const body = await request.text()
     if (!(await verifySignature(body, request.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) {

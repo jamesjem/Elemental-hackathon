@@ -201,3 +201,13 @@ describe('accuracy rules', async () => {
     expect(key('ตำรวจแจ้ง ท่านมีหมายจับ ติดต่อเจ้าหน้าที่ทางไลน์ด่วน')).toBe('red')
   })
 })
+
+describe('AFNC verdict', () => {
+  it('reads the #ข่าวปลอม / #ข่าวจริง tags, then the headline', async () => {
+    const { afncVerdict } = await import('./verdict.js')
+    expect(afncVerdict('เช็กความเสี่ยงมะเร็งแค่ 5 วินาที', [635, 11])).toBe('false')
+    expect(afncVerdict('กรมทางหลวงยกเว้นค่าผ่านทาง', [35])).toBe('true')
+    expect(afncVerdict('ข่าวปลอม อย่าแชร์! ดื่มน้ำมะนาวรักษามะเร็ง')).toBe('false')
+    expect(afncVerdict('ประกาศรับสมัครงาน', [635])).toBe('unknown')
+  })
+})
