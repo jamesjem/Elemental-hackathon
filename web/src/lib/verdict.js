@@ -53,12 +53,13 @@ export function decide(rules, confirmed, ai = null) {
   }
   const caution = rules.caution ?? []
   const ruleReasons = [...caution, ...rules.signals].map((r) => r.reason)
-  const weakHits = caution.length + rules.signals.length
+  const signalWeight = rules.signals.reduce((n, r) => n + (r.weight ?? 1), 0)
+  const weakHits = caution.length + signalWeight
   // AI sure it's a money trick, and at least one rule agrees: red.
   if (ai?.risk === 'high' && !kind?.misinfo && weakHits >= 1) {
     return fit({ ...VERDICTS.red, reasons: [...aiReasons, ...ruleReasons], basis: 'ai' })
   }
-  if (caution.length || rules.signals.length >= 2 || ai?.risk === 'high' || (ai?.risk === 'medium' && weakHits >= 1)) {
+  if (caution.length || signalWeight >= 2 || ai?.risk === 'high' || (ai?.risk === 'medium' && weakHits >= 1)) {
     return fit({ ...VERDICTS.orange, reasons: [...aiReasons, ...ruleReasons], basis: aiReasons.length ? 'ai' : 'rules' })
   }
   return {

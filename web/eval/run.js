@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
 const offline = args.includes('--offline')
 const file = args.find((a) => !a.startsWith('--')) ?? join(here, 'messages.csv')
-const BOT = 'https://check-before-send-bot.checkbot-2569.workers.dev/api/analyze'
+const BOT = process.env.EVAL_BOT ?? 'https://check-before-send-bot.checkbot-2569.workers.dev/api/analyze'
 const GAP_MS = 4500 // the bot allows 15 AI readings a minute
 
 /** Minimal CSV (quotes, commas and line breaks inside quotes), as Google Sheets exports it. */

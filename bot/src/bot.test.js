@@ -504,3 +504,21 @@ describe('commands', async () => {
     expect(sent[0].messages[0].template.actions[0].uri).toBe(LIFF)
   })
 })
+
+describe('AI notices a request to the bot', () => {
+  const ai = (reply) => ({ AI: { run: async () => ({ response: JSON.stringify(reply) }) } })
+  const noSources = () => vi.stubGlobal('fetch', vi.fn(async () => Response.json({ data: { ListArticles: { edges: [] } } })))
+
+  it('a request with no phrase in commands.js gets the how-to', async () => {
+    noSources()
+    const msgs = await checkText('มีแอปให้โหลดไว้ในมือถือไหม', LIFF, ai({ risk: 'low', type: 'none', reasons: [], to_bot: true }))
+    expect(JSON.stringify(msgs)).toContain(LIFF)
+    expect(msgs[0].type).not.toBe('flex')
+  })
+
+  it('never when a rule fires, even if the AI says it is for the bot', async () => {
+    noSources()
+    const msgs = await checkText('ขอรหัส OTP หน่อย', LIFF, ai({ risk: 'low', type: 'none', reasons: [], to_bot: true }))
+    expect(msgs[0].altText).toContain('อันตราย')
+  })
+})

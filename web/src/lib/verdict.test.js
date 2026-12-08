@@ -175,3 +175,29 @@ describe('AI in the verdict', () => {
     expect(v.kind).toBeUndefined()
   })
 })
+
+describe('accuracy rules', async () => {
+  const { checkRules } = await import('./rules.js')
+  const key = (t) => decide(checkRules(t), null).key
+
+  it('a fee before a loan or prize is red', () => {
+    expect(key('ขอค่าดำเนินการ 1,500 บาท ก่อนปล่อยเงินกู้')).toBe('red')
+    expect(key('ค่าจัดส่งฟรีเมื่อซื้อครบ 300 บาท')).toBe('grey')
+  })
+
+  it('a fixed % profit within days is red, a yearly bank rate is not', () => {
+    expect(key('เทรดคริปโต ผลตอบแทนวันละ 5% ถอนได้ทันที')).toBe('red')
+    expect(key('สหกรณ์แจ้งปันผลประจำปี 5.5% จะโอนเข้าบัญชีวันที่ 20')).toBe('grey')
+  })
+
+  it('chain letters and miracle cures are orange on their own', () => {
+    expect(key('ไข่ปลอมจากจีนขายในตลาดแล้ว ส่งต่อให้คนที่คุณรัก')).toBe('orange')
+    expect(key('น้ำต้มใบมะละกอรักษามะเร็งระยะสุดท้ายได้')).toBe('orange')
+    expect(key('ออกกำลังกายช่วยป้องกันโรคหัวใจ')).toBe('grey')
+  })
+
+  it('someone warning about a fake officer is not flagged as one', () => {
+    expect(key('มีคนโทรมาอ้างเป็นตำรวจ บอกให้โอนเงิน แม่วางสายแล้ว')).toBe('grey')
+    expect(key('ตำรวจแจ้ง ท่านมีหมายจับ ติดต่อเจ้าหน้าที่ทางไลน์ด่วน')).toBe('red')
+  })
+})

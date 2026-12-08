@@ -4,7 +4,7 @@ import { CAUTION, LINK_PATTERN, linkRules } from './links.js'
 
 const LINK_IDS = ['fake-brand-link', 'new-domain', ...Object.values(CAUTION).map((r) => r.id)]
 
-const ADD_LINE = /(แอดไลน์|แอด\s*line|add\s*line|เพิ่มเพื่อน|ไอดีไลน์|line\s*id)/i
+const ADD_LINE = /(แอดไลน์|แอด\s*line|add\s*line|เพิ่มเพื่อน|ไอดีไลน์|line\s*id|(ติดต่อ|คุย|ทัก|แชท).{0,15}ทาง\s*(ไลน์|line))/i
 const TRANSFER = /(โอน(เงิน)?|ชำระ(เงิน)?|มัดจำ|ค่าธรรมเนียม)/
 const INSTALL_APP = /(ติดตั้ง|ดาวน์โหลด|โหลด)\s*(แอป|แอพ|app|โปรแกรม)|\.apk\b/i
 const AGENCY = /(สรรพากร|กรมที่ดิน|การไฟฟ้า|การประปา|ประกันสังคม|กรมบัญชีกลาง|ภาษีคืน|เงินคืน|ธนาคาร|ตำรวจ|กรมการขนส่ง|เงินดิจิทัล)/
@@ -14,15 +14,38 @@ const EASY_JOB = /(กดไลก์|กดไลค์|กดติดตา�
 const LOAN = /(ไม่เช็ค?\s*บูโร|ไม่ต้องมีคนค้ำ|ไม่ต้องค้ำ|อนุมัติ\s*(ไว|เร็ว|ทันที|ใน\s*\d+)|กู้\s*ง่าย|เงินกู้\s*ด่วน|สินเชื่อ\s*ด่วน)/
 const OFF_APP = /(ทัก\s*(ไลน์|line|แชท)\s*ส่วนตัว|ไม่ต้อง\s*(สั่ง|ซื้อ|จ่าย)\s*ผ่าน\s*(แอป|แอพ)|นอกแอป|โอนตรง)/i
 const SHARE_CHAIN = /((ส่ง|แชร์)\s*ต่อ|แชร์\s*ด่วน).{0,25}(คน\s*ที่\s*(คุณ|ท่าน)?\s*รัก|\d+\s*กลุ่ม|ให้มากที่สุด|ทุกกลุ่ม)/
+// Talks about scammers rather than being one: "เตือนกันไว้ มิจฉาชีพโทรมาอ้างเป็นตำรวจ อย่าเชื่อ"
+const WARNS_ABOUT = /(มิจฉาชีพ|แก๊ง\s*คอล|อย่า(หลง)?เชื่อ|อย่าโอน|มีคน(โทร|ทัก|ส่ง)มา|อ้าง(ตัว)?(ว่า)?เป็น|วางสาย)/
+// Pay a fee first to receive a loan, prize or parcel
+const FEE = /ค่า(ดำเนินการ|ธรรมเนียม|ภาษี|จัดส่ง|ส่งของ|ศุลกากร|ปลดล็อก|เปิดบัญชี|ค้ำประกัน)/
+const GAIN = /(เงินกู้|ปล่อย(เงิน)?กู้|สินเชื่อ|รางวัล|ของขวัญ|กล่องเงิน|ส่งเงิน|ผู้โชคดี|ถูกรางวัล|ได้รับเงิน)/
+const DAILY_RETURN = /(กำไร|ผลตอบแทน|ปันผล)\s*(วันละ|ต่อวัน|ทุกวัน|สัปดาห์ละ|ต่อสัปดาห์)?\s*\d+(\.\d+)?\s*%\s*(ต่อวัน|ทุกวัน|ใน\s*\d+\s*วัน|ต่อสัปดาห์)?/
+const CURE_CLAIM = /(หายขาด|ไม่ต้อง\s*(คีโม|ผ่าตัด|กินยา|ฟอกไต)|รักษา.{0,25}ระยะสุดท้าย|ฆ่าเซลล์มะเร็ง|(แพทย์|หมอ)\s*ไม่\s*(อยาก)?\s*(ให้|บอก)\s*(คุณ)?\s*รู้|(ป้องกัน|รักษา).{0,40}100\s*%)/
 const MIRACLE = /((รักษา|หาย|ล้างพิษ|ป้องกัน).{0,25}(มะเร็ง|เบาหวาน|ความดัน|ไต|หัวใจ|อัมพาต|เก๊าท์)|หายขาด|ไม่ต้อง(คีโม|ผ่าตัด|กินยา))/
 const PRESS_NUMBER = /กด\s*(หมายเลข\s*)?\d\s*เพื่อ/
 const ID_DATA = /(เลข(บัตร)?ประชาชน|เลขบัญชี|รหัสบัตร|สแกน\s*ใบหน้า|ถ่ายรูป\s*(คู่|บัตร))/
 
 const STRONG = [
   {
+    id: 'advance-fee',
+    test: (t) => FEE.test(t) && GAIN.test(t),
+    reason: 'ให้จ่าย "ค่าดำเนินการ" หรือค่าธรรมเนียมก่อนรับเงินหรือรางวัล ของจริงไม่ทำแบบนี้',
+  },
+  {
+    id: 'fixed-return',
+    test: (t) => DAILY_RETURN.test(t) && /(วันละ|ต่อวัน|ทุกวัน|ใน\s*\d+\s*วัน|สัปดาห์)/.test(t),
+    reason: 'สัญญากำไรเป็น % ภายในไม่กี่วัน การลงทุนจริงไม่มีใครการันตีได้',
+  },
+  {
+    id: 'robocall',
+    test: (t) => PRESS_NUMBER.test(t) && /(บัตรเครดิต|บัญชี|พัสดุ|ธนาคาร|ศุลกากร|ตำรวจ|เจ้าหน้าที่)/.test(t),
+    reason: 'ให้กดหมายเลขคุยกับ "เจ้าหน้าที่" แบบแก๊งคอลเซ็นเตอร์',
+  },
+  {
     id: 'fake-officer',
     test: (t) =>
-      /(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|\bdsi\b|ปปง)/i.test(t) && (ADD_LINE.test(t) || TRANSFER.test(t)),
+      /(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|\bdsi\b|ปปง|หมายจับ)/i.test(t) && (ADD_LINE.test(t) || TRANSFER.test(t)) &&
+      (!WARNS_ABOUT.test(t) || /https?:|@[\w.-]+|\.[a-z]{2,}\//i.test(t)),
     reason: 'อ้างเป็นตำรวจหรือ AOC 1441 แล้วให้แอดไลน์หรือโอนเงิน (AOC ไม่มีบัญชี LINE)',
   },
   {
@@ -55,13 +78,19 @@ const SIGNALS = [
   { id: 'easy-job', test: (t) => EASY_JOB.test(t) && /(รายได้|บาท|ค่าตอบแทน|ได้เงิน|รับเงิน|งานละ)/.test(t), reason: 'งานง่ายได้เงินเยอะ เช่น กดไลก์ได้เงิน' },
   { id: 'loan', test: (t) => LOAN.test(t), reason: 'เงินกู้ง่ายเกินจริง ไม่เช็กบูโร' },
   { id: 'off-app', test: (t) => OFF_APP.test(t), reason: 'ชวนซื้อขายนอกแอป ไม่มีใครคุ้มครองเงิน' },
-  { id: 'share-chain', test: (t) => SHARE_CHAIN.test(t), reason: 'เร่งให้ส่งต่อ ลักษณะข่าวลือ' },
+  { id: 'share-chain', weight: 2, test: (t) => SHARE_CHAIN.test(t), reason: 'เร่งให้ส่งต่อให้มากที่สุด ลักษณะข่าวลือ' },
+  { id: 'cure-claim', weight: 2, test: (t) => CURE_CLAIM.test(t), reason: 'อ้างรักษาหายขาดหรือได้ผล 100% ข้อมูลสุขภาพจริงไม่พูดแบบนี้' },
+  {
+    id: 'accused',
+    test: (t) => /((ถูกใช้|เกี่ยวข้อง|พัวพัน|ถูกนำไปใช้).{0,20}(ผิดกฎหมาย|ฟอกเงิน|ยาเสพติด|คดี)|หมายจับ|ถูกอายัด|มีคดี)/.test(t),
+    reason: 'ขู่ว่าบัญชีหรือตัวเรามีคดี ให้ตกใจ',
+  },
   { id: 'miracle', test: (t) => MIRACLE.test(t), reason: 'อ้างรักษาโรคร้ายหายขาด' },
   { id: 'press-number', test: (t) => PRESS_NUMBER.test(t), reason: 'ให้กดหมายเลขคุยกับ "เจ้าหน้าที่" แบบแก๊งคอลเซ็นเตอร์' },
   { id: 'id-data', test: (t) => ID_DATA.test(t), reason: 'ขอเลขบัตรประชาชน เลขบัญชี หรือสแกนหน้า' },
   {
     id: 'urgent',
-    test: (t) => /(ด่วน|ภายใน\s*\d+\s*(ชม|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/.test(t),
+    test: (t) => /(ด่วน|(?<!(ใช้|ใช้งาน|หมดอายุ)\s*)ภายใน\s*\d+\s*(ชม|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/.test(t),
     reason: 'เร่งให้รีบทำ ไม่ให้มีเวลาคิด',
   },
   { id: 'add-line', test: (t) => ADD_LINE.test(t), reason: 'ชวนแอดไลน์คนแปลกหน้า' },
@@ -78,14 +107,17 @@ const SIGNALS = [
   },
   {
     id: 'prize',
-    test: (t) => /(ได้รับรางวัล|ถูกรางวัล|รับสิทธิ์|รับเงินคืน|ของฟรี|แจกฟรี|แจกเงิน|ลุ้นรับ|ลงทะเบียน\s*(รับ|ด่วน))/.test(t),
+    test: (t) => /(ได้รับรางวัล|ถูกรางวัล|ผู้โชคดี|รับสิทธิ์|รับเงินคืน|ของฟรี|แจกฟรี|แจกเงิน|ลุ้นรับ|ลงทะเบียน\s*(รับ|ด่วน))/.test(t),
     reason: 'บอกว่าได้รางวัลหรือของฟรี',
   },
 ]
 
+// Signals carry a weight: most need a second one, a few (weight 2) are enough alone.
+const hit = ({ id, reason, weight }) => ({ id, reason, ...(weight && { weight }) })
+
 /** Rebuild rule hits from their ids (the LINE bot carries ids in button data, not the text). */
 export function rulesFromIds(ids) {
-  const pick = (list) => list.filter((r) => ids.includes(r.id)).map(({ id, reason }) => ({ id, reason }))
+  const pick = (list) => list.filter((r) => ids.includes(r.id)).map(hit)
   return { strong: pick(STRONG), caution: pick(Object.values(CAUTION)), signals: pick(SIGNALS) }
 }
 
@@ -96,13 +128,13 @@ export function checkRules(text) {
     strong: [...STRONG.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })), ...links.strong],
     caution: links.caution,
     known: links.known,
-    signals: SIGNALS.filter((r) => r.test(t)).map(({ id, reason }) => ({ id, reason })),
+    signals: SIGNALS.filter((r) => r.test(t)).map(hit),
   }
 }
 
 // Words to highlight in the user's message for each rule that fired.
 const MARKS = {
-  'fake-officer': [/(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|ปปง)/gi, ADD_LINE, TRANSFER],
+  'fake-officer': [/(aoc|1441|ตำรวจ|สอท|ดีเอสไอ|\bdsi\b|ปปง|หมายจับ)/gi, ADD_LINE, TRANSFER],
   otp: [/(otp|รหัสยืนยัน|รหัสผ่าน|รหัส\s*pin|pin)/gi],
   'money-trail': [/(ตรวจ(สอบ)?เส้นทางการเงิน|บัญชีปลอดภัย|บัญชีกลาง|ฟอกเงิน|ยาเสพติด)/g],
   urgent: [/(ด่วน|ภายใน\s*\d+\s*(ชม\.?|ชั่วโมง|วัน|นาที)|วันนี้เท่านั้น|รีบ|ระงับ(บัญชี|การใช้)|ถูกตัด|หมดเขต)/g],
@@ -111,13 +143,18 @@ const MARKS = {
   transfer: [TRANSFER],
   'high-return': [/((กำไร|ผลตอบแทน|ปันผล)\s*\d+\s*%|รายได้\s*(วันละ|ต่อวัน)|ลงทุน(น้อย|เริ่มต้น)|การันตี|ไม่มีความเสี่ยง|กำไรสม่ำเสมอ|(ได้|รับ)\s*คืน\s*[\d,]+|กลุ่ม\s*vip|(เทรด|ฟอเร็กซ์|forex|คริปโต|crypto).{0,30}(กำไร|ผลตอบแทน))/gi],
   bill: [/(ค่าน้ำ|ค่าไฟ|การไฟฟ้า|การประปา|ภาษี|พัสดุ|ค้างชำระ|เกินกำหนด|ตกค้าง|ศุลกากร|ถูกกัก)/g],
-  prize: [/(ได้รับรางวัล|ถูกรางวัล|รับสิทธิ์|รับเงินคืน|ของฟรี|แจกฟรี|แจกเงิน|ลุ้นรับ|ลงทะเบียน\s*(รับ|ด่วน))/g],
+  prize: [/(ได้รับรางวัล|ถูกรางวัล|ผู้โชคดี|รับสิทธิ์|รับเงินคืน|ของฟรี|แจกฟรี|แจกเงิน|ลุ้นรับ|ลงทะเบียน\s*(รับ|ด่วน))/g],
   'remote-app': [INSTALL_APP, AGENCY],
   'new-account-money': [NEW_ACCOUNT, MONEY_ASK],
   'easy-job': [EASY_JOB, /(รายได้|งานละ)[^\s]*/g],
   loan: [LOAN],
   'off-app': [OFF_APP],
   'share-chain': [SHARE_CHAIN],
+  'cure-claim': [CURE_CLAIM],
+  accused: [/((ถูกใช้|เกี่ยวข้อง|พัวพัน|ถูกนำไปใช้).{0,20}(ผิดกฎหมาย|ฟอกเงิน|ยาเสพติด|คดี)|หมายจับ|ถูกอายัด|มีคดี)/g],
+  'advance-fee': [FEE, GAIN],
+  'fixed-return': [DAILY_RETURN],
+  robocall: [PRESS_NUMBER],
   miracle: [MIRACLE],
   'press-number': [PRESS_NUMBER],
   'id-data': [ID_DATA],

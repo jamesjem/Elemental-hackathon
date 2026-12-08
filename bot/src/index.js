@@ -41,8 +41,15 @@ function decodePick(data) {
   return { rules, match, ai }
 }
 
+/** A short request to the bot that commands.js has no phrase for ("มีแอปให้โหลดไหม"): the how-to, not a verdict. */
+function talksToBot(input, rules, ai) {
+  const anyRule = rules.strong.length || rules.caution?.length || rules.signals.length || rules.known?.length
+  return ai?.toBot && ai.risk === 'low' && !anyRule && input.length <= 80 && !/https?:|www\.|\.[a-z]{2,}\b/i.test(input)
+}
+
 export async function checkText(input, liffUrl, env = {}) {
   const { rules, search, ai } = await checkMessage(input, { analyze: (t) => analyzeText(env.AI, t) })
+  if (talksToBot(input, rules, ai)) return welcomeMessages(liffUrl)
   if (search.matches.length) {
     const weak = [...(rules.caution ?? []), ...rules.signals].map((r) => r.id)
     return pickMessages(search.matches, (m) => encodePick(m, weak, ai))
