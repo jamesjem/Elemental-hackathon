@@ -11,7 +11,7 @@ import { highlight } from './lib/rules.js'
 import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
 import { analyzeOnline } from './lib/aiClient.js'
-import { initLiff } from './lib/share.js'
+import { initLiff, sharedInput } from './lib/share.js'
 
 const MIN_CHECK_MS = 1200 // let the 3-step checklist be seen; reassures older users
 
@@ -53,17 +53,19 @@ export default function App() {
     if (q.get('tab') === 'media') setScreen('media')
     if (q.get('tab') === 'quiz') setScreen('quiz')
     if (q.get('tab') === 'learn') setScreen('learn')
-    // Shared into the app from another app (PWA share target): prefill the box.
-    const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n')
-    if (shared) setText(shared)
+    // Shared into the app from another app (PWA share target): check it right away.
+    const shared = sharedInput(q)
+    if (shared) {
+      setText(shared)
+      runCheck(shared)
+    }
   }, [])
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [screen])
 
-  async function runCheck() {
-    const input = text.trim()
+  async function runCheck(input = text.trim()) {
     if (!input) return
     setScreen('checking')
     setStep(1)

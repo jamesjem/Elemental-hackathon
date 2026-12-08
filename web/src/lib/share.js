@@ -18,6 +18,16 @@ export function initLiff() {
 const EMOJI = { red: '🔴', orange: '🟠', grey: '⚪', green: '🟢' }
 const COLOR = { red: '#B71C1C', orange: '#B45309', grey: '#475569', green: '#1B5E20' }
 
+/**
+ * Text shared into the app from another app (PWA share target: ?title=&text=&url=).
+ * Android often repeats the link in both text and url, and the title is often the page name,
+ * so drop any part already contained in another.
+ */
+export function sharedInput(params) {
+  const parts = ['title', 'text', 'url'].map((k) => params.get(k)?.trim()).filter(Boolean)
+  return parts.filter((p, i) => !parts.some((o, j) => j !== i && o.includes(p) && (o !== p || j < i))).join('\n')
+}
+
 export function shareText(result, appUrl) {
   return [
     'ช่วยดูข้อความนี้ให้หน่อยนะ',
