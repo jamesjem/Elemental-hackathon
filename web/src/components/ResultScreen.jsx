@@ -42,7 +42,8 @@ export default function ResultScreen({ result, sourcesFailed, onAgain }) {
         <div>
           <p className="verdict-label">ผลตรวจ: {result.short}</p>
           {result.kind && <span className="pill pill-kind">{result.kind}</span>}
-          <h1>{result.title}</h1>
+          {/* Break only between phrases, never inside one ("อย่า / โอน") */}
+          <h1>{result.title.split(' ').map((w, i) => [i ? ' ' : null, <span key={i} className="phrase">{w}</span>])}</h1>
           <p className="verdict-reason">{result.reasons.find((r) => !r.startsWith('AI ช่วยอ่าน')) ?? result.reasons[0]}</p>
         </div>
         {voice && (

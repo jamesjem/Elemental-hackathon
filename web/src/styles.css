@@ -11,7 +11,7 @@
   --pill-ink: #0f294a;
   --brand-ink: #1d3d6e; /* headings and links on cards */
   --ink: #1a1f2b;
-  --muted: #556177;
+  --muted: #475467; /* darker grey: easier for older eyes */
   --line: #e1e6ee;
   --bg: #f2f5fa;
   --bg-glow: #dbe6f7;
@@ -47,7 +47,7 @@
   color-scheme: light;
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
   font-size: var(--fs);
-  line-height: 1.55;
+  line-height: 1.65; /* Thai vowels and tone marks stack; give them room */
   color: var(--ink);
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
@@ -61,7 +61,7 @@ html[data-theme='dark'] {
   --brand-2: #2f63b0;
   --brand-ink: #9cc0ff;
   --ink: #e7ecf4;
-  --muted: #9aa8bd;
+  --muted: #b4c0d2;
   --line: #273449;
   --bg: #0b1220;
   --bg-glow: #14223b;
@@ -199,8 +199,13 @@ button {
   transition: background 0.2s, transform 0.15s var(--ease);
 }
 
-.top-btn span {
-  font-size: 0.8em;
+.top-btn {
+  padding: 0 12px;
+}
+
+/* Result title: keep each phrase on one line */
+.phrase {
+  display: inline-block;
 }
 
 .top-btn:hover {
@@ -236,7 +241,7 @@ h2 {
 
 .eyebrow {
   margin: 0 0 2px;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--muted);
 }
@@ -251,7 +256,7 @@ h2 {
   border-radius: 999px;
   background: var(--pill-bg);
   color: var(--pill-ink);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 700;
 }
 
@@ -293,7 +298,7 @@ html[data-theme='dark'] .pill-emerald {
 
 .note {
   margin: 8px 0 0;
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   color: var(--muted);
 }
 
@@ -555,7 +560,7 @@ textarea:focus {
 
 .hero-note {
   margin: 8px 0 0;
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   color: #ffe3a3;
 }
 
@@ -566,7 +571,7 @@ textarea:focus {
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 4px;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: #c9d8f2;
 }
 
@@ -852,7 +857,7 @@ details[open] .tip-chev {
 .verdict-label {
   margin: 0;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   opacity: 0.9;
 }
 
@@ -1084,7 +1089,7 @@ mark {
 
 .tool small {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
 }
 
 /* ---------- Quiz ---------- */
@@ -1164,7 +1169,7 @@ mark {
 .legal {
   margin: 0;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--muted);
 }
 
@@ -1258,7 +1263,7 @@ mark {
 
 .example strong {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   color: var(--muted);
 }
 
@@ -1336,7 +1341,7 @@ mark {
 
 .learn-card small {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.92rem;
 }
 
 .learn-card .tile-icon {
@@ -1396,7 +1401,7 @@ mark {
   border-radius: 999px;
   background: var(--red);
   color: #fff;
-  font-size: 0.75rem;
+  font-size: 0.86rem;
   font-weight: 700;
   pointer-events: none;
 }
@@ -1410,7 +1415,7 @@ mark {
   display: block;
   margin-top: 2px;
   font-weight: 400;
-  font-size: 0.72rem;
+  font-size: 0.92rem;
   color: var(--muted);
 }
 

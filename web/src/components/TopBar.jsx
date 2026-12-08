@@ -22,7 +22,7 @@ export default function TopBar({ big, onToggleSize, dark, onToggleTheme, onHome 
           aria-pressed={big}
           aria-label={big ? 'ตัวหนังสือขนาดปกติ' : 'ขยายตัวหนังสือ'}
         >
-          ก<span>+</span>
+          {big ? 'ตัวปกติ' : 'ก+ ตัวใหญ่'}
         </button>
       </div>
     </header>
