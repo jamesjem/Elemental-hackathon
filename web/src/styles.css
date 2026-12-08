@@ -1442,3 +1442,13 @@ mark {
   padding: 12px 14px;
   border-color: var(--line);
 }
+
+/* Link to android.html: same card as "รู้ทัน AI", blue instead of amber */
+.app-card {
+  border-color: var(--line);
+  text-decoration: none;
+}
+
+.app-card .tile-icon {
+  color: var(--tile-blue-ink);
+}

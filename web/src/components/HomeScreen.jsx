@@ -94,6 +94,15 @@ export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz, onL
         <Icon name="arrow" className="nudge" />
       </button>
 
+      <a className="learn-card app-card" href="./android.html">
+        <span className="tile-icon tile-blue"><Icon name="shield" size={24} /></span>
+        <span>
+          <strong>แอปเตือนเว็บหลอก</strong>
+          <small>Android · เด้งเตือนเมื่อเปิดเว็บปลอม</small>
+        </span>
+        <Icon name="arrow" className="nudge" />
+      </a>
+
       <details className="tip">
         <summary>
           <span className="tile-icon tile-blue small"><Icon name="bulb" size={20} /></span>
