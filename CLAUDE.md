@@ -26,6 +26,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
   - `ocr.js`: reads text from images
   - `genai.js`: "made by AI?" (`genai`) and face-swap (`deepfake`) scores from Sightengine in one call; the free plan includes both (2,000/month, 500/day); also served to the web at `/api/image`. Only a score ≥ 0.9 is shown; never shown as "real".
   - `feedback.js`: 👍/👎 quick reply under every LINE result, "ความเห็น …" typed comments, and the web's `/api/feedback` (FeedbackCard on the result screen). Saved in D1 (`DB`, table in `bot/migrations/`): verdict colour, vote, comment only; never the checked text or user id. Read the latest 50 with `cd bot && npm run feedback`.
+  - `commands.js`: short requests ("ขอเว็บแอปหน่อย", "รู้ทัน AI", "ฝึกจับโกง", "แอปเตือนเว็บหลอก", "วิธีใช้") get a link instead of a check, also when tagged in groups. Only when nothing but filler words is left, so forwarded scams that mention an app are still checked.
 - `web/src/lib/imageMeta.js`: reads AI labels in the picture/video file itself (C2PA/IPTC, EXIF, PNG text) on the phone, before asking Sightengine. `videoFrames.js` takes 3 frames from a clip to send instead (the bot cannot do video; it links to `?tab=media`).
   - It uses Workers AI models: Llama 4 Scout for reading and Whisper for voice messages. Whisper is weak on Thai, so transcripts are filtered.
   - 1:1 chats: the bot answers every message.
@@ -41,7 +42,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
 - Web: `cd web && npm run dev | build | test`
 - Bot: `cd bot && npm run dev | deploy | test | feedback` (deploy uses wrangler; feedback shows the latest 50 votes and comments)
 - Accuracy for the pitch: put real messages in `web/eval/messages.csv` (label,text; label = scam/fake/normal), run `cd web && npm run eval` (or `-- --offline` for rules only). See `web/eval/README.md`.
-- Tests should all pass: bot 42, web 34.
+- Tests should all pass: bot 46, web 34.
 
 ## Deploy
 - **Web**: https://jamesjem.github.io/Elemental-hackathon/ (privacy.html and terms.html are on the same site).

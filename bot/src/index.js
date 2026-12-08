@@ -9,6 +9,7 @@ import { readImageText } from './ocr.js'
 import { analyzeText, transcribe } from './analyze.js'
 import { aiImageScore, MAX_IMAGE_BYTES } from './genai.js'
 import { saveFeedback } from './feedback.js'
+import { commandMessages, commandOf } from './commands.js'
 import { COMMENT_PREFIX, commentHowToMessage, commentThanksMessage, feedbackThanksMessage, aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
@@ -152,6 +153,11 @@ function withoutBotMention(m) {
   return t.trim()
 }
 
+function answerCommand(kind, liffUrl, inGroup) {
+  if (kind !== 'help') return commandMessages(kind, liffUrl)
+  return inGroup ? [groupHowToMessage()] : welcomeMessages(liffUrl)
+}
+
 async function handleEvent(event, env) {
   const token = env.LINE_CHANNEL_ACCESS_TOKEN
   const liffUrl = env.LIFF_URL
@@ -174,15 +180,16 @@ async function handleEvent(event, env) {
     if (m.type !== 'text' || !m.mention?.mentionees?.some((x) => x.isSelf)) return
     const typed = withoutBotMention(m)
     if (typedComment(typed)) return reply(token, event.replyToken, await answerComment(env, typedComment(typed)))
+    if (commandOf(typed)) return reply(token, event.replyToken, answerCommand(commandOf(typed), liffUrl, true))
     if (typed) return reply(token, event.replyToken, await checkText(typed, liffUrl, env))
     // "Reply" to a picture + tag the bot: check that picture only.
     if (m.quotedMessageId) return reply(token, event.replyToken, await checkQuoted(env, m.quotedMessageId, liffUrl))
     return reply(token, event.replyToken, [groupHowToMessage()])
   }
 
-  // Rich menu "วิธีใช้" button (and people typing it) gets the how-to, not a check.
-  if (m.type === 'text' && /^\s*(วิธีใช้|ใช้ยังไง|ช่วยด้วย|เมนู|help)\s*[?？]?\s*$/i.test(m.text)) {
-    return reply(token, event.replyToken, welcomeMessages(liffUrl))
+  // Short requests ("วิธีใช้" from the rich menu, "ขอเว็บแอปหน่อย") get a link, not a check.
+  if (m.type === 'text' && commandOf(m.text)) {
+    return reply(token, event.replyToken, answerCommand(commandOf(m.text), liffUrl, false))
   }
   if (m.type === 'text' && typedComment(m.text)) {
     return reply(token, event.replyToken, await answerComment(env, typedComment(m.text)))

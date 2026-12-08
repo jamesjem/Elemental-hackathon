@@ -463,3 +463,44 @@ describe('feedback', () => {
     expect((await call('https://jamesjem.github.io', {})).status).toBe(400)
   })
 })
+
+describe('commands', async () => {
+  const { commandOf, commandMessages } = await import('./commands.js')
+
+  it('short requests get a link instead of a check', () => {
+    expect(commandOf('ขอ webapp หน่อย')).toBe('app')
+    expect(commandOf('ขอเว็บแอปหน่อยครับ')).toBe('app')
+    expect(commandOf('เปิดแอป')).toBe('app')
+    expect(commandOf('ลิงก์แอปอยู่ไหนคะ?')).toBe('app')
+    expect(commandOf('รู้ทัน AI')).toBe('learn')
+    expect(commandOf('ฝึกจับโกงหน่อย')).toBe('quiz')
+    expect(commandOf('ขอแอปเตือนเว็บหลอก')).toBe('android')
+    expect(commandOf('วิธีใช้')).toBe('help')
+    expect(commandOf('help?')).toBe('help')
+  })
+
+  it('messages that only mention an app or website are still checked', () => {
+    for (const t of [
+      'เปิดแอปธนาคารเพื่อยืนยันตัวตน',
+      'กรุณาเข้าเว็บ kbank-th.top',
+      'ดาวน์โหลดแอปนี้รับเงิน 500',
+      'ขอเงินหน่อย',
+      'แอปเงินกู้ อนุมัติไว ไม่เช็กบูโร',
+      'ข่าวนี้จริงไหม',
+    ]) expect(commandOf(t), t).toBeNull()
+  })
+
+  it('replies fit LINE limits', () => {
+    for (const k of ['app', 'learn', 'quiz', 'android']) checkLineLimits(commandMessages(k, LIFF))
+  })
+
+  it('tagging the bot in a group with "ขอ webapp หน่อย" sends the app link, not fact-check choices', async () => {
+    const sent = []
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => { if (String(url).includes('/reply')) sent.push(JSON.parse(init.body)); return Response.json({}) }))
+    const body = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'group', groupId: 'G', userId: 'U' }, message: { type: 'text', id: '1', text: '@เช็กก่อนส่ง ขอ webapp หน่อย', mention: { mentionees: [{ index: 0, length: 12, isSelf: true }] } } }] })
+    let job
+    await worker.fetch(new Request('https://x/', { method: 'POST', body, headers: { 'x-line-signature': await sign(body) } }), { LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: 't', LIFF_URL: LIFF }, { waitUntil: (p) => (job = p) })
+    await job
+    expect(sent[0].messages[0].template.actions[0].uri).toBe(LIFF)
+  })
+})
