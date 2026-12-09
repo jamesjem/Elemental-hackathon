@@ -30,6 +30,7 @@
 5. ใส่ `FAMILY_ADD_URL` ใน `wrangler.toml` (ตั้งแล้ว: `@934jyzbo`) เป็นลิงก์เพิ่มเพื่อนบอทใหม่ เช่น `https://line.me/R/ti/p/@123abcde`
 6. สร้างตาราง: `npx wrangler d1 migrations apply check-before-send-feedback --remote`
 7. Deploy: `npx wrangler deploy` (cron 08:00 และ 20:00 เวลาไทยจะเริ่มทำงานเอง)
+8. เมนูด้านล่างแชต: `curl -X POST -H "x-admin-key: <ADMIN_KEY>" ".../api/richmenu?bot=family"` (ดู `richmenu/README.md`)
 
 ถ้ายังไม่ใส่ secret ของบอทครอบครัว `/family` จะตอบ 200 เฉย ๆ บอทตัวแรกทำงานปกติ
 

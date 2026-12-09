@@ -21,3 +21,26 @@
 9. กด **บันทึก**
 
 เมื่อกดช่อง "วิธีใช้" บอทจะตอบด้วยข้อความต้อนรับและวิธีใช้ ไม่ได้เอาคำว่า "วิธีใช้" ไปตรวจเป็นข่าว
+
+---
+
+# ตั้งเมนูด้วยคำสั่งเดียว (แนะนำ)
+
+บอทตั้งเมนูให้เองผ่าน Messaging API ไม่ต้องทำใน OA Manager
+รูปอยู่ที่ `web/public/richmenu/<bot>.png` (เว็บต้อง deploy แล้ว) วาดใหม่ด้วย `node richmenu/render.mjs`
+ปุ่มและคำที่ส่งอยู่ใน `bot/src/richmenu.js`
+
+ใช้ ADMIN_KEY ของตัวเอง ใน terminal ของตัวเอง:
+
+```
+# บอทครอบครัว: สรุปวันนี้ · หน้าสถิติ · วิธีใช้
+curl -X POST -H "x-admin-key: <ADMIN_KEY>" "https://check-before-send-bot.checkbot-2569.workers.dev/api/richmenu?bot=family"
+
+# บอทเช็กก่อนส่ง (6 ปุ่ม): วิธีใช้ · รู้ทัน AI · เปิดแอป · ควิซวันนี้ · รับควิซทุกเช้า · ให้ลูกหลานดูผล
+curl -X POST -H "x-admin-key: <ADMIN_KEY>" "https://check-before-send-bot.checkbot-2569.workers.dev/api/richmenu?bot=main"
+```
+
+ได้ `{"ok":true,...}` แปลว่าเสร็จ ปิดแล้วเปิดแชตใหม่จะเห็นเมนู
+- เมนูที่ตั้งด้วยคำสั่งนี้จะทับเมนูที่ตั้งใน OA Manager
+- รันซ้ำได้ เมนูเก่าที่ตั้งด้วยคำสั่งนี้จะถูกลบเอง
+- อยากกลับไปใช้เมนูจาก OA Manager: ลบเมนูนั้นด้วย LINE API หรือถามทีม

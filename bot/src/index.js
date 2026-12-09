@@ -13,6 +13,7 @@ import { saveVisit } from './visits.js'
 import { commandMessages, commandOf } from './commands.js'
 import { searchIndex } from './factcheck.js'
 import { answerQuiz, morningPush, subscribe, todayMessages, unsubscribe } from './quiz.js'
+import { installMenu } from './richmenu.js'
 import { createFamilyCode, eveningPush, familyWebhook, statsFor } from './familyBot.js'
 import { familyCodeMessage, quizUnavailableMessage, subscribedMessage, unsubscribedMessage } from './quizMessages.js'
 import { COMMENT_PREFIX, commentHowToMessage, commentThanksMessage, feedbackThanksMessage, aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
@@ -361,14 +362,29 @@ const JOBS = {
   weekly: (env) => eveningPush(env, { weekly: true }),
 }
 
-async function runJob(request, env) {
+const isAdmin = (request, env) => {
   const key = request.headers.get('x-admin-key') ?? ''
-  if (!env.ADMIN_KEY || request.method !== 'POST' || key.length !== env.ADMIN_KEY.length || key !== env.ADMIN_KEY) {
-    return new Response('not found', { status: 404 })
-  }
+  return !!env.ADMIN_KEY && request.method === 'POST' && key.length === env.ADMIN_KEY.length && key === env.ADMIN_KEY
+}
+
+async function runJob(request, env) {
+  if (!isAdmin(request, env)) return new Response('not found', { status: 404 })
   const job = JOBS[new URL(request.url).searchParams.get('job')]
   if (!job) return Response.json({ ok: false, jobs: Object.keys(JOBS) }, { status: 400 })
   return Response.json({ ok: true, result: await job(env) })
+}
+
+// One-time setup: POST /api/richmenu?bot=family|main with header x-admin-key.
+async function setRichMenu(request, env) {
+  if (!isAdmin(request, env)) return new Response('not found', { status: 404 })
+  const bot = new URL(request.url).searchParams.get('bot')
+  const token = bot === 'family' ? env.FAMILY_CHANNEL_ACCESS_TOKEN : bot === 'main' ? env.LINE_CHANNEL_ACCESS_TOKEN : null
+  if (!token) return Response.json({ ok: false, bots: ['family', 'main'] }, { status: 400 })
+  try {
+    return Response.json({ ok: true, ...(await installMenu(token, bot)) })
+  } catch (e) {
+    return Response.json({ ok: false, error: String(e) }, { status: 502 })
+  }
 }
 
 export default {
@@ -384,6 +400,7 @@ export default {
     if (path === '/family') return familyWebhook(request, env, ctx)
     if (path === '/api/family') return webFamily(request, env)
     if (path === '/api/quiz/run') return runJob(request, env)
+    if (path === '/api/richmenu') return setRichMenu(request, env)
     if (path === '/api/analyze') return webAnalyze(request, env)
     if (path === '/api/image') return webImage(request, env)
     if (path === '/api/feedback') return webFeedback(request, env)
