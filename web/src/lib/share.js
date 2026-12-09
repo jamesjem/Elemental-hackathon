@@ -15,6 +15,8 @@ export function initLiff() {
   return liffPromise
 }
 
+import { LINK_PATTERN } from './links.js'
+
 const EMOJI = { red: '🔴', orange: '🟠', grey: '⚪', green: '🟢' }
 const COLOR = { red: '#B71C1C', orange: '#B45309', grey: '#475569', green: '#1B5E20' }
 
@@ -28,9 +30,24 @@ export function sharedInput(params) {
   return parts.filter((p, i) => !parts.some((o, j) => j !== i && o.includes(p) && (o !== p || j < i))).join('\n')
 }
 
+const MAX_QUOTE = 300
+
+/**
+ * The checked message, safe to forward: links become "bit[.]ly/abc" so LINE cannot turn them
+ * into something the family can tap. Long messages are cut.
+ */
+export function quotedMessage(result) {
+  const text = (result.parts ?? []).map((p) => p.text).join('').trim()
+  if (!text) return ''
+  const safe = text.replace(LINK_PATTERN, (m) => m.replace(/^http(s?):\/\//i, 'hxxp$1://').replaceAll('.', '[.]'))
+  return safe.length > MAX_QUOTE ? `${safe.slice(0, MAX_QUOTE)}…` : safe
+}
+
 export function shareText(result, appUrl) {
+  const quote = quotedMessage(result)
   return [
     'ช่วยดูข้อความนี้ให้หน่อยนะ',
+    quote ? `ข้อความที่ได้รับ (ลิงก์ถูกปิดไว้ กดไม่ได้):\n「${quote}」` : '',
     `แอป "เช็กก่อนส่ง" ตรวจแล้วบอกว่า: ${EMOJI[result.key]} ${result.title}`,
     result.reasons[0] ? `เหตุผล: ${result.reasons[0]}` : '',
     result.source ? `ที่มา: ${result.source.sourceName} ${result.source.url}` : '',
@@ -39,6 +56,7 @@ export function shareText(result, appUrl) {
 }
 
 function flexCard(result, appUrl) {
+  const quote = quotedMessage(result)
   return {
     type: 'flex',
     altText: `${EMOJI[result.key]} ${result.title} — ช่วยดูข้อความนี้ให้หน่อยนะ`,
@@ -52,6 +70,13 @@ function flexCard(result, appUrl) {
         type: 'box', layout: 'vertical', spacing: 'md',
         contents: [
           { type: 'text', text: 'ช่วยดูข้อความนี้ให้หน่อยนะ', weight: 'bold', size: 'md', wrap: true },
+          ...(quote ? [{
+            type: 'box', layout: 'vertical', backgroundColor: '#F1F5F9', cornerRadius: '8px', paddingAll: '12px', spacing: 'xs',
+            contents: [
+              { type: 'text', text: 'ข้อความที่ได้รับ (ลิงก์ถูกปิดไว้ กดไม่ได้)', size: 'xs', color: '#64748B', wrap: true },
+              { type: 'text', text: quote, size: 'sm', color: '#0F172A', wrap: true },
+            ],
+          }] : []),
           { type: 'text', text: result.reasons[0] ?? '', size: 'sm', color: '#334155', wrap: true },
           ...(result.source ? [{ type: 'text', text: `ที่มา: ${result.source.sourceName}`, size: 'xs', color: '#64748B', wrap: true }] : []),
         ],
