@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { TYPE_LABEL, TYPE_ORDER, activeDays, chartBars, fetchFamily, percent, thaiDate, weakestType } from '../lib/family.js'
+import { LEVEL_LABEL, TODAY_LABEL, TYPE_LABEL, TYPE_ORDER, activeDays, chartBars, fetchFamily, percent, thaiDate, weakestType } from '../lib/family.js'
 import Icon from './Icon.jsx'
 
 // Family stats (?tab=family&t=<token>): for the child/grandchild, how their parent does in the daily LINE quiz.
-export default function FamilyScreen({ token, onHome }) {
+export default function FamilyScreen({ token: firstToken, onHome }) {
+  const [token, setToken] = useState(firstToken)
   const [state, setState] = useState({ status: 'loading' })
   const [tries, setTries] = useState(0)
 
@@ -56,6 +57,32 @@ export default function FamilyScreen({ token, onHome }) {
 
   return (
     <div className="stack family">
+      {d.family.length > 1 && (
+        <section className="card" aria-label="ทุกคนในครอบครัว">
+          <h2 className="section-title">ทุกคนในครอบครัว ({d.family.length} คน)</h2>
+          <p className="note">แตะชื่อเพื่อดูรายละเอียด</p>
+          <ul className="family-people">
+            {d.family.map((f) => {
+              const p = percent(f.week.correct, f.week.answered)
+              return (
+                <li key={f.token}>
+                  <button
+                    className={`family-person level-${f.level}${f.token === token ? ' active' : ''}`}
+                    aria-current={f.token === token ? 'true' : undefined}
+                    onClick={() => { setToken(f.token); window.scrollTo({ top: 0 }) }}
+                  >
+                    <strong>{f.elder}</strong>
+                    <span>{TODAY_LABEL[f.today]}</span>
+                    <span>7 วัน: {p === null ? 'ยังไม่เล่น' : `ถูก ${f.week.correct}/${f.week.answered} (${p}%)`}</span>
+                    <span>{LEVEL_LABEL[f.level]}{f.streak > 1 ? ` · 🔥 ${f.streak} วัน` : ''}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       <section className="hero small">
         <span className="pill">ครอบครัว · ควิซรายวัน</span>
         <h1>สถิติของ {d.elder}</h1>

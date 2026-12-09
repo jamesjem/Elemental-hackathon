@@ -1845,3 +1845,35 @@ mark {
   font-size: 0.85rem;
   line-height: 1.5;
 }
+
+/* Family dashboard: one card per elder the child follows */
+.family-people {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.family-person {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line, #d0d5dd);
+  border-left-width: 8px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.family-person strong { font-size: 1.2rem; }
+.family-person span { font-size: 0.98rem; }
+.family-person.level-great, .family-person.level-good { border-left-color: #067647; }
+.family-person.level-ok { border-left-color: #F79009; }
+.family-person.level-risk { border-left-color: #B42318; }
+.family-person.active { outline: 3px solid var(--brand-ink); outline-offset: 2px; }

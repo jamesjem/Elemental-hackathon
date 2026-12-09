@@ -68,6 +68,21 @@ export function streakOf(days, today) {
 const newestFirst = (a, b) => (a.day === b.day ? String(b.at ?? '').localeCompare(String(a.at ?? '')) : a.day < b.day ? 1 : -1)
 
 /** JSON for GET /api/family (the web stats page is built against exactly this shape). */
+/** One dashboard card: today, last 7 days, streak. */
+export function overviewOf({ elderName, token, answers, today }) {
+  const from = addDays(today, -6)
+  const week = answers.filter((a) => a.day >= from && a.day <= today)
+  const todays = answers.filter((a) => a.day === today)
+  return {
+    elder: elderName || 'ผู้ใช้',
+    token,
+    today: todays.length ? (todays.every((a) => a.correct) ? 'right' : 'wrong') : 'none',
+    week: { answered: week.length, correct: week.filter((a) => a.correct).length },
+    level: assessWeek(week.length, week.filter((a) => a.correct).length).level,
+    streak: streakOf([...new Set(answers.map((a) => a.day))], today),
+  }
+}
+
 export function familyStats({ elderName, linkedDay, answers, today }) {
   const sorted = [...answers].sort(newestFirst)
   const total = { answered: answers.length, correct: answers.filter((a) => a.correct).length }

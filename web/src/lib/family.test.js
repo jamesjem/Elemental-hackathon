@@ -53,6 +53,15 @@ describe('family stats helpers', () => {
     expect(d.byType.scam).toEqual({ answered: 0, correct: 0 })
     expect(d.days).toEqual([])
     expect(d.advice).toEqual([])
+    expect(d.family).toEqual([])
+  })
+
+  it('normalize keeps only well-formed family cards', () => {
+    const d = normalize({ family: [{ elder: 'ปู่', token: 'T1', today: 'right', week: { answered: 3, correct: 2 }, level: 'ok', streak: 2 }, { elder: 'x' }, { token: 'T2', today: 'hack', level: '<b>' }] })
+    expect(d.family).toEqual([
+      { elder: 'ปู่', token: 'T1', today: 'right', week: { answered: 3, correct: 2 }, level: 'ok', streak: 2 },
+      { elder: 'ผู้ใช้', token: 'T2', today: 'none', week: { answered: 0, correct: 0 }, level: 'none', streak: 0 },
+    ])
   })
 })
 

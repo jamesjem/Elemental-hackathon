@@ -38,8 +38,22 @@ export function normalize(d) {
     byType: Object.fromEntries(TYPE_ORDER.map((t) => [t, pair(d.byType?.[t])])),
     recent: Array.isArray(d.recent) ? d.recent.slice(0, 14) : [],
     advice: Array.isArray(d.advice) ? d.advice.filter((a) => typeof a === 'string' && a.trim()) : [],
+    family: Array.isArray(d.family)
+      ? d.family.filter((f) => typeof f?.token === 'string').slice(0, 10).map((f) => ({
+          elder: (typeof f.elder === 'string' && f.elder.trim()) || 'ผู้ใช้',
+          token: f.token,
+          today: ['right', 'wrong'].includes(f.today) ? f.today : 'none',
+          week: pair(f.week),
+          level: ['great', 'good', 'ok', 'risk'].includes(f.level) ? f.level : 'none',
+          streak: num(f.streak),
+        }))
+      : [],
   }
 }
+
+// Dashboard wording for one elder (same levels as the weekly LINE summary).
+export const TODAY_LABEL = { right: '✅ วันนี้ตอบถูก', wrong: '❌ วันนี้ตอบผิด', none: '⏳ วันนี้ยังไม่เล่น' }
+export const LEVEL_LABEL = { great: '🟢 เก่งมาก', good: '🟢 แม่นดี', ok: '🟡 พอใช้', risk: '🔴 ควรช่วยเพิ่ม', none: '⚪ ยังไม่ได้เริ่ม' }
 
 // Whole-number percent, or null when nothing was answered (show "-" instead of 0%).
 export function percent(correct, answered) {

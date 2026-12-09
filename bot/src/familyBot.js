@@ -2,7 +2,7 @@
 // link to an elder with a 6-digit code from bot 1, then get each answer as it happens, a 20:00 nudge for quiet days and a Sunday summary.
 // Secrets: FAMILY_CHANNEL_SECRET, FAMILY_CHANNEL_ACCESS_TOKEN. Bot 1's token is only used to read the elder's name.
 import { addDays, isSunday, shortQuestion, thaiDay } from './dailyQuiz.js'
-import { answerNote, dailyLog, familyStats, statsUrl, weeklySummary } from './family.js'
+import { answerNote, dailyLog, familyStats, overviewOf, statsUrl, weeklySummary } from './family.js'
 import { getProfileName, push, reply, verifySignature } from './line.js'
 
 const CODE_HOURS = 24
@@ -124,7 +124,7 @@ export async function familyReply(env, event) {
   const kind = /^สรุปวันนี้/.test(t) ? 'day' : /^สรุปสัปดาห์/.test(t) ? 'week' : /^สถิติ/.test(t) ? 'stats' : null
   if (!kind) return [text(HOW_TO)]
   if (!links.length) return [text('ยังไม่ได้เชื่อมกับผู้ใหญ่ในบ้านค่ะ\nให้ท่านพิมพ์ “ลิงก์ครอบครัว” ในแชตเช็กก่อนส่ง แล้วส่งรหัส 6 หลักมาที่นี่')]
-  if (kind === 'stats') return [text(links.map((l) => `📊 ${l.elder_name || 'ผู้ใช้'}: ${statsUrl(l.token)}`).join('\n'))]
+  if (kind === 'stats') return [text(`📊 หน้าสถิติครอบครัว${links.length > 1 ? ` (${links.length} คน ในหน้าเดียว)` : ''}\n${statsUrl(links[0].token)}`)]
   return (await summaries(db, links.slice(0, 5), kind, today)).map(text)
 }
 
@@ -194,8 +194,14 @@ export async function eveningPush(env, { weekly } = {}) {
 /** Data for GET /api/family?t=<token>, or null for an unknown token. */
 export async function statsFor(db, token, today = thaiDay()) {
   if (!db || !/^[A-Za-z0-9_-]{24,64}$/.test(token ?? '')) return null
-  const link = await db.prepare('SELECT elder_id, elder_name, created_at FROM family_links WHERE token = ?1').bind(token).first()
+  const link = await db.prepare('SELECT elder_id, child_id, elder_name, created_at FROM family_links WHERE token = ?1').bind(token).first()
   if (!link) return null
   const answers = await answersOf(db, link.elder_id)
-  return familyStats({ elderName: link.elder_name, linkedDay: thaiDay(new Date(link.created_at)), answers, today })
+  // Every elder the same child follows, so one link shows the whole family.
+  const family = []
+  for (const l of (await linksOfChild(db, link.child_id)).slice(0, 10)) {
+    const theirs = l.elder_id === link.elder_id ? answers : await answersOf(db, l.elder_id, addDays(today, -40))
+    family.push(overviewOf({ elderName: l.elder_name, token: l.token, answers: theirs, today }))
+  }
+  return { ...familyStats({ elderName: link.elder_name, linkedDay: thaiDay(new Date(link.created_at)), answers, today }), family }
 }

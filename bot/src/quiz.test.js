@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker from './index.js'
 import { addDays, answerData, newsLists, newsPick, parseAnswer, perm, slotOf, thaiDay, START_DAY } from './dailyQuiz.js'
-import { adviceFor, assessWeek, dailyLog, familyStats, streakOf, weeklySummary, weakestType } from './family.js'
+import { adviceFor, assessWeek, dailyLog, overviewOf, familyStats, streakOf, weeklySummary, weakestType } from './family.js'
 import { familyReply, eveningPush, createFamilyCode, statsFor } from './familyBot.js'
 import { answerQuiz, morningPush, questionFor } from './quiz.js'
 import { answerMessage, questionMessages } from './quizMessages.js'
@@ -363,10 +363,16 @@ describe('family summaries', () => {
     expect(weeklySummary({ elderName: 'ยาย', answers: [], today, token: 'T' })).toContain('⚪ ยังไม่ได้เริ่ม')
   })
 
+  it('dashboard card per elder: today, week, level, streak', () => {
+    const c = overviewOf({ elderName: 'ปู่', token: 'T', today, answers: [ans('2026-12-19', 'scam', true), ans(today, 'news', false), ans('2026-12-01', 'scam', true)] })
+    expect(c).toEqual({ elder: 'ปู่', token: 'T', today: 'wrong', week: { answered: 2, correct: 1 }, level: 'ok', streak: 2 })
+    expect(overviewOf({ elderName: '', token: 'T', today, answers: [] })).toMatchObject({ elder: 'ผู้ใช้', today: 'none', level: 'none', streak: 0 })
+  })
+
   it('stats JSON has exactly the shape the web page expects', () => {
     const answers = [ans('2026-12-19', 'media', true, 'รูป'), ans('2026-12-20', 'news', false, 'ข่าว'.repeat(50))]
     const s = familyStats({ elderName: '', linkedDay: '2026-12-15', answers, today })
-    expect(Object.keys(s).sort()).toEqual(['advice', 'byType', 'days', 'elder', 'ok', 'recent', 'since', 'streak', 'total'])
+    expect(Object.keys(s).sort()).toEqual(['advice', 'byType', 'days', 'elder', 'ok', 'recent', 'since', 'streak', 'total']) // + family, added by statsFor
     expect(s).toMatchObject({ ok: true, elder: 'ผู้ใช้', since: '2026-12-15', total: { answered: 2, correct: 1 }, streak: 2 })
     expect(s.days).toHaveLength(28)
     expect(s.days[0].day).toBe(addDays(today, -27))
@@ -420,6 +426,14 @@ describe('family bot (bot 2)', () => {
     const stats = await res.json()
     expect(stats).toMatchObject({ ok: true, elder: 'ยายมาลี', total: { answered: 1, correct: 1 }, streak: 1 })
     expect(stats.recent[0].question.length).toBeGreaterThan(0)
+    expect(stats.family).toEqual([expect.objectContaining({ elder: 'ยายมาลี', token: link.token, today: 'right', week: { answered: 1, correct: 1 } })])
+
+    // a second elder links to the same child: one page shows both, another child's elder never shows
+    DB.raw.prepare('INSERT INTO family_links (elder_id, child_id, token, elder_name, created_at) VALUES (?,?,?,?,?)').run('U_GRANDPA', 'U_CHILD', 'g'.repeat(32), 'ตาชม', 'now')
+    DB.raw.prepare('INSERT INTO family_links (elder_id, child_id, token, elder_name, created_at) VALUES (?,?,?,?,?)').run('U_OTHER', 'U_STRANGER', 's'.repeat(32), 'คนอื่น', 'now')
+    const both = await (await worker.fetch(new Request(`https://x/api/family?t=${link.token}`), env, {})).json()
+    expect(both.family.map((f) => f.elder)).toEqual(['ยายมาลี', 'ตาชม'])
+    expect(both.family[1]).toMatchObject({ today: 'none', level: 'none' })
 
     const bad = await worker.fetch(new Request('https://x/api/family?t=nope-nope-nope-nope-nope-nope'), env, {})
     expect(bad.status).toBe(404)
@@ -429,7 +443,7 @@ describe('family bot (bot 2)', () => {
     const [today] = await familyReply(env, userText('สรุปวันนี้', 'U_CHILD'))
     expect(today.text).toContain('✅')
     await familyReply(env, userText('ยกเลิกครอบครัว', 'U_CHILD'))
-    expect(DB.raw.prepare('SELECT * FROM family_links').all()).toEqual([])
+    expect(DB.raw.prepare("SELECT * FROM family_links WHERE child_id = 'U_CHILD'").all()).toEqual([])
   })
 
   it('wrong or expired code, how-to for anything else', async () => {
