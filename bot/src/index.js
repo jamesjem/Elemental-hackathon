@@ -12,6 +12,9 @@ import { saveFeedback } from './feedback.js'
 import { saveVisit } from './visits.js'
 import { commandMessages, commandOf } from './commands.js'
 import { searchIndex } from './factcheck.js'
+import { answerQuiz, morningPush, subscribe, todayMessages, unsubscribe } from './quiz.js'
+import { createFamilyCode, eveningPush, familyWebhook, statsFor } from './familyBot.js'
+import { familyCodeMessage, quizUnavailableMessage, subscribedMessage, unsubscribedMessage } from './quizMessages.js'
 import { COMMENT_PREFIX, commentHowToMessage, commentThanksMessage, feedbackThanksMessage, aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
 
 const SOURCES = {
@@ -162,9 +165,30 @@ function withoutBotMention(m) {
   return t.trim()
 }
 
-function answerCommand(kind, liffUrl, inGroup) {
-  if (kind !== 'help') return commandMessages(kind, liffUrl)
-  return inGroup ? [groupHowToMessage()] : welcomeMessages(liffUrl)
+/** Daily-quiz and family commands; they need D1 and know who/where. */
+async function quizCommand(kind, env, event, inGroup) {
+  try {
+    if (kind === 'dailyNow') return await todayMessages(env)
+    if (kind === 'dailyOn') return (await subscribe(env.DB, event.source)) ? [subscribedMessage(inGroup)] : [quizUnavailableMessage()]
+    if (kind === 'dailyOff') return (await unsubscribe(env.DB, event.source)) ? [unsubscribedMessage()] : [quizUnavailableMessage()]
+    if (kind === 'family') {
+      // The code links someone to this person's answers: never post it where the whole group can read it.
+      if (inGroup) return [{ type: 'text', text: 'รหัสครอบครัวเป็นของส่วนตัว พิมพ์ "ลิงก์ครอบครัว" ในแชทส่วนตัวกับเช็กก่อนส่งนะครับ' }]
+      const code = await createFamilyCode(env.DB, event.source?.userId)
+      return code ? [familyCodeMessage(code, env.FAMILY_ADD_URL)] : [quizUnavailableMessage()]
+    }
+  } catch (e) {
+    console.error('quiz command failed', kind, String(e))
+    return [quizUnavailableMessage()]
+  }
+  return null
+}
+
+async function answerCommand(kind, env, event, inGroup) {
+  const quiz = await quizCommand(kind, env, event, inGroup)
+  if (quiz) return quiz
+  if (kind !== 'help') return commandMessages(kind, env.LIFF_URL)
+  return inGroup ? [groupHowToMessage()] : welcomeMessages(env.LIFF_URL)
 }
 
 async function handleEvent(event, env) {
@@ -178,6 +202,10 @@ async function handleEvent(event, env) {
   if (event.type === 'postback' && event.postback.data.startsWith('k=pick')) {
     return reply(token, event.replyToken, answerPick(event.postback.data, liffUrl))
   }
+  if (event.type === 'postback' && event.postback.data.startsWith('k=dq')) {
+    const messages = await answerQuiz(env, event)
+    return messages.length ? reply(token, event.replyToken, messages) : undefined
+  }
   if (event.type === 'postback' && event.postback.data.startsWith('k=fb')) {
     return reply(token, event.replyToken, await answerFeedback(env, event.postback.data))
   }
@@ -189,7 +217,7 @@ async function handleEvent(event, env) {
     if (m.type !== 'text' || !m.mention?.mentionees?.some((x) => x.isSelf)) return
     const typed = withoutBotMention(m)
     if (typedComment(typed)) return reply(token, event.replyToken, await answerComment(env, typedComment(typed)))
-    if (commandOf(typed)) return reply(token, event.replyToken, answerCommand(commandOf(typed), liffUrl, true))
+    if (commandOf(typed)) return reply(token, event.replyToken, await answerCommand(commandOf(typed), env, event, true))
     if (typed) return reply(token, event.replyToken, await checkText(typed, liffUrl, env))
     // "Reply" to a picture + tag the bot: check that picture only.
     if (m.quotedMessageId) return reply(token, event.replyToken, await checkQuoted(env, m.quotedMessageId, liffUrl))
@@ -198,7 +226,7 @@ async function handleEvent(event, env) {
 
   // Short requests ("วิธีใช้" from the rich menu, "ขอเว็บแอปหน่อย") get a link, not a check.
   if (m.type === 'text' && commandOf(m.text)) {
-    return reply(token, event.replyToken, answerCommand(commandOf(m.text), liffUrl, false))
+    return reply(token, event.replyToken, await answerCommand(commandOf(m.text), env, event, false))
   }
   if (m.type === 'text' && typedComment(m.text)) {
     return reply(token, event.replyToken, await answerComment(env, typedComment(m.text)))
@@ -230,8 +258,8 @@ async function webGuard(request, env, cors) {
   return null
 }
 
-const corsHeaders = () => ({
-  'access-control-allow-methods': 'POST, OPTIONS',
+const corsHeaders = (methods = 'POST, OPTIONS') => ({
+  'access-control-allow-methods': methods,
   'access-control-allow-headers': 'content-type',
   vary: 'origin',
 })
@@ -307,9 +335,55 @@ async function webFactcheck(request, env) {
   return Response.json({ matches: text.trim() ? await searchIndex(env, text, min === undefined ? {} : { min, judge: false }) : [] }, { headers: cors })
 }
 
+// The family stats page (?tab=family&t=<token>). GET, so not webGuard (which is POST-only); same origins and rate limit.
+async function webFamily(request, env) {
+  const cors = corsHeaders('GET, OPTIONS')
+  const origin = request.headers.get('origin') ?? ''
+  cors['access-control-allow-origin'] = WEB_ORIGINS.includes(origin) ? origin : WEB_ORIGINS[0]
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+  if (request.method !== 'GET') return new Response('method not allowed', { status: 405, headers: cors })
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  if (env.AI_LIMIT && !(await env.AI_LIMIT.limit({ key: ip })).success) return Response.json({ ok: false, limited: true }, { status: 429, headers: cors })
+  let stats = null
+  try {
+    stats = await statsFor(env.DB, new URL(request.url).searchParams.get('t'))
+  } catch (e) {
+    console.error('family stats failed', String(e))
+    return Response.json({ ok: false }, { status: 500, headers: cors })
+  }
+  return Response.json(stats ?? { ok: false }, { status: stats ? 200 : 404, headers: { ...cors, 'cache-control': 'no-store' } })
+}
+
+// Cron jobs, also fired by hand for the demo: POST /api/quiz/run?job=morning|evening|weekly with header x-admin-key.
+const JOBS = {
+  morning: (env) => morningPush(env),
+  evening: (env) => eveningPush(env, { weekly: false }),
+  weekly: (env) => eveningPush(env, { weekly: true }),
+}
+
+async function runJob(request, env) {
+  const key = request.headers.get('x-admin-key') ?? ''
+  if (!env.ADMIN_KEY || request.method !== 'POST' || key.length !== env.ADMIN_KEY.length || key !== env.ADMIN_KEY) {
+    return new Response('not found', { status: 404 })
+  }
+  const job = JOBS[new URL(request.url).searchParams.get('job')]
+  if (!job) return Response.json({ ok: false, jobs: Object.keys(JOBS) }, { status: 400 })
+  return Response.json({ ok: true, result: await job(env) })
+}
+
 export default {
+  // 0 1 * * * = 08:00 Thai (morning question), 0 13 * * * = 20:00 Thai (family log; Sunday = weekly summary).
+  async scheduled(event, env, ctx) {
+    const job = event.cron === '0 1 * * *' ? JOBS.morning : event.cron === '0 13 * * *' ? (e) => eveningPush(e) : null
+    if (!job) return console.warn('unknown cron', event.cron)
+    ctx.waitUntil(job(env).catch((e) => console.error('cron failed', event.cron, String(e))))
+  },
+
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname
+    if (path === '/family') return familyWebhook(request, env, ctx)
+    if (path === '/api/family') return webFamily(request, env)
+    if (path === '/api/quiz/run') return runJob(request, env)
     if (path === '/api/analyze') return webAnalyze(request, env)
     if (path === '/api/image') return webImage(request, env)
     if (path === '/api/feedback') return webFeedback(request, env)

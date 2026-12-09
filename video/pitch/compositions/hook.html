@@ -1,0 +1,69 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f172a; overflow: hidden; }
+    #hook-bubble-wrap { position: absolute; left: 420px; top: 400px; width: 1080px; }
+    #hook-bubble { width: 1080px; border-radius: 28px; }
+    #hook-line1 { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font-weight: 700; font-size: 46px; color: #cbd5e1; }
+    .hook-news { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #0f172a; }
+    .hook-news .shot { position: absolute; left: 360px; top: 60px; width: 1200px; height: 900px; overflow: hidden;
+      border-radius: 14px; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6); background: #fff; }
+    .hook-news img { position: absolute; left: 0; top: 0; width: 1200px; }
+    .hook-news .credit { left: 360px; top: 984px; }
+    #hook-flash { position: absolute; inset: 0; background: #e2e8f0; opacity: 0; }
+    #hook-ph { left: 160px; top: 120px; width: 1000px; height: 840px; }
+    #hook-voice { position: absolute; left: 1220px; top: 400px; width: 600px; font-weight: 900; font-size: 64px; line-height: 1.35; color: #f8fafc; }
+    #hook-voice small { display: block; font-size: 26px; font-weight: 400; color: #94a3b8; margin-top: 24px; }
+  </style>
+  <div id="root" class="th" data-composition-id="hook" data-width="1920" data-height="1080">
+    <!-- 0–4 s: the real scam SMS from the demo recording, alone in the dark -->
+    <div id="hook-open" class="clip" data-start="0" data-duration="4" data-track-index="1">
+      <div id="hook-line1">ข้อความแบบนี้ ถูกส่งต่อกันในกลุ่ม LINE ทุกวัน</div>
+      <div id="hook-bubble-wrap"><img id="hook-bubble" src="assets/img/scam_bubble.png" alt="" /></div>
+    </div>
+
+    <!-- 4–14 s: three real headlines, whole page with logo, headline and date, credited -->
+    <div id="hook-n1" class="hook-news clip" data-start="4" data-duration="3.4" data-track-index="1">
+      <div class="shot"><img id="hook-n1-img" src="assets/news/n1_posttoday.png" alt="" /></div>
+      <div class="credit">ที่มา: PostToday · 7 ธ.ค. 2569</div>
+    </div>
+    <div id="hook-n2" class="hook-news clip" data-start="7.4" data-duration="3.3" data-track-index="1">
+      <div class="shot"><img id="hook-n2-img" src="assets/news/n2_thaipbs.png" alt="" /></div>
+      <div class="credit">ที่มา: Thai PBS · 27 เม.ย. 2569</div>
+    </div>
+    <div id="hook-n3" class="hook-news clip" data-start="10.7" data-duration="3.3" data-track-index="1">
+      <div class="shot"><img id="hook-n3-img" src="assets/news/n3_verify.png" alt="" /></div>
+      <div class="credit">ที่มา: Thai PBS Verify · 19 ม.ค. 2026</div>
+    </div>
+
+    <!-- 14–20 s: TEAM TO SHOOT. Elderly hands, dim room, cold screen light -->
+    <div id="hook-end" class="clip" data-start="14" data-duration="6" data-track-index="1">
+      <div id="hook-ph" class="ph">
+        <span class="ph-badge">ทีมต้องถ่าย · ฉาก 1</span>
+        <div class="ph-role">มือผู้สูงอายุถือมือถือ ในห้องมืด</div>
+        <div class="ph-dir">ถ่ายใกล้ เห็นแค่มือกับจอ · แสงจอสีฟ้าส่องมือ ห้องมืด<br />จอโชว์สายเรียกเข้า "ลูก" แล้วค่อยๆ ดันกล้องเข้า 6 วินาที<br />ไม่ต้องเห็นหน้า</div>
+      </div>
+      <div id="hook-voice">เสียงนี้… อาจไม่ใช่ลูกของคุณ<small>มิจฉาชีพใช้ AI ปลอมเสียงและหน้าคนในครอบครัว (Thai PBS Verify)</small></div>
+    </div>
+
+    <div id="hook-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // open: the bubble flickers in like a notification, then slowly drifts
+    tl.fromTo("#hook-line1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.4);
+    tl.fromTo("#hook-bubble-wrap", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 0.9);
+    tl.fromTo("#hook-bubble-wrap", { x: -6 }, { x: 6, duration: 0.06, repeat: 5, yoyo: true, ease: "none" }, 2.6);
+    tl.fromTo("#hook-bubble-wrap", { scale: 1 }, { scale: 1.06, duration: 2.4, ease: "none", immediateRender: false }, 1.25);
+    // news: slow push in on each page, a white glitch flash on each cut
+    [["#hook-n1-img", 4, 3.4], ["#hook-n2-img", 7.4, 3.3], ["#hook-n3-img", 10.7, 3.3]].forEach(([s, t, d]) => {
+      tl.fromTo(s, { scale: 1, y: 0, transformOrigin: "50% 30%" }, { scale: 1.12, y: -20, duration: d, ease: "none" }, t);
+      tl.fromTo("#hook-flash", { opacity: 0.55 }, { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, t);
+    });
+    tl.fromTo("#hook-flash", { opacity: 0.4 }, { opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, 14);
+    tl.fromTo("#hook-ph", { scale: 1 }, { scale: 1.04, duration: 5.5, ease: "none", immediateRender: false }, 14.5);
+    tl.fromTo("#hook-voice small", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 17.2);
+    tl.fromTo("#hook-voice", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 15.2);
+    tl.fromTo("#hook-ph", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 14);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

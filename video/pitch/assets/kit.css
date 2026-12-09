@@ -1,0 +1,88 @@
+/* Shared look for every scene: fonts, colours, phone frame, zoom card, placeholders, subtitles. */
+@font-face { font-family: "TH"; src: url("fonts/NotoSans-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "TH"; src: url("fonts/NotoSans-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "TH"; src: url("fonts/NotoSans-Black.ttf"); font-weight: 900; }
+@font-face { font-family: "TH"; src: url("fonts/NotoSansThai-Regular.ttf"); font-weight: 400; unicode-range: U+0E00-0E7F; }
+@font-face { font-family: "TH"; src: url("fonts/NotoSansThai-Bold.ttf"); font-weight: 700; unicode-range: U+0E00-0E7F; }
+@font-face { font-family: "TH"; src: url("fonts/NotoSansThai-Black.ttf"); font-weight: 900; unicode-range: U+0E00-0E7F; }
+
+:root {
+  --slate: #0f172a;
+  --slate2: #1e293b;
+  --cream: #fffbeb;
+  --ink: #0f172a;
+  --muted: #475569;
+  --red: #b71c1c;
+  --orange: #e07a00;
+  --green: #2e7d32;
+  --navy: #13294b;
+  --line: #06c755;
+}
+
+.fill { position: absolute; inset: 0; }
+.th { font-family: "TH", sans-serif; }
+
+/* Phone: the recording is 1080x2340; shown 434x940 inside a 12px bezel. */
+.phone {
+  position: absolute; width: 458px; height: 964px; border-radius: 48px;
+  background: #0b1220; padding: 12px; box-shadow: 0 34px 90px rgba(15, 23, 42, 0.38);
+}
+.phone .screen { position: relative; width: 434px; height: 940px; border-radius: 36px; overflow: hidden; background: #000; }
+.phone video { position: absolute; left: 0; top: 0; width: 434px; height: 940px; object-fit: cover; }
+
+/* Zoom card: a second copy of the same clip, cropped and enlarged. */
+.zoom {
+  position: absolute; overflow: hidden; border-radius: 26px; border: 6px solid #fff;
+  box-shadow: 0 26px 70px rgba(15, 23, 42, 0.3); background: #000;
+}
+.zoom .pan { position: absolute; left: 0; top: 0; }
+.zoom video { position: absolute; left: 0; top: 0; }
+
+/* Right-hand copy block. */
+.tag {
+  position: absolute; font-family: "TH", sans-serif; font-weight: 700; font-size: 28px; color: #fff;
+  padding: 6px 20px; border-radius: 999px;
+}
+.title { position: absolute; font-family: "TH", sans-serif; font-weight: 900; font-size: 72px; line-height: 1.25; color: var(--ink); }
+.sub { position: absolute; font-family: "TH", sans-serif; font-weight: 400; font-size: 36px; line-height: 1.45; color: var(--muted); }
+
+/* Placeholder for footage the team still has to shoot. */
+.ph {
+  position: absolute; border: 4px dashed rgba(148, 163, 184, 0.7); border-radius: 28px;
+  background: repeating-linear-gradient(135deg, rgba(148, 163, 184, 0.10) 0 22px, rgba(148, 163, 184, 0.04) 22px 44px);
+  font-family: "TH", sans-serif; color: #cbd5e1; padding: 40px 48px;
+}
+.ph .ph-badge {
+  display: inline-block; font-weight: 700; font-size: 24px; color: #0f172a; background: #fbbf24;
+  padding: 4px 16px; border-radius: 999px;
+}
+.ph .ph-role { font-weight: 900; font-size: 46px; color: #f8fafc; margin-top: 18px; }
+.ph .ph-dir { font-size: 28px; line-height: 1.55; margin-top: 14px; color: #cbd5e1; }
+.ph.light { color: #475569; border-color: rgba(71, 85, 105, 0.55);
+  background: repeating-linear-gradient(135deg, rgba(71, 85, 105, 0.08) 0 22px, rgba(71, 85, 105, 0.03) 22px 44px); }
+.ph.light .ph-role { color: #0f172a; }
+.ph.light .ph-dir { color: #475569; }
+
+/* Lower third (interview name). */
+.lower {
+  position: absolute; font-family: "TH", sans-serif; background: rgba(15, 23, 42, 0.86); color: #fff;
+  border-left: 8px solid #fbbf24; padding: 12px 26px; border-radius: 6px;
+}
+.lower b { display: block; font-size: 34px; font-weight: 700; }
+.lower span { font-size: 24px; color: #cbd5e1; }
+
+/* Burned-in Thai subtitle, bottom centre, inside the 80% title-safe box. */
+.subtitle {
+  position: absolute; left: 192px; right: 192px; bottom: 96px; text-align: center;
+  font-family: "TH", sans-serif; font-weight: 700; font-size: 44px; line-height: 1.4; color: #fff;
+  text-shadow: 0 0 6px #000, 0 2px 4px #000, 0 0 2px #000;
+}
+
+/* Source credit chip for real news and statistics. */
+.credit {
+  position: absolute; font-family: "TH", sans-serif; font-size: 28px; color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.82); padding: 6px 16px; border-radius: 8px;
+}
+
+/* Subtitles on the warm (cream) scenes: dark text on a light plate. */
+.light-scene .subtitle { color: #0f172a; text-shadow: none; background: rgba(255, 255, 255, 0.85); padding: 6px 24px; border-radius: 12px; }

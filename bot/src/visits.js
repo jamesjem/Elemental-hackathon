@@ -1,7 +1,7 @@
 // Web app opens ("how many people, and when"). Stored in D1 (binding DB, migrations/0003).
 // The visitor id is random, made by the browser; we never store IPs, names or LINE ids.
 
-const PAGES = ['check', 'learn', 'media', 'quiz', 'shared']
+const PAGES = ['check', 'learn', 'media', 'quiz', 'shared', 'family']
 const VISITOR = /^[a-z0-9]{16,40}$/
 
 /** Cleans one visit. Returns null if it is not a valid one. */

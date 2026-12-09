@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--cream); overflow: hidden; }
+    #fm-title { position: absolute; left: 120px; top: 90px; width: 1680px; font-size: 64px; font-weight: 900; color: #0f172a; }
+    #fm-sub { position: absolute; left: 120px; top: 190px; font-size: 34px; color: #475569; }
+    /* left: family bot chat (drawn) */
+    #fm-phone { left: 140px; top: 280px; height: 760px; }
+    #fm-phone .screen { height: 736px; background: #c9d6e8; }
+    .fm-head { position: absolute; left: 0; top: 0; width: 434px; height: 80px; background: #2e7d32; color: #fff; font-size: 24px; font-weight: 700; padding: 34px 0 0 26px; }
+    .card { position: absolute; left: 18px; width: 398px; background: #fff; border-radius: 20px; padding: 16px 20px; font-size: 21px; line-height: 1.5; color: #0f172a; }
+    .card h4 { font-size: 22px; font-weight: 900; color: #13294b; margin-bottom: 6px; }
+    .ok { color: #2e7d32; font-weight: 700; }
+    .no { color: #b71c1c; font-weight: 700; }
+    .tip { margin-top: 8px; background: #fff7e0; border-radius: 12px; padding: 8px 12px; font-size: 19px; }
+    /* right: stats page (drawn, same layout as the web page) */
+    #fm-stats { position: absolute; left: 720px; top: 280px; width: 1060px; height: 700px; background: #fff; border-radius: 32px;
+      box-shadow: 0 26px 70px rgba(15, 23, 42, 0.18); padding: 40px 50px; }
+    #fm-stats h3 { font-size: 40px; font-weight: 900; color: #13294b; }
+    .nums { display: flex; gap: 30px; margin-top: 26px; }
+    .num { flex: 1; background: #f1f5f9; border-radius: 22px; padding: 18px 24px; }
+    .num b { display: block; font-size: 64px; font-weight: 900; color: #0f172a; }
+    .num span { font-size: 24px; color: #475569; }
+    #fm-bars { position: relative; height: 200px; margin-top: 34px; display: flex; align-items: flex-end; gap: 10px; }
+    .bar { flex: 1; background: #fca5a5; border-radius: 6px 6px 0 0; position: relative; overflow: hidden; }
+    .bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #2e7d32; }
+    .types { display: flex; gap: 24px; margin-top: 30px; font-size: 26px; }
+    .types div { flex: 1; border-left: 8px solid #2e7d32; padding-left: 14px; }
+    .types .weak { border-color: #b71c1c; }
+  </style>
+  <div id="root" class="th" data-composition-id="family" data-width="1920" data-height="1080">
+    <div id="fm-all" class="clip" data-start="0" data-duration="18" data-track-index="1">
+      <div id="fm-title">บอทครอบครัว: ลูกหลานรู้ทุกวัน ว่าพ่อแม่รู้ทันแค่ไหน</div>
+      <div id="fm-sub">สรุปทุกคืน 2 ทุ่ม · สรุปรายสัปดาห์ทุกวันอาทิตย์ · พร้อมคำแนะนำ</div>
+      <div id="fm-phone" class="phone"><div class="screen">
+        <div class="fm-head">บอทครอบครัว</div>
+        <div id="fm-c1" class="card" style="top:100px"><h4>สรุปวันนี้ของแม่</h4>
+          ควิซ "คลิปนายกฯ ชวนลงทุน" <span class="ok">ตอบถูก</span><br />ตอบติดต่อกัน 6 วันแล้ว</div>
+        <div id="fm-c2" class="card" style="top:290px"><h4>สรุปสัปดาห์นี้</h4>
+          ตอบ 6/7 วัน · ถูก 83%<br />ข่าวปลอม <span class="no">ยังพลาดบ่อย</span>
+          <div class="tip">คำแนะนำ: ชวนแม่คุยว่าก่อนแชร์ข่าว ให้ส่งให้บอทเช็กก่อน หรือดูที่ AFNC</div></div>
+        <div id="fm-c3" class="card" style="top:580px; background:#06c755; color:#fff; text-align:center; font-weight:700">เปิดหน้าสถิติทั้งหมด</div>
+      </div></div>
+      <div id="fm-stats">
+        <h3>สถิติของแม่</h3>
+        <div class="nums">
+          <div class="num"><b id="fm-n1">42</b><span>ข้อที่ตอบแล้ว</span></div>
+          <div class="num"><b>81%</b><span>ตอบถูก</span></div>
+          <div class="num"><b>6 วัน</b><span>ตอบติดต่อกัน</span></div>
+        </div>
+        <div id="fm-bars">
+          <div class="bar" style="height:100%"><i style="height:100%"></i></div><div class="bar" style="height:100%"><i style="height:0%"></i></div>
+          <div class="bar" style="height:100%"><i style="height:100%"></i></div><div class="bar" style="height:0%"></div>
+          <div class="bar" style="height:100%"><i style="height:100%"></i></div><div class="bar" style="height:100%"><i style="height:100%"></i></div>
+          <div class="bar" style="height:100%"><i style="height:0%"></i></div><div class="bar" style="height:100%"><i style="height:100%"></i></div>
+          <div class="bar" style="height:100%"><i style="height:100%"></i></div><div class="bar" style="height:100%"><i style="height:100%"></i></div>
+          <div class="bar" style="height:0%"></div><div class="bar" style="height:100%"><i style="height:100%"></i></div>
+          <div class="bar" style="height:100%"><i style="height:100%"></i></div><div class="bar" style="height:100%"><i style="height:100%"></i></div>
+        </div>
+        <div class="types"><div>รูป/คลิป AI 90%</div><div>ข้อความหลอก 86%</div><div class="weak">ข่าวปลอม 67%</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#fm-title", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.2);
+    tl.fromTo("#fm-sub", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.8);
+    tl.fromTo("#fm-phone", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }, 1.2);
+    tl.fromTo("#fm-c1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.0);
+    tl.fromTo("#fm-c2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4.5);
+    tl.fromTo("#fm-c3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 8.0);
+    tl.fromTo("#fm-stats", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.7, ease: "power2.out" }, 9.0);
+    tl.fromTo("#fm-bars .bar", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 10.0);
+    tl.fromTo(".types div", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.25 }, 12.0);
+    tl.fromTo(".types .weak", { scale: 1 }, { scale: 1.08, duration: 0.4, yoyo: true, repeat: 1, ease: "power1.inOut" }, 13.5);
+    window.__timelines["family"] = tl;
+  </script>
+</template>

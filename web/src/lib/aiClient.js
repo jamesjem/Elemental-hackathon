@@ -1,7 +1,7 @@
 // Web app → the bot's /api/analyze (Workers AI). Any failure, timeout or rate limit = no AI opinion.
 import { parseAiReply } from './ai.js'
 
-const BOT_URL = import.meta.env.VITE_BOT_URL || 'https://check-before-send-bot.checkbot-2569.workers.dev'
+export const BOT_URL = import.meta.env.VITE_BOT_URL || 'https://check-before-send-bot.checkbot-2569.workers.dev'
 
 export async function analyzeOnline(text, { timeoutMs = 9000 } = {}) {
   const ctrl = new AbortController()

@@ -3,12 +3,23 @@
 #   npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
 #   npx wrangler secret put SIGHTENGINE_USER     (optional: AI-image check, sightengine.com free plan)
 #   npx wrangler secret put SIGHTENGINE_SECRET
+#   npx wrangler secret put FAMILY_CHANNEL_SECRET        (optional: family bot at /family, see FAMILY_BOT.md)
+#   npx wrangler secret put FAMILY_CHANNEL_ACCESS_TOKEN
+#   npx wrangler secret put ADMIN_KEY                    (optional: POST /api/quiz/run to fire the pushes by hand)
 name = "check-before-send-bot"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
 LIFF_URL = "https://liff.line.me/2013046936-1Bz8Khr2"
+# "Add friend" link of the family bot (LINE Developers → family channel → Messaging API → QR / basic ID)
+# Empty until the family channel exists; the reply then says "ask the team" instead of a dead link.
+FAMILY_ADD_URL = ""
+
+# Daily quiz: 01:00 UTC = 08:00 Thai (question to subscribed chats), 13:00 UTC = 20:00 Thai (family log / Sunday summary).
+# LINE free plan in Thailand ≈ 300 push messages a month, and a push to a group counts every member.
+[triggers]
+crons = ["0 1 * * *", "0 13 * * *"]
 
 # Workers AI (free tier) reads the text in screenshots people send.
 [ai]

@@ -1487,3 +1487,346 @@ mark {
 .glossary dd {
   margin: 4px 0 0;
 }
+
+/* ---------- Bottom bar (main navigation) ---------- */
+:root {
+  --bottombar-h: 72px;
+}
+
+.has-bottombar .main {
+  padding-bottom: calc(28px + var(--bottombar-h) + env(safe-area-inset-bottom));
+}
+
+.bottombar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 11;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(560px, 100%);
+  min-height: var(--bottombar-h);
+  padding: 4px 4px env(safe-area-inset-bottom);
+  transform: translateX(-50%);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px rgba(16, 24, 40, 0.08);
+}
+
+.bottombar-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px; /* fixed: four labels must fit a 360px phone even in big-text mode */
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottombar-tab[aria-current='page'] {
+  color: var(--brand-ink);
+  background: var(--pill-bg);
+  font-weight: 600;
+}
+
+.bottombar-tab span {
+  white-space: nowrap;
+}
+
+.bottombar-tab[aria-current='page']::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 4px;
+  margin-bottom: 2px;
+  border-radius: 4px;
+  background: var(--amber);
+}
+
+.bottombar-tab:active {
+  transform: scale(0.96);
+}
+
+.bottombar-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Result screen: its action bar sits just above the bottom bar. */
+.has-bottombar .actionbar {
+  bottom: calc(var(--bottombar-h) + env(safe-area-inset-bottom));
+  padding-bottom: 10px;
+  animation: none;
+}
+
+.has-bottombar .result {
+  padding-bottom: 84px;
+}
+
+@media (max-width: 360px) {
+  .bottombar-tab {
+    font-size: 13px;
+  }
+}
+
+.call-card {
+  border-color: var(--red-line);
+  text-decoration: none;
+}
+
+/* ---------- Quiz with pictures and clips ---------- */
+.quiz-modes {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  overflow: visible;
+}
+
+.quiz-modes button {
+  padding: 6px 4px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.quiz-modes button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quiz-media {
+  margin: 0;
+}
+
+.quiz-zoom-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  cursor: zoom-in;
+}
+
+.quiz-media img,
+.quiz-media video {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  background: #0b1220;
+}
+
+.quiz-zoom-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 41, 74, 0.85);
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.quiz-credit {
+  font-size: 0.85rem !important;
+  color: var(--muted) !important;
+}
+
+.quiz-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.quiz-zoom img {
+  max-width: 100%;
+  max-height: calc(100% - 90px);
+  object-fit: contain;
+}
+
+.quiz-zoom-close {
+  min-width: 160px;
+}
+
+/* ---------- Family stats ---------- */
+.family-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.family-stat {
+  margin: 0;
+  padding: 14px 8px;
+  text-align: center;
+}
+
+.family-stat strong {
+  display: block;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--brand-ink);
+}
+
+.family-stat span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.family-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 140px;
+  margin-top: 10px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--line);
+}
+
+.family-bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.family-bar-all {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: var(--red-line);
+  overflow: hidden;
+}
+
+.family-bar-ok {
+  display: block;
+  width: 100%;
+  background: var(--green);
+}
+
+.family-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.family-legend {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+
+.family-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.family-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.family-key-ok {
+  background: var(--green);
+}
+
+.family-key-all {
+  background: var(--red-line);
+}
+
+.family-types,
+.family-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.family-type-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.family-types li.weak .family-type-head strong {
+  color: var(--red);
+}
+
+.family-meter {
+  margin: 0;
+}
+
+.family-weak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.family-recent li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.family-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.family-recent li.ok .family-mark {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid var(--green-line);
+}
+
+.family-recent li.bad .family-mark {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-line);
+}
+
+.family-recent-text small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}

@@ -1,2 +1,10 @@
 web/eval/results.csv
 bot/data/
+
+# pitch video: raw footage, news screenshots and renders stay local
+video/raw/
+video/pitch/assets/news/
+video/pitch/renders/
+video/drafts/f_*.png
+video/**/*.mp4
+video/pitch/.hyperframes/

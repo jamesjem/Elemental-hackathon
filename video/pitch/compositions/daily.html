@@ -1,0 +1,98 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #e8edf3; overflow: hidden; }
+    /* LINE group chat mock, drawn (the real push is not recorded yet) */
+    #dq-phone { left: 731px; top: 58px; }
+    #dq-phone .screen { background: #8cabd9; }
+    .dq-head { position: absolute; left: 0; top: 0; width: 434px; height: 96px; background: #243a5e; color: #fff;
+      font-size: 26px; font-weight: 700; padding: 46px 0 0 30px; }
+    .dq-head span { font-size: 20px; font-weight: 400; color: #c7d2e3; margin-left: 8px; }
+    .msg { position: absolute; left: 18px; width: 400px; }
+    .msg .who { font-size: 17px; color: #1e293b; margin: 0 0 4px 62px; }
+    .msg .av { position: absolute; left: 0; top: 0; width: 50px; height: 50px; border-radius: 50%; }
+    .msg .bb { margin-left: 62px; background: #fff; border-radius: 20px; padding: 12px 18px; font-size: 22px; color: #0f172a;
+      display: inline-block; max-width: 330px; line-height: 1.4; }
+    .msg.me .bb { background: #06c755; color: #fff; }
+    .msg.me { text-align: right; }
+    .flower { margin-left: 62px; width: 300px; height: 210px; border-radius: 18px; overflow: hidden; position: relative;
+      background: radial-gradient(circle at 25% 30%, #ffd1e6 0 18%, transparent 19%), radial-gradient(circle at 75% 60%, #ffe08a 0 16%, transparent 17%),
+                  radial-gradient(circle at 45% 80%, #ffb3c9 0 14%, transparent 15%), linear-gradient(160deg, #ff8fb8, #ffcf6b); }
+    .flower b { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-size: 34px; font-weight: 900; color: #fff;
+      text-shadow: 0 2px 6px rgba(160, 30, 80, 0.7); }
+    #dq-chat2 { background: #8cabd9; }
+    .quiz { margin-left: 62px; width: 330px; background: #fff; border-radius: 20px; overflow: hidden; }
+    .quiz img { width: 330px; height: 230px; object-fit: cover; display: block; }
+    .quiz .qh { background: #13294b; color: #fff; font-size: 19px; font-weight: 700; padding: 8px 16px; }
+    .quiz .qt { font-size: 24px; font-weight: 700; padding: 12px 16px 6px; color: #0f172a; }
+    .quiz .btns { display: flex; gap: 10px; padding: 8px 16px 16px; }
+    .quiz .btn { flex: 1; text-align: center; font-size: 21px; font-weight: 700; border-radius: 12px; padding: 10px 0; color: #fff; }
+    #dq-real { background: #2e7d32; }
+    #dq-fake { background: #b71c1c; }
+    #dq-tap { position: absolute; left: 300px; top: 700px; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 30%, rgba(255, 255, 255, 0.35) 55%, rgba(255, 255, 255, 0) 70%); }
+    /* copy on both sides of the phone */
+    .say { position: absolute; font-weight: 900; color: #0f172a; line-height: 1.3; }
+    #dq-q1 { left: 120px; top: 300px; width: 560px; font-size: 54px; }
+    #dq-q2 { left: 1250px; top: 330px; width: 560px; font-size: 54px; }
+    #dq-q2 em { font-style: normal; color: #b71c1c; }
+    #dq-end { position: absolute; inset: 0; background: #13294b; }
+    #dq-l1 { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 60px; font-weight: 700; color: #cbd5e1; }
+    #dq-logo { position: absolute; left: 885px; top: 450px; width: 150px; height: 150px; }
+    #dq-name { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 110px; font-weight: 900; color: #fff; }
+  </style>
+  <div id="root" class="th" data-composition-id="daily" data-width="1920" data-height="1080">
+    <!-- 0–11 s: an ordinary family group: "Happy Monday" pictures -->
+    <div id="dq-a" class="clip" data-start="0" data-duration="11" data-track-index="1">
+      <div id="dq-phone" class="phone"><div class="screen">
+        <div class="dq-head">ครอบครัวเรา <span>(5)</span></div>
+        <div id="dq-m1" class="msg" style="top:120px"><div class="av" style="background:#f59e0b"></div><div class="who">แม่</div>
+          <div class="flower"><b>สวัสดีวันจันทร์</b></div></div>
+        <div id="dq-m2" class="msg" style="top:390px"><div class="av" style="background:#8b5cf6"></div><div class="who">ป้าแดง</div>
+          <div class="flower" style="filter:hue-rotate(60deg)"><b>สวัสดีวันจันทร์</b></div></div>
+        <div id="dq-m3" class="msg" style="top:660px"><div class="av" style="background:#0ea5e9"></div><div class="who">พ่อ</div>
+          <div class="bb">สวัสดีวันจันทร์ครับ ขอให้มีความสุข</div></div>
+        <div id="dq-m4" class="msg me" style="top:790px"><div class="bb">สวัสดีครับ</div></div>
+      </div></div>
+      <div id="dq-q1" class="say">คุณจะรู้สึกยังไง…<br />ถ้าแชทกลุ่มครอบครัว<br />เปลี่ยนจาก<br />"สวัสดีวันจันทร์"</div>
+    </div>
+    <!-- 11–21 s: the same group, now the daily quiz from the bot; Mum answers -->
+    <div id="dq-b" class="clip" data-start="11" data-duration="10" data-track-index="1">
+      <div id="dq-phone2" class="phone" style="left:731px;top:58px"><div id="dq-chat2" class="screen">
+        <div class="dq-head">ครอบครัวเรา <span>(6)</span></div>
+        <div id="dq-b1" class="msg" style="top:120px"><div class="av" style="background:#13294b"></div><div class="who">เช็กก่อนส่ง</div>
+          <div class="quiz"><div class="qh">ควิซรู้ทัน AI ประจำวัน</div><img src="assets/img/quiz_face.jpg" alt="" />
+            <div class="qt">รูปนี้จริงหรือปลอม?</div>
+            <div class="btns"><div id="dq-real" class="btn">ของจริง</div><div id="dq-fake" class="btn">ปลอม / AI</div></div></div></div>
+        <div id="dq-tap" data-layout-ignore></div>
+        <div id="dq-b2" class="msg" style="top:640px"><div class="av" style="background:#13294b"></div><div class="who">เช็กก่อนส่ง</div>
+          <div class="bb"><b style="color:#2e7d32">@แม่ ตอบถูก!</b> หน้านี้ AI สร้าง ดูต่างหูกับขอบผมที่เบลอแปลกๆ</div></div>
+        <div id="dq-b3" class="msg me" style="top:830px"><div class="bb">แม่เก่งมาก!</div></div>
+      </div></div>
+      <div id="dq-q2" class="say">เป็นควิซ<br /><em>ข่าวปลอม</em><br />และ <em>AI</em><br />ทุกเช้า</div>
+    </div>
+    <!-- 21–28 s: product reveal -->
+    <div id="dq-end" class="clip" data-start="21" data-duration="7" data-track-index="1">
+      <div id="dq-l1">และนั่นคือ product ของพวกเราในวันนี้</div>
+      <img id="dq-logo" src="assets/img/logo.svg" alt="" />
+      <div id="dq-name">เช็กก่อนส่ง</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    ["#dq-m1", "#dq-m2", "#dq-m3", "#dq-m4"].forEach((id, i) =>
+      tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.4 + i * 1.3));
+    tl.fromTo("#dq-q1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" }, 6.2);
+    tl.fromTo("#dq-phone2", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 11);
+    tl.fromTo("#dq-b1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.6)" }, 11.6);
+    tl.fromTo("#dq-tap", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 15.2);
+    tl.to("#dq-tap", { opacity: 0, duration: 0.3 }, 15.8);
+    tl.fromTo("#dq-fake", { scale: 1 }, { scale: 0.92, duration: 0.15, yoyo: true, repeat: 1 }, 15.3);
+    tl.fromTo("#dq-b2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 16.3);
+    tl.fromTo("#dq-b3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 18.0);
+    tl.fromTo("#dq-q2", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" }, 12.4);
+    tl.fromTo("#dq-l1", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.out" }, 21.3);
+    tl.fromTo("#dq-logo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 23.0);
+    tl.fromTo("#dq-name", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 23.4);
+    window.__timelines["daily"] = tl;
+  </script>
+</template>

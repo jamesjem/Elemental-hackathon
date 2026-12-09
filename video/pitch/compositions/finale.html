@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fffbeb; overflow: hidden; }
+    #fin-ph { left: 96px; top: 54px; width: 1728px; height: 820px; }
+    #fin-slate { position: absolute; inset: 0; background: #fffbeb; }
+    #fin-logo { position: absolute; left: 200px; top: 190px; width: 170px; height: 170px; }
+    #fin-name { position: absolute; left: 400px; top: 168px; font-size: 120px; font-weight: 900; color: #13294b; line-height: 1.2; }
+    #fin-line { position: absolute; left: 200px; top: 410px; width: 980px; font-size: 44px; line-height: 1.45; color: #0f172a; font-weight: 700; }
+    #fin-team { position: absolute; left: 200px; top: 640px; font-size: 34px; color: #475569; }
+    #fin-team b { color: #13294b; font-size: 44px; display: block; }
+    #fin-owl { position: absolute; left: 960px; top: 600px; width: 240px; border-radius: 22px; }
+    #fin-qr-box { position: absolute; left: 1320px; top: 170px; width: 440px; height: 560px; background: #fff; border-radius: 30px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.15); text-align: center; padding-top: 36px; }
+    #fin-qr { width: 360px; height: 360px; }
+    #fin-qr-box b { display: block; font-size: 34px; color: #0f172a; margin-top: 14px; }
+    #fin-qr-box span { display: block; font-size: 28px; color: #475569; margin-top: 6px; }
+    #fin-src { position: absolute; left: 200px; right: 160px; top: 930px; font-size: 24px; line-height: 1.5; color: #64748b; }
+  </style>
+  <div id="root" class="th light-scene" data-composition-id="finale" data-width="1920" data-height="1080">
+    <!-- 0–8 s: TEAM TO SHOOT. Callback to scene 1, warm room -->
+    <div id="fin-cb" class="clip" data-start="0" data-duration="8" data-track-index="1">
+      <div id="fin-ph" class="ph light">
+        <span class="ph-badge">ทีมต้องถ่าย · ฉาก 7</span>
+        <div class="ph-role">มือคู่เดิมจากฉาก 1 · ห้องสว่างอุ่น</div>
+        <div class="ph-dir">มุมเดียวกับฉาก 1 แต่เปิดไฟ แสงทอง<br />บนจอเป็นผลตรวจของเช็กก่อนส่ง<br />กล้องค่อยๆ ถอยออก ให้เห็นครอบครัวนั่งยิ้มด้วยกัน</div>
+      </div>
+      <div class="subtitle" data-layout-allow-caption-zone>เพราะเทคโนโลยีที่แท้จริง ไม่ควรทิ้งใครไว้ข้างหลัง</div>
+    </div>
+
+    <!-- 8–20 s: end slate -->
+    <div id="fin-slate" class="clip" data-start="8" data-duration="12" data-track-index="1">
+      <img id="fin-logo" src="assets/img/logo.svg" alt="" />
+      <div id="fin-name">เช็กก่อนส่ง</div>
+      <div id="fin-line">เกราะป้องกันข่าวปลอม กลโกง และสื่อ AI ที่ใช้ง่ายที่สุด แค่ปลายนิ้วใน LINE</div>
+      <div id="fin-team">ทีม<b>พวกข้าคือเทพเจ้า</b></div>
+      <img id="fin-owl" src="assets/img/owl_from_clip.png" alt="" />
+      <div id="fin-qr-box">
+        <img id="fin-qr" src="assets/img/qr-liff.png" alt="" />
+        <b>สแกนลองใช้ใน LINE</b>
+        <span>jamesjem.github.io/Elemental-hackathon</span>
+      </div>
+      <div id="fin-src">ที่มาข่าวและตัวเลข: PostToday (7 ธ.ค. 2569) · Thai PBS (27 เม.ย. 2569) · Thai PBS Verify (19 ม.ค. 2026) · ศูนย์ ACSC สำนักงานตำรวจแห่งชาติ</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#fin-ph", { scale: 1.06 }, { scale: 1, duration: 7.8, ease: "sine.out" }, 0);
+    tl.fromTo("#fin-cb .subtitle", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.0);
+    tl.fromTo("#fin-logo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 8.0);
+    tl.fromTo("#fin-name", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 8.5);
+    tl.fromTo("#fin-line", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 9.2);
+    tl.fromTo("#fin-qr-box", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "back.out(1.5)" }, 10.4);
+    tl.fromTo("#fin-team", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 11.4);
+    tl.fromTo("#fin-owl", { opacity: 0, y: 40, rotation: 8 }, { opacity: 1, y: 0, rotation: 0, duration: 0.7, ease: "back.out(1.6)" }, 11.8);
+    tl.fromTo("#fin-src", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 12.6);
+    tl.fromTo("#fin-qr-box", { scale: 1 }, { scale: 1.03, duration: 0.5, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, 14.5);
+    window.__timelines["finale"] = tl;
+  </script>
+</template>

@@ -1,0 +1,30 @@
+"จริงหรือปลอม?" quiz media. Fakes (AI images, AI videos, deepfakes) are shown on purpose, as teaching examples.
+Images were resized and re-compressed; videos were trimmed, resized and re-encoded (H.264/AAC). Posters (.jpg next to each .mp4) are frames from the same clip.
+m01 and m02 point at files in web/public/media/ (see web/public/media/CREDITS.txt).
+
+m03.jpg: REAL. Volunteers unloading relief goods during the 2011 Thailand floods. Donavanik, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:2011_Thailand_Floods_01.jpg
+m04.jpg: FAKE (AI image). Viral hoax image of the Hollywood sign burning, 2025 California wildfires. Unknown author, public domain. https://commons.wikimedia.org/wiki/File:AI-generated_deepfake_hoax_image_of_the_Hollywood_sign_during_the_2025_California_wildfires.jpg
+m05.mp4/.jpg: REAL. Train passing through Maeklong Railway Market, 2011 (trimmed). michael wong, CC BY 3.0. https://commons.wikimedia.org/wiki/File:Maeklong_%E9%90%B5%E9%81%93%E5%B8%82%E5%A0%B4.webm
+m06.mp4/.jpg: FAKE (AI video). "Tokyo Walk", made with OpenAI Sora (trimmed). Sora / OpenAI, public domain. https://commons.wikimedia.org/wiki/File:OpenAI_Sora_in_Action-_Tokyo_Walk.webm
+m07.jpg: FAKE (AI image). Pope Francis in a puffy jacket, made with Midjourney, 2023. Midjourney, public domain. https://commons.wikimedia.org/wiki/File:Pope_Francis_in_puffy_winter_jacket.jpg
+m08.jpg: REAL. Wat Rong Khun (White Temple), Chiang Rai, 2015. Hans-Jürgen Neubert, CC BY 4.0. https://commons.wikimedia.org/wiki/File:White_Temple_XXI.jpg
+m09.mp4/.jpg: FAKE (deepfake). "Dictators - Kim Jong-Un" deepfake ad (trimmed). RepresentUs, CC BY 3.0. https://commons.wikimedia.org/wiki/File:Dictators_-_Kim_Jong-Un_by_RepresentUs.webm
+m10.jpg: REAL. Mekong giant catfish at River Wonders, Singapore, 2025. Cool critter channel, CC BY 4.0. https://commons.wikimedia.org/wiki/File:Mekong_giant_catfish_side.jpg
+m11.jpg: FAKE (AI image). "Veteran birthday, please like" engagement-bait image, Microsoft Copilot. Public domain. https://commons.wikimedia.org/wiki/File:AI-generated_veteran_birthday_sign_image.png
+m12.mp4/.jpg: REAL. Thai street food: basil squid stir fry with fried egg, 2016 (trimmed). Phan Rodighiero, CC BY 3.0. https://commons.wikimedia.org/wiki/File:Thai_Basil_Squid_Stir_Fry_with_Fried_Egg_-_Bangkok_Street_Food_2016.webm
+m13.jpg: FAKE (AI image). Fake excavation of a giant skeleton, Midjourney. Public domain. https://commons.wikimedia.org/wiki/File:Fake_excavation_of_a_giant_skeleton,_MidJourney_AI.png
+m14.mp4/.jpg: FAKE (AI video). "Borneo wildlife on the Kinabatangan River", made with OpenAI Sora. Sora / OpenAI, public domain. https://commons.wikimedia.org/wiki/File:Borneo_wildlife_on_the_Kinabatangan_River.webm
+m15.jpg: REAL. Sleeping street food vendor in Bangkok, 2015. Krzysztof Golik, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Sleeping_street_food_vendor_in_Bangkok.jpg
+m16.jpg: FAKE (AI image). "This AI-generated woman does not exist", Stable Diffusion 1.5. Benlisquare, public domain. https://commons.wikimedia.org/wiki/File:This_AI-generated_woman_does_not_exist.png
+m17.mp4/.jpg: REAL. Tuk-tuk in Chiang Mai, 2013 (trimmed). Amada44, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Video_of_a_Tuk-tuk_in_Thailand,_Chiang_Mai_2.ogv
+m18: FAKE (AI video). Uses web/public/media/sora-police.mp4/.jpg: Sora "police body camera" clip. OpenAI Sora, public domain. https://commons.wikimedia.org/wiki/File:Example_of_Sora_AI-Generated_Police_Body_Camera_Footage.webm
+m19.jpg: REAL. Flood shelter at Rajamangala Stadium, Bangkok, October 2011. U.S. Marine Corps photo by Cpl. Robert J. Maurer, public domain. https://commons.wikimedia.org/wiki/File:Flood_shelter_at_Rajamangala_Stadium,_Bangkok,_Thailand,_October_2011.jpg
+m20.jpg: FAKE (AI image). Koi fish curry, made with ChatGPT. Public domain. https://commons.wikimedia.org/wiki/File:Koi_fish_curry_Bangladesh.png
+m21.mp4/.jpg: REAL. Flash flood in Gurama quarter, Gombe, Nigeria, 2023 (phone video). YusufuAM, CC0. https://commons.wikimedia.org/wiki/File:Flood_in_Gurama_Quarter.webm
+m22.mp4/.jpg: FAKE (AI video). "Visual Kei Man Enjoys Lemonade", made with Google Veo 3. VulcanSphere, public domain. https://commons.wikimedia.org/wiki/File:Visual_Kei_Man_Enjoys_Lemonade_(Veo_3).webm
+m24.jpg: FAKE (AI image). Fake "Trump arrest" photo, Midjourney, prompted by Eliot Higgins, 2023. Public domain. https://commons.wikimedia.org/wiki/File:Midjourney_Photo_of_Trump%27s_Arrest.jpg
+m25.mp4/.jpg: REAL. Vendors and tourists at Damnoen Saduak floating market, 2023 (trimmed). ProtoplasmaKid, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Vendedoras_y_turistas_en_el_Mercado_flotante_de_Damnoen_Saduak.webm
+m26.mp4/.jpg: FAKE (AI video). Sora video meant to show the Glenfinnan Viaduct (adds a second track that does not exist). Sora / OpenAI, public domain. https://commons.wikimedia.org/wiki/File:Photoreal-train.webm
+m27.jpg: REAL. Street food vendor on a rainy afternoon, Soi Cowboy, Bangkok, 2018. Blemished Paradise, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File:Street_food_vendor,_rainy_afternoon,_Soi_Cowboy,_Bangkok_(44473846425).jpg
+m28.jpg: FAKE (AI image). "Oldtimer", fake vintage photo made with Midjourney v4. Chikorita, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Midjourney_-_Oldtimer.png
+m29.mp4/.jpg: REAL. Muay Thai fight in Lamai, Ko Samui, 2018 (phone video). Christophe95, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Muay_Thai_in_Lamai.webm

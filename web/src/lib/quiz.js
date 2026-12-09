@@ -1,5 +1,7 @@
 // Prebunking practice: seeing weakened examples of scams first helps people spot real ones
 // (inoculation research, e.g. Roozenbeek & van der Linden). 50 questions; each round asks 5 at random.
+import { MEDIA_QUIZ } from './mediaQuiz.js'
+
 export const ROUND_SIZE = 5
 
 const q = (scam, text, why) => ({ scam, text, why })
@@ -111,12 +113,51 @@ export const QUIZ = [
     'เราเป็นคนทักไปเอง และเก็บเงินปลายทางได้ ทำให้เสี่ยงน้อย แต่ยังควรดูรีวิวร้านก่อน'),
 ]
 
-// Fisher-Yates shuffle, then take the first `size`. `random` is injectable for tests.
-export function pickRound(size = ROUND_SIZE, random = Math.random) {
-  const pool = [...QUIZ]
+// Fisher-Yates shuffle (copy). `random` is injectable for tests.
+function shuffle(list, random = Math.random) {
+  const pool = [...list]
   for (let k = pool.length - 1; k > 0; k--) {
     const j = Math.floor(random() * (k + 1))
     ;[pool[k], pool[j]] = [pool[j], pool[k]]
   }
-  return pool.slice(0, size)
+  return pool
+}
+
+// Shuffle, then take the first `size`.
+export function pickRound(size = ROUND_SIZE, random = Math.random) {
+  return shuffle(QUIZ, random).slice(0, size)
+}
+
+// Quiz modes: mixed (default), text-only scams, pictures/clips only.
+export const MODES = [
+  { id: 'mix', label: 'ผสมทุกแบบ' },
+  { id: 'text', label: 'ข้อความหลอก' },
+  { id: 'media', label: 'รูป/คลิปปลอม' },
+]
+export const MEDIA_IN_MIX = 3 // a mixed round of 5 = 3 pictures/clips + 2 messages
+
+// Every question in a round gets `kind` ('text' | 'image' | 'video') and `fake` (the right answer is "fake/scam").
+const asText = (q) => ({ ...q, kind: 'text', fake: q.scam })
+
+export function isMedia(q) {
+  return q.kind === 'image' || q.kind === 'video'
+}
+
+// A round for the chosen mode. Too few pictures? Fill up with messages, so a round is always `size` long
+// (media mode may be shorter if there are fewer than `size` pictures/clips, but never empty).
+export function pickMixedRound(mode = 'mix', { size = ROUND_SIZE, random = Math.random, media = MEDIA_QUIZ } = {}) {
+  const texts = () => shuffle(QUIZ, random).map(asText)
+  if (mode === 'text' || !media.length) return texts().slice(0, size)
+  const pics = shuffle(media, random)
+  if (mode === 'media') return pics.slice(0, size)
+  const chosen = pics.slice(0, Math.min(MEDIA_IN_MIX, size))
+  return shuffle([...chosen, ...texts().slice(0, size - chosen.length)], random)
+}
+
+// Media `src` is relative to the site root ('media/quiz/m01.jpg'); the site lives under BASE_URL.
+export function mediaUrl(src, base = import.meta.env?.BASE_URL ?? '/') {
+  if (!src) return ''
+  if (/^(https?:|data:|blob:)/.test(src)) return src
+  const b = base.endsWith('/') ? base : `${base}/`
+  return b + src.replace(/^\.?\//, '')
 }

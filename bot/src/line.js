@@ -36,3 +36,33 @@ export async function getContent(token, messageId) {
   if (!res.ok) throw new Error(`LINE content ${res.status}`)
   return new Uint8Array(await res.arrayBuffer())
 }
+
+/**
+ * Push messages (≤ 5) to a user, group or room. Costs LINE quota: one message per recipient (per member in a group),
+ * however many message objects are in the request. Returns the HTTP status (0 = network error).
+ */
+export async function push(token, to, messages) {
+  try {
+    const res = await fetch(`${API}/message/push`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify({ to, messages: messages.slice(0, 5) }),
+    })
+    if (!res.ok) console.error('LINE push failed', res.status, await res.text())
+    return res.status
+  } catch (e) {
+    console.error('LINE push failed', String(e))
+    return 0
+  }
+}
+
+/** A friend's display name, or null (not a friend of this bot, or LINE is down). */
+export async function getProfileName(token, userId) {
+  try {
+    const res = await fetch(`${API}/profile/${encodeURIComponent(userId)}`, { headers: { authorization: `Bearer ${token}` } })
+    if (!res.ok) return null
+    return (await res.json()).displayName || null
+  } catch {
+    return null
+  }
+}

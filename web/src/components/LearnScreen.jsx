@@ -74,12 +74,21 @@ export default function LearnScreen({ onBack, onQuiz }) {
         </article>
       )}
 
+      <button type="button" className="learn-card" onClick={() => onQuiz('media')}>
+        <span className="tile-icon tile-amber"><Icon name="image" size={24} /></span>
+        <span>
+          <strong>ทายรูป/คลิป: จริงหรือปลอม?</strong>
+          <small>ฝึกดูรูป AI และคลิป Deepfake ของจริง</small>
+        </span>
+        <Icon name="arrow" className="nudge" />
+      </button>
+
       <div className="learn-nav">
         <button className="btn btn-ghost" onClick={() => (i ? setI(i - 1) : onBack())}>
           {i ? 'ย้อนกลับ' : 'หน้าแรก'}
         </button>
         {words ? (
-          <button className="btn btn-amber" onClick={onQuiz}>
+          <button className="btn btn-amber" onClick={() => onQuiz('mix')}>
             ลองฝึกจับโกง
           </button>
         ) : (

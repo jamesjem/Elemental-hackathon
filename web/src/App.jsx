@@ -7,6 +7,8 @@ import ResultScreen from './components/ResultScreen.jsx'
 import MediaScreen from './components/MediaScreen.jsx'
 import QuizScreen from './components/QuizScreen.jsx'
 import LearnScreen from './components/LearnScreen.jsx'
+import FamilyScreen from './components/FamilyScreen.jsx'
+import BottomBar from './components/BottomBar.jsx'
 import { highlight } from './lib/rules.js'
 import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
@@ -23,6 +25,8 @@ export default function App() {
   const [ai, setAi] = useState(null)
   const [search, setSearch] = useState({ matches: [], failed: 0 })
   const [result, setResult] = useState(null)
+  const [quizMode, setQuizMode] = useState('mix')
+  const [familyToken, setFamilyToken] = useState('')
   const [big, setBig] = useState(() => localStorage.getItem('bigText') === '1')
   // Follow the phone's setting until the person picks one.
   const [dark, setDark] = useState(() => {
@@ -53,9 +57,15 @@ export default function App() {
     if (q.get('tab') === 'media') setScreen('media')
     if (q.get('tab') === 'quiz') setScreen('quiz')
     if (q.get('tab') === 'learn') setScreen('learn')
+    if (q.get('tab') === 'quiz' && ['mix', 'text', 'media'].includes(q.get('mode'))) setQuizMode(q.get('mode'))
+    // Family stats page: deep link only, sent by the family LINE bot (?tab=family&t=<token>).
+    if (q.get('tab') === 'family') {
+      setFamilyToken(q.get('t') || '')
+      setScreen('family')
+    }
     // Shared into the app from another app (PWA share target): check it right away.
     const shared = sharedInput(q)
-    sendVisit(shared ? 'shared' : ['learn', 'media', 'quiz'].includes(q.get('tab')) ? q.get('tab') : 'check')
+    sendVisit(shared ? 'shared' : ['learn', 'media', 'quiz', 'family'].includes(q.get('tab')) ? q.get('tab') : 'check')
     if (shared) {
       setText(shared)
       runCheck(shared)
@@ -106,8 +116,22 @@ export default function App() {
     setScreen('home')
   }
 
+  // Bottom bar: "ตรวจข้อความ" starts a fresh check; the others just switch screen.
+  function go(tab) {
+    if (tab === 'home') reset()
+    else {
+      if (tab === 'quiz' && screen !== 'quiz') setQuizMode('mix')
+      setScreen(tab)
+    }
+  }
+
+  function openQuiz(mode = 'mix') {
+    setQuizMode(mode)
+    setScreen('quiz')
+  }
+
   return (
-    <div className="app">
+    <div className={`app${screen !== 'checking' ? ' has-bottombar' : ''}`}>
       <TopBar
         big={big}
         onToggleSize={() => setBig((b) => !b)}
@@ -117,10 +141,7 @@ export default function App() {
       />
       <main className="main">
         {screen === 'home' && (
-          <HomeScreen text={text} onText={setText} onCheck={runCheck} onMedia={() => setScreen('media')}
-            onQuiz={() => setScreen('quiz')}
-            onLearn={() => setScreen('learn')}
-          />
+          <HomeScreen text={text} onText={setText} onCheck={runCheck} />
         )}
         {screen === 'checking' && <CheckingScreen step={step} />}
         {screen === 'pick' && (
@@ -130,9 +151,12 @@ export default function App() {
           <ResultScreen result={result} sourcesFailed={search.failed} onAgain={reset} />
         )}
         {screen === 'media' && <MediaScreen onBack={reset} />}
-        {screen === 'quiz' && <QuizScreen onBack={reset} />}
-        {screen === 'learn' && <LearnScreen onBack={reset} onQuiz={() => setScreen('quiz')} />}
+        {screen === 'quiz' && <QuizScreen key={quizMode} initialMode={quizMode} onBack={reset} />}
+        {screen === 'learn' && <LearnScreen onBack={reset} onQuiz={openQuiz} />}
+        {screen === 'family' && <FamilyScreen token={familyToken} onHome={reset} />}
       </main>
+      {/* Hidden while checking: leaving mid-check would be overwritten by the result. */}
+      {screen !== 'checking' && <BottomBar screen={screen} onGo={go} />}
     </div>
   )
 }

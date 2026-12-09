@@ -1,0 +1,63 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: linear-gradient(120deg, #0f172a, #1e293b); overflow: hidden; }
+    #real-ph { left: 120px; top: 110px; width: 820px; height: 760px; }
+    .real-stat { position: absolute; left: 1040px; width: 760px; color: #f8fafc; }
+    .real-stat .k { font-size: 34px; color: #94a3b8; font-weight: 700; }
+    .real-stat .v { font-size: 104px; font-weight: 900; line-height: 1.15; }
+    .real-stat .v em { font-style: normal; color: #f87171; }
+    #real-s1 { top: 170px; }
+    #real-s2 { top: 430px; }
+    #real-src { left: 1040px; top: 700px; width: 760px; }
+    .real-cap { position: absolute; left: 192px; right: 192px; bottom: 70px; text-align: center; font-weight: 700;
+      font-size: 42px; line-height: 1.4; color: #fff; text-shadow: 0 0 6px #000, 0 2px 4px #000; }
+  </style>
+  <div id="root" class="th" data-composition-id="reality" data-width="1920" data-height="1080">
+    <!-- TEAM TO SHOOT: presenter to camera -->
+    <div id="real-ph-clip" class="clip" data-start="0" data-duration="20" data-track-index="1"><div id="real-ph" class="ph">
+      <span class="ph-badge">ทีมต้องถ่าย · ฉาก 2</span>
+      <div class="ph-role">ผู้นำเสนอ พูดกับกล้อง</div>
+      <div class="ph-dir">ครึ่งตัว นั่งทางซ้ายของภาพ (กฎสามส่วน)<br />ไฟเย็นจากด้านข้าง พื้นหลังมืด<br />พูดช้าๆ นิ่งๆ ตามซับด้านล่าง<br />แทรกภาพคนเลื่อนมือถือ 2–3 ช็อตได้</div>
+    </div></div>
+
+    <div id="real-s1" class="real-stat clip" data-start="1.5" data-duration="18.5" data-track-index="2">
+      <div class="k">สัปดาห์เดียว คนไทยแจ้งความโกงออนไลน์</div>
+      <div class="v"><em id="real-n1">6,261</em> คดี</div>
+    </div>
+    <div id="real-s2" class="real-stat clip" data-start="4.5" data-duration="15.5" data-track-index="3">
+      <div class="k">ความเสียหายในสัปดาห์เดียวกัน</div>
+      <div class="v">กว่า <em>300</em> ล้านบาท</div>
+    </div>
+    <div id="real-src" class="credit clip" data-start="4.5" data-duration="15.5" data-track-index="4">
+      ที่มา: ศูนย์ ACSC สตช. ช่วง 29 พ.ย.–5 ธ.ค. 2569 (PostToday, 7 ธ.ค. 2569)
+    </div>
+
+    <!-- subtitles for the presenter's line (target script; change to the real take) -->
+    <div id="real-c1" class="real-cap clip" data-start="0.5" data-duration="6" data-track-index="5" data-layout-allow-caption-zone>
+      ความเสียหายสัปดาห์ละหลายร้อยล้าน ไม่ได้เกิดจากความประมาทอย่างเดียว…
+    </div>
+    <div id="real-c2" class="real-cap clip" data-start="6.7" data-duration="6.3" data-track-index="5" data-layout-allow-caption-zone>
+      วันนี้ AI ทำให้ภาพ เสียง และข่าวปลอม แยกไม่ออกด้วยตาเปล่า
+    </div>
+    <div id="real-c3" class="real-cap clip" data-start="13.2" data-duration="6.6" data-track-index="5" data-layout-allow-caption-zone>
+      และยิ่งถูกส่งต่อในแอปแชท ต้นตอทั้งหมดก็หายไปในพริบตา
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const n = { v: 0 };
+    tl.fromTo("#real-s1 .k", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 1.5);
+    tl.fromTo("#real-s1 .v", { opacity: 0, scale: 0.8, transformOrigin: "0% 50%" }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 1.9);
+    tl.fromTo(n, { v: 0 }, { v: 6261, duration: 1.4, ease: "power2.out",
+      onUpdate: () => { document.querySelector("#real-n1").textContent = Math.round(n.v).toLocaleString("en-US"); } }, 1.9);
+    tl.fromTo("#real-s2 .k", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 4.5);
+    tl.fromTo("#real-s2 .v", { opacity: 0, scale: 0.8, transformOrigin: "0% 50%" }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 4.9);
+    tl.fromTo("#real-src", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 5.4);
+    tl.fromTo("#real-ph", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0);
+    tl.fromTo("#real-ph", { scale: 1 }, { scale: 1.04, duration: 19, ease: "none", immediateRender: false }, 0.6);
+    tl.fromTo("#real-s1 .v", { x: 0 }, { x: -12, duration: 12, ease: "none", immediateRender: false }, 3.4);
+    tl.fromTo("#real-s2 .v", { x: 0 }, { x: -12, duration: 11, ease: "none", immediateRender: false }, 5.3);
+    ["#real-c1", "#real-c2", "#real-c3"].forEach((s, i) => tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.25 }, [0.5, 6.7, 13.2][i]));
+    window.__timelines["reality"] = tl;
+  </script>
+</template>

@@ -1,0 +1,94 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fffbeb; overflow: hidden; }
+    #val-ph1 { left: 96px; top: 54px; width: 1120px; height: 820px; }
+    #val-ph2 { left: 1256px; top: 54px; width: 568px; height: 820px; padding: 34px 34px; }
+    #val-ph2 .ph-role { font-size: 38px; }
+    #val-sim { position: absolute; left: 1256px; top: 900px; font-size: 28px; color: #92400e; }
+    #val-phone { left: 200px; top: 58px; opacity: 0; }
+    .val-copy { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .val-copy .tag { left: 800px; top: 96px; }
+    .val-copy .title { left: 800px; top: 150px; width: 1000px; }
+    .val-copy .sub { left: 800px; top: 262px; width: 1000px; }
+    #val-z1 { left: 800px; top: 420px; width: 1000px; height: 200px; opacity: 0; }
+    #val-z1 video { width: 1600px; height: 3467px; }
+    .zoom video { width: 888px; height: 1924px; }
+    #val-ph3 { left: 96px; top: 54px; width: 1728px; height: 820px; }
+    #val-ph3 .frame { position: absolute; left: 160px; top: 90px; width: 520px; height: 640px; border: 3px solid rgba(180, 83, 9, 0.6); border-radius: 18px; }
+    #val-ph3 .ph-dir, #val-ph3 .ph-role, #val-ph3 .ph-badge { margin-left: 780px; }
+    .lower { left: 140px; top: 650px; }
+    #val-i3 .lower { left: 900px; }
+  </style>
+  <div id="root" class="th light-scene" data-composition-id="valid" data-width="1920" data-height="1080">
+    <!-- 0–10 s: TEAM TO SHOOT. The same elderly person from the interview uses the app alone; cutaway to the child getting the result -->
+    <div id="val-i1" class="clip" data-start="0" data-duration="10" data-track-index="1">
+      <div id="val-ph1" class="ph light">
+        <span class="ph-badge">ทีมต้องถ่าย · ฉาก 6</span>
+        <div class="ph-role">คุณป้าคนเดิม ใช้แอปเอง แล้วยิ้ม</div>
+        <div class="ph-dir">แสงกลางวันอุ่นๆ · ถ่ายข้ามไหล่เห็นจอ แล้วตัดมาหน้า<br />ให้กดปุ่ม ก+ ตัวใหญ่ และปุ่มอ่านออกเสียงให้เห็น</div>
+      </div>
+      <div id="val-ph2" class="ph light">
+        <span class="ph-badge">ช็อตแทรก</span>
+        <div class="ph-role">ลูกได้ผลตรวจใน LINE</div>
+        <div class="ph-dir">เห็นการ์ดผลตรวจบนมือถือลูก<br />แล้วพยักหน้า หรือโทรหาบ้าน</div>
+      </div>
+      <div class="subtitle" data-layout-allow-caption-zone>"ดีนะ กดแค่ปุ่มเดียว ตัวหนังสือใหญ่ ไม่ต้องใส่แว่นเพ่ง แล้วมีเสียงพูดบอกด้วย"</div>
+    </div>
+
+    <!-- 10–19.1 s: real recording. Quiz game, then the Android warning -->
+    <div id="val-phone" class="phone">
+      <div class="screen">
+        <video id="val-v-quiz" class="clip" src="assets/clips/quiz.mp4" muted playsinline data-start="10" data-duration="5.57" data-track-index="2"></video>
+        <video id="val-v-warn" class="clip" src="assets/clips/warn.mp4" muted playsinline data-start="15.57" data-duration="3.53" data-track-index="2"></video>
+      </div>
+    </div>
+    <div id="val-b1" class="val-copy clip" data-start="10" data-duration="5.57" data-track-index="3">
+      <span class="tag" style="background: #2e7d32">ฝึกจับโกง</span>
+      <div class="title">เกม 5 ข้อ ฝึกดูข้อความหลอก</div>
+      <div class="sub">เด็กกับผู้ใหญ่เล่นด้วยกันได้ ตอบแล้วบอกเหตุผลทันที</div>
+    </div>
+    <div id="val-b2" class="val-copy clip" data-start="15.57" data-duration="3.53" data-track-index="3">
+      <span class="tag" style="background: #b71c1c">Android</span>
+      <div class="title">เปิดเว็บหลอก มือถือเตือนทันที</div>
+      <div class="sub">แอปเตือนเว็บหลอก (รุ่นทดลองของทีม)</div>
+    </div>
+    <div id="val-z1" class="zoom"><div id="val-z1-pan" class="pan">
+      <video id="val-z1-v" class="clip" src="assets/clips/warn.mp4" muted playsinline data-start="16.6" data-duration="2.5" data-media-start="1.03" data-track-index="4"></video>
+    </div></div>
+
+    <!-- 19.1–25 s: TEAM TO SHOOT. The teen from the interview -->
+    <div id="val-i3" class="clip" data-start="19.1" data-duration="5.9" data-track-index="1">
+      <div id="val-ph3" class="ph light">
+        <span class="ph-badge">ทีมต้องถ่าย · ฉาก 6</span>
+        <div class="ph-role">วัยรุ่นคนเดิม</div>
+        <div class="ph-dir">วางคนช่องซ้าย (กรอบ) สลับข้างกับตอนสัมภาษณ์<br />ถือมือถือที่ขึ้นผล "รูปนี้น่าจะสร้างด้วย AI"</div>
+        <div class="frame"></div>
+      </div>
+      <div class="lower"><b>[ชื่อ]</b><span>นักเรียน ม.[x]</span></div>
+      <div class="subtitle" data-layout-allow-caption-zone>"ชอบที่มันบอกเลยว่ารูปนี้น่าจะทำด้วย AI แล้วบอกว่าต้องทำอะไรต่อ"</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#val-ph1", { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.02, duration: 9.5, ease: "none" }, 0);
+    tl.fromTo("#val-ph2", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 4.5);
+    tl.fromTo("#val-i1 .subtitle", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.8);
+
+    tl.fromTo("#val-phone", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 10);
+    tl.fromTo("#val-phone", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 18.8);
+    [["#val-b1", 10], ["#val-b2", 15.57]].forEach(([s, t]) => {
+      tl.fromTo(s + " .tag", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 }, t + 0.05);
+      tl.fromTo(s + " .title", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, t + 0.12);
+      tl.fromTo(s + " .sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, t + 0.35);
+    });
+    const k = 888 / 1080;
+    tl.fromTo("#val-z1", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 16.6);
+    tl.fromTo("#val-z1-pan", { x: -300, y: -105 }, { x: -330, y: -110, duration: 2.2, ease: "sine.inOut" }, 16.7);
+    tl.fromTo("#val-z1", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 18.85);
+
+    tl.fromTo("#val-ph3", { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.02, duration: 5.6, ease: "none" }, 19.1);
+    tl.fromTo("#val-i3 .lower", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.5 }, 19.6);
+    tl.fromTo("#val-i3 .subtitle", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 19.9);
+    window.__timelines["valid"] = tl;
+  </script>
+</template>

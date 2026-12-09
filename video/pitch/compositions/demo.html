@@ -1,0 +1,159 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fffbeb; overflow: hidden; }
+    #demo-dark { position: absolute; inset: 0; background: #0f172a; }
+
+    /* reveal */
+    #demo-reveal { position: absolute; inset: 0; }
+    #demo-logo { position: absolute; left: 260px; top: 330px; width: 240px; height: 240px; }
+    #demo-name { position: absolute; left: 560px; top: 300px; font-size: 150px; font-weight: 900; color: #13294b; line-height: 1.2; }
+    #demo-tagline { position: absolute; left: 566px; top: 520px; font-size: 44px; color: #475569; }
+    #demo-owl { position: absolute; left: 1430px; top: 640px; width: 330px; border-radius: 28px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2); }
+
+    /* phone + copy */
+    #demo-phone { left: 200px; top: 58px; opacity: 0; }
+    .demo-copy { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .demo-copy .tag { left: 800px; top: 96px; }
+    .demo-copy .title { left: 800px; top: 150px; width: 1000px; }
+    .demo-copy .sub { left: 800px; top: 262px; width: 1000px; }
+
+    /* zoom cards: untimed wrappers, timed <video> inside */
+    #demo-z1 { left: 800px; top: 400px; width: 900px; height: 572px; opacity: 0; }
+    #demo-z2 { left: 800px; top: 400px; width: 900px; height: 572px; opacity: 0; }
+    #demo-z3 { left: 800px; top: 420px; width: 900px; height: 342px; opacity: 0; }
+    .zoom video { width: 888px; height: 1924px; }
+
+    /* engine */
+    #demo-eng { position: absolute; inset: 0; background: #fffbeb; }
+    #demo-eng-h { position: absolute; left: 0; right: 0; top: 90px; text-align: center; font-size: 60px; font-weight: 900; color: #0f172a; }
+    #demo-eng-in { position: absolute; left: 660px; width: 600px; top: 210px; text-align: center; font-size: 32px; font-weight: 700;
+      color: #fff; background: #13294b; border-radius: 999px; padding: 10px 0; }
+    .demo-node { position: absolute; top: 330px; width: 316px; height: 290px; background: #fff; border-radius: 24px;
+      border: 3px solid #cbd5e1; padding: 26px 24px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); }
+    .demo-node b { display: block; font-size: 34px; color: #0f172a; line-height: 1.3; }
+    .demo-node span { display: block; font-size: 28px; color: #475569; margin-top: 12px; line-height: 1.4; }
+    .demo-node i { position: absolute; right: 22px; top: 18px; font-style: normal; font-size: 28px; font-weight: 900; color: #94a3b8; }
+    #demo-eng-line { position: absolute; left: 140px; width: 1640px; top: 660px; height: 6px; border-radius: 3px; background: #13294b; transform-origin: 0 50%; }
+    .demo-pill { position: absolute; top: 720px; width: 400px; height: 120px; border-radius: 24px; color: #fff; padding: 18px 26px; }
+    .demo-pill b { display: block; font-size: 34px; }
+    .demo-pill span { font-size: 28px; opacity: 0.9; }
+  </style>
+  <div id="root" class="th" data-composition-id="demo" data-width="1920" data-height="1080">
+    <div id="demo-dark" data-layout-ignore></div>
+
+    <!-- 0–7 s: reveal, lighting turns warm -->
+    <div id="demo-reveal" class="clip" data-start="0" data-duration="7" data-track-index="1">
+      <img id="demo-logo" src="assets/img/logo.svg" alt="" />
+      <div id="demo-name">เช็กก่อนส่ง</div>
+      <div id="demo-tagline">ตรวจข่าวปลอม กลโกง และสื่อ AI ก่อนเชื่อ ก่อนส่งต่อ</div>
+      <img id="demo-owl" src="assets/img/owl_from_clip.png" alt="" />
+    </div>
+
+    <!-- 7–37.7 s: the real recording in a phone, copy on the right -->
+    <div id="demo-phone" class="phone">
+      <div class="screen">
+        <video id="demo-v-send" class="clip" src="assets/clips/send.mp4" muted playsinline data-start="7" data-duration="4.1" data-track-index="2"></video>
+        <video id="demo-v-bot" class="clip" src="assets/clips/bot.mp4" muted playsinline data-start="11.1" data-duration="3.43" data-track-index="2"></video>
+        <video id="demo-v-open" class="clip" src="assets/clips/open.mp4" muted playsinline data-start="14.53" data-duration="2.33" data-track-index="2"></video>
+        <video id="demo-v-check" class="clip" src="assets/clips/check.mp4" muted playsinline data-start="16.86" data-duration="8.5" data-track-index="2"></video>
+        <video id="demo-v-share" class="clip" src="assets/clips/share.mp4" muted playsinline data-start="25.36" data-duration="3" data-track-index="2"></video>
+        <video id="demo-v-media" class="clip" src="assets/clips/media.mp4" muted playsinline data-start="28.36" data-duration="9.33" data-track-index="2"></video>
+      </div>
+    </div>
+
+    <div id="demo-b1" class="demo-copy clip" data-start="7" data-duration="7.53" data-track-index="3">
+      <span class="tag" style="background: #06c755">LINE bot</span>
+      <div class="title">แท็กบอทในกลุ่ม LINE</div>
+      <div class="sub">ไม่ต้องลงแอปเพิ่ม · ส่งข้อความให้บอทตรวจได้เลย</div>
+    </div>
+    <div id="demo-b2" class="demo-copy clip" data-start="14.53" data-duration="2.33" data-track-index="3">
+      <span class="tag" style="background: #13294b">LINE LIFF</span>
+      <div class="title">เปิดแอปเต็มจอใน LINE</div>
+      <div class="sub">กดปุ่มเดียว ไม่ต้องติดตั้งอะไร</div>
+    </div>
+    <div id="demo-b3" class="demo-copy clip" data-start="16.86" data-duration="8.5" data-track-index="3">
+      <span class="tag" style="background: #b71c1c">ผลตรวจ</span>
+      <div class="title">อันตราย อย่าเชื่อ อย่าโอน</div>
+      <div class="sub">ไฮไลต์คำที่น่าสงสัย แล้วบอก 3 ข้อที่ควรทำ</div>
+    </div>
+    <div id="demo-b4" class="demo-copy clip" data-start="25.36" data-duration="3" data-track-index="3">
+      <span class="tag" style="background: #13294b">ครอบครัว</span>
+      <div class="title">ส่งให้ลูกหลานช่วยดู</div>
+      <div class="sub">แชร์ผลตรวจเข้าแชต LINE ของครอบครัว</div>
+    </div>
+    <div id="demo-b5" class="demo-copy clip" data-start="28.36" data-duration="9.34" data-track-index="3">
+      <span class="tag" style="background: #e07a00">รูป / คลิป</span>
+      <div class="title">รูปนี้น่าจะสร้างด้วย AI</div>
+      <div class="sub">ตรวจรูปหรือคลิปที่ได้มา ก่อนเชื่อหรือส่งต่อ</div>
+    </div>
+
+    <div id="demo-z1" class="zoom"><div id="demo-z1-pan" class="pan">
+      <video id="demo-z1-v" class="clip" src="assets/clips/bot.mp4" muted playsinline data-start="11.5" data-duration="3.03" data-media-start="0.4" data-track-index="4"></video>
+    </div></div>
+    <div id="demo-z2" class="zoom"><div id="demo-z2-pan" class="pan">
+      <video id="demo-z2-v" class="clip" src="assets/clips/check.mp4" muted playsinline data-start="20.5" data-duration="4.86" data-media-start="3.64" data-track-index="4"></video>
+    </div></div>
+    <div id="demo-z3" class="zoom"><div id="demo-z3-pan" class="pan">
+      <video id="demo-z3-v" class="clip" src="assets/clips/media.mp4" muted playsinline data-start="33.1" data-duration="4.6" data-media-start="4.74" data-track-index="4"></video>
+    </div></div>
+
+    <!-- 37.7–48 s: what runs underneath (only what the system really does) -->
+    <div id="demo-eng" class="clip" data-start="37.7" data-duration="10.3" data-track-index="5"><div id="demo-eng-in-wrap" class="fill">
+      <div id="demo-eng-h">ใช้ง่ายข้างหน้า · ตรวจละเอียดข้างหลัง</div>
+      <div id="demo-eng-in">ข้อความ · ลิงก์ · รูป · คลิป</div>
+      <div class="demo-node" id="demo-n1" style="left: 130px"><i>1</i><b>กฎจับโกง<br />ภาษาไทย</b><span>คำเร่ง ขอโอน ขอ OTP อ้างตำรวจ</span></div>
+      <div class="demo-node" id="demo-n2" style="left: 466px"><i>2</i><b>ตรวจลิงก์</b><span>แบรนด์ปลอม ลิงก์ย่อ โดเมนเพิ่งจด</span></div>
+      <div class="demo-node" id="demo-n3" style="left: 802px"><i>3</i><b>คลังข่าวที่<br />ตรวจแล้ว</b><span>21,500 เรื่อง จาก AFNC + Cofact</span></div>
+      <div class="demo-node" id="demo-n4" style="left: 1138px"><i>4</i><b>AI ช่วยอ่าน</b><span>อ่านบริบททั้งข้อความ แบบคน</span></div>
+      <div class="demo-node" id="demo-n5" style="left: 1474px"><i>5</i><b>รูป / คลิป</b><span>ป้าย AI ในไฟล์ + ตรวจภาพ AI และหน้าปลอม</span></div>
+      <div id="demo-eng-line" data-layout-ignore></div>
+      <div class="demo-pill" id="demo-p1" style="left: 130px; background: #b71c1c"><b>แดง</b><span>อันตราย อย่าเชื่อ</span></div>
+      <div class="demo-pill" id="demo-p2" style="left: 550px; background: #e07a00"><b>ส้ม</b><span>ระวัง น่าสงสัย</span></div>
+      <div class="demo-pill" id="demo-p3" style="left: 970px; background: #64748b"><b>เทา</b><span>ยังไม่มีใครยืนยัน</span></div>
+      <div class="demo-pill" id="demo-p4" style="left: 1390px; background: #2e7d32"><b>เขียว</b><span>มีแหล่งข่าวยืนยัน</span></div>
+    </div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // warm-up: the dark of act one lifts into cream
+    tl.fromTo("#demo-dark", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power2.inOut" }, 0.2);
+    tl.fromTo("#demo-logo", { opacity: 0, scale: 0.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.8)" }, 1.2);
+    tl.fromTo("#demo-name", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 1.6);
+    tl.fromTo("#demo-tagline", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 2.3);
+    tl.fromTo("#demo-owl", { opacity: 0, y: 60, rotation: 6 }, { opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 3.0);
+    tl.fromTo("#demo-reveal", { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 6.55);
+
+    // phone slides up, leaves before the engine
+    tl.fromTo("#demo-phone", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 6.7);
+    tl.fromTo("#demo-phone", { opacity: 1, x: 0 }, { opacity: 0, x: -120, duration: 0.4, ease: "power2.in", immediateRender: false }, 37.3);
+
+    // copy blocks: tag, title, sub land in sequence
+    [["#demo-b1", 7], ["#demo-b2", 14.53], ["#demo-b3", 16.86], ["#demo-b4", 25.36], ["#demo-b5", 28.36]].forEach(([s, t]) => {
+      tl.fromTo(s + " .tag", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + 0.05);
+      tl.fromTo(s + " .title", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, t + 0.12);
+      tl.fromTo(s + " .sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, t + 0.35);
+    });
+
+    // zoom cards: in from the right, pan down the real screen, out before the next beat (k = 888/1080)
+    const k = 888 / 1080;
+    [["#demo-z1", 11.5, 14.45, 288, 560], ["#demo-z2", 20.5, 25.3, 300, 640], ["#demo-z3", 33.1, 37.3, 984, 984]].forEach(([s, a, b, y0, y1]) => {
+      tl.fromTo(s, { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, a);
+      tl.fromTo(s + "-pan", { y: -y0 * k }, { y: -y1 * k, duration: b - a - 0.8, ease: "sine.inOut" }, a + 0.6);
+      tl.fromTo(s, { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, b - 0.25);
+    });
+
+    // engine: nodes one by one, the line draws, the four verdict colours land
+    tl.fromTo("#demo-eng-h", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 37.8);
+    tl.fromTo("#demo-eng-in", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 38.3);
+    ["#demo-n1", "#demo-n2", "#demo-n3", "#demo-n4", "#demo-n5"].forEach((s, i) => {
+      tl.fromTo(s, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 38.8 + i * 0.55);
+      tl.fromTo(s, { borderColor: "#cbd5e1" }, { borderColor: "#13294b", duration: 0.3, immediateRender: false }, 38.8 + i * 0.55 + 0.3);
+    });
+    tl.fromTo("#demo-eng-line", { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: "power2.inOut" }, 41.8);
+    ["#demo-p1", "#demo-p2", "#demo-p3", "#demo-p4"].forEach((s, i) => {
+      tl.fromTo(s, { opacity: 0, y: 30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, 42.8 + i * 0.3);
+    });
+    tl.fromTo("#demo-eng-in-wrap", { scale: 1 }, { scale: 1.03, duration: 4.5, ease: "none", immediateRender: false }, 43.5);
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

@@ -7,7 +7,7 @@ const EXAMPLE =
 
 const canPaste = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
 
-export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz, onLearn }) {
+export default function HomeScreen({ text, onText, onCheck }) {
   const tip = tipOfTheDay()
   const [pasteFailed, setPasteFailed] = useState(false)
 
@@ -70,29 +70,15 @@ export default function HomeScreen({ text, onText, onCheck, onMedia, onQuiz, onL
         </div>
       </form>
 
-      <div className="tiles">
-        <button className="tile" onClick={onMedia}>
-          <span className="tile-icon tile-blue"><Icon name="image" size={26} /></span>
-          <strong>รูป / คลิป</strong>
-        </button>
-        <button className="tile" onClick={onQuiz}>
-          <span className="tile-icon tile-amber"><Icon name="quiz" size={26} /></span>
-          <strong>ฝึกจับโกง</strong>
-        </button>
-        <a className="tile" href="tel:1441">
-          <span className="tile-icon tile-red"><Icon name="phone" size={26} /></span>
-          <strong>โทร 1441</strong>
-        </a>
-      </div>
-
-      <button className="learn-card" onClick={onLearn}>
-        <span className="tile-icon tile-amber pulse"><Icon name="book" size={24} /></span>
+      {/* รูป/คลิป, รู้ทัน AI and ควิซ live in the bottom bar now; the hotline stays here, one tap away. */}
+      <a className="learn-card call-card" href="tel:1441">
+        <span className="tile-icon tile-red"><Icon name="phone" size={24} /></span>
         <span>
-          <strong>รู้ทัน AI และสื่อปลอม</strong>
-          <small>AI · Deepfake · ข่าวปลอม · ข้อความหลอก</small>
+          <strong>โทร 1441 สายด่วนกลโกงออนไลน์</strong>
+          <small>ถูกหลอก หรือสงสัย โทรถามได้ 24 ชั่วโมง</small>
         </span>
         <Icon name="arrow" className="nudge" />
-      </button>
+      </a>
 
       <a className="learn-card app-card" href="./android.html">
         <span className="tile-icon tile-blue"><Icon name="shield" size={24} /></span>
