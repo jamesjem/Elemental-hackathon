@@ -17,8 +17,8 @@
     <!-- 0–5 s: the two bots -->
     <div id="rv-names" class="clip" data-start="0" data-duration="5" data-track-index="1">
       <div id="rv-pre">พวกเราภูมิใจนำเสนอ</div>
-      <div id="rv-a" class="rv-bot"><img src="assets/img/owl_from_clip.png" alt="" /><b>เช็กก่อนส่ง</b><span>บอทตรวจข้อความ ลิงก์ รูป และวิดีโอ</span></div>
-      <div id="rv-b" class="rv-bot"><img src="assets/img/avatar_family.png" alt="" /><b>เช็กก่อนส่ง ครอบครัว</b><span>บอทให้ลูกหลานดูผลควิซของท่าน</span></div>
+      <div id="rv-a" class="rv-bot"><img src="assets/img/owl_from_clip.png" alt="" /><b>เช็กก่อนส่ง</b></div>
+      <div id="rv-b" class="rv-bot"><img src="assets/img/avatar_family.png" alt="" /><b>เช็กก่อนส่ง ครอบครัว</b></div>
     </div>
     <div id="rv-phone" class="phone">
       <div class="screen">
@@ -29,7 +29,6 @@
     <div id="rv-c1" class="cp clip" data-start="5" data-duration="7" data-track-index="3">
       <span class="tag" style="background: #067647">LINE</span>
       <div class="title">เปิดได้จากเมนูในแชต</div>
-      <div class="sub">ริชเมนูด้านล่างแชต หรือลิงก์ที่บอทส่งมา<br />กดแล้วเปิดเว็บแอปใน LINE ได้เลย</div>
     </div>
   </div>
   <script>
@@ -39,7 +38,6 @@
     tl.fromTo("#rv-a", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.6)" }, 0.8);
     tl.fromTo("#rv-b", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.6)" }, 1.6);
     tl.fromTo("#rv-c1 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5 + 0.15);
-    tl.fromTo("#rv-c1 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 5 + 0.45);
     window.__timelines["reveal"] = tl;
   </script>
 </template>

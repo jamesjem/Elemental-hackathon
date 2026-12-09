@@ -20,17 +20,14 @@
     <div id="ck-c1" class="cp clip" data-start="0" data-duration="8" data-track-index="3">
       <span class="tag" style="background: #13294b">เช็กก่อนส่ง</span>
       <div class="title">ข้อความ · ลิงก์</div>
-      <div class="sub">วางข้อความที่ได้รับ แล้วกด “ตรวจเลย”</div>
     </div>
     <div id="ck-c2" class="cp clip" data-start="8" data-duration="12" data-track-index="3">
       <span class="tag" style="background: #b71c1c">ผลตรวจ</span>
       <div class="title">บอกเป็นสี พร้อมเหตุผล</div>
-      <div class="sub">ทำไม · ตอนนี้ต้องทำอย่างไร<br />แหล่งที่มา · คำเตือนว่าระบบอาจผิดได้</div>
     </div>
     <div id="ck-c3" class="cp clip" data-start="20" data-duration="12" data-track-index="3">
       <span class="tag" style="background: #e07a00">รูป · คลิป</span>
       <div class="title">รูปภาพและวิดีโอ</div>
-      <div class="sub">บอกว่ารูปหรือคลิปมีแนวโน้มสร้างด้วย AI ไหม<br />พร้อมวิธีเช็กต่อ</div>
     </div>
   </div>
   <script>
@@ -38,11 +35,8 @@
     tl.fromTo("#ck-phone", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0);
 
     tl.fromTo("#ck-c1 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0 + 0.15);
-    tl.fromTo("#ck-c1 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0 + 0.45);
     tl.fromTo("#ck-c2 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 8 + 0.15);
-    tl.fromTo("#ck-c2 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 8 + 0.45);
     tl.fromTo("#ck-c3 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 20 + 0.15);
-    tl.fromTo("#ck-c3 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 20 + 0.45);
     window.__timelines["check"] = tl;
   </script>
 </template>
