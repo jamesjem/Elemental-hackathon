@@ -156,6 +156,8 @@ describe('commands', () => {
     expect(commandOf('ยกเลิกควิซ')).toBe('dailyOff')
     expect(commandOf('ควิซ')).toBe('dailyNow')
     expect(commandOf('ขอควิซ')).toBe('dailyNow')
+    for (const s of ['ควิช', 'ควิส', 'ควิซ์', 'ขอควิช', 'ควิชรายวัน']) expect(commandOf(s)).not.toBeNull()
+    expect(commandOf('สมัครควิช')).toBe('dailyOn')
     expect(commandOf('ลิงก์ครอบครัว')).toBe('family')
     expect(commandOf('เชื่อมลูกหลาน')).toBe('family')
     expect(commandOf('ฝึกจับโกง')).toBe('quiz')

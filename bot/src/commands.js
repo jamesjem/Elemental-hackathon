@@ -30,6 +30,8 @@ const strip = (s, words) => [...words].sort((a, b) => b.length - a.length).reduc
 /** 'app' | 'learn' | 'quiz' | 'android' | 'help' | 'dailyOn' | 'dailyOff' | 'dailyNow' | 'family', or null when the text should be checked. */
 export function commandOf(text) {
   const t = String(text).toLowerCase().replace(/[\s?？!！.,~]+/g, '')
+    // People spell "quiz" ควิช, ควิส, ควิซ์ … as well; treat them all as ควิซ.
+    .replace(/ควิ[ซชสศษ]+์?/g, 'ควิซ')
   if (!t || t.length > 40) return null
   for (const { kind, words, also = [] } of COMMANDS) {
     if (!words.some((w) => t.includes(w))) continue
