@@ -53,7 +53,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
   - It does not deploy itself. Run `npm run build`, then push `web/dist` to `gh-pages`.
   - LIFF ID `2013046936-1Bz8Khr2` is set in `web/.env.production`.
 - **Bot**: https://check-before-send-bot.checkbot-2569.workers.dev, deployed with `npx wrangler deploy` in `bot/`.
-  - Secrets: `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, and optional `SIGHTENGINE_USER` + `SIGHTENGINE_SECRET` (AI-image check; without them it is skipped).
+  - Secrets: `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `FAMILY_CHANNEL_SECRET` + `FAMILY_CHANNEL_ACCESS_TOKEN` (family bot), `ADMIN_KEY` (quiz jobs, rich menus), and optional `SIGHTENGINE_USER` + `SIGHTENGINE_SECRET` (AI-image check; without them it is skipped).
 
 ## Git rules
 - Code work has happened in the worktree `.claude/worktrees/fire-air-app/` (branch `worktree-fire-air-app`), pushed to `main`. Pull the main checkout to see the changes.
