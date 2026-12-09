@@ -44,3 +44,15 @@ describe('sharing a result with family', () => {
     expect(text).not.toContain('evil.xyz')
   })
 })
+
+import { visitorId } from './aiClient.js'
+
+describe('visitor cookie', () => {
+  it('makes one random id and then reuses it', () => {
+    const doc = { cookie: '' }
+    const id = visitorId(doc)
+    expect(id).toMatch(/^[a-f0-9]{24}$/)
+    expect(doc.cookie).toContain(`cbs_vid=${id}`)
+    expect(visitorId({ cookie: `theme=dark; cbs_vid=${id}` })).toBe(id)
+  })
+})

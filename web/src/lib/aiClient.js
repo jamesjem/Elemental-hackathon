@@ -66,6 +66,32 @@ export async function sendFeedback({ verdict, vote = null, comment = '' }) {
   }
 }
 
+const VISITOR_COOKIE = 'cbs_vid'
+
+/** Random id kept in a first-party cookie for a year, so we can count people, not page loads. */
+export function visitorId(doc = document) {
+  const found = doc.cookie.match(new RegExp(`(?:^|; )${VISITOR_COOKIE}=([a-z0-9]{16,40})`))
+  if (found) return found[1]
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
+  doc.cookie = `${VISITOR_COOKIE}=${id}; max-age=31536000; path=/; SameSite=Lax; Secure`
+  return id
+}
+
+/** Counts one app open (bot /api/visit). Fire and forget: never blocks or breaks the app. */
+export function sendVisit(page) {
+  try {
+    const app = /\bLine\//i.test(navigator.userAgent) ? 'line' : 'web'
+    fetch(`${BOT_URL}/api/visit`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ visitor: visitorId(), page, app }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* no cookies or no network: skip counting */
+  }
+}
+
 /** Our fact-check index (bot /api/factcheck): fact-checks that mean the same as text. Any failure = none. */
 export async function searchIndexOnline(text, { timeoutMs = 8000 } = {}) {
   const ctrl = new AbortController()

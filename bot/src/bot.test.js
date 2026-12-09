@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker, { answerFeedback, answerPick, checkImage, checkQuoted, checkText, typedComment } from './index.js'
 import { cleanFeedback } from './feedback.js'
+import { cleanVisit } from './visits.js'
 import { verifySignature } from './line.js'
 
 const LIFF = 'https://liff.line.me/test'
@@ -596,5 +597,20 @@ describe('fact-check judge reply shapes', async () => {
     const DB = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [{ id: 'afnc-9', source: 'afnc', title: 'ไมโครเวฟทำให้เป็นมะเร็ง', explanation: '', verdict: 'false', date: '', url: '' }] }) }) }) }
     const AI = { run: async (_m, input) => (input.text ? { data: input.text.map(() => [0.7, 0.71]) } : { response: { same: [1] } }) }
     expect((await searchIndex({ DB, AI }, 'อุ่นอาหารด้วยไมโครเวฟเป็นมะเร็ง')).map((m) => m.id)).toEqual(['afnc-9'])
+  })
+})
+
+describe('web app visits', () => {
+  it('keeps only a random id, a known page and line/web', () => {
+    expect(cleanVisit({ visitor: 'abc123def456ghi789', page: 'learn', app: 'line', ip: '1.2.3.4' }))
+      .toEqual({ visitor: 'abc123def456ghi789', page: 'learn', app: 'line' })
+    expect(cleanVisit({ visitor: 'abc123def456ghi789', page: '<script>', app: 'x' }))
+      .toEqual({ visitor: 'abc123def456ghi789', page: 'check', app: 'web' })
+  })
+
+  it('refuses ids that are not random-looking', () => {
+    expect(cleanVisit({ visitor: 'short' })).toBeNull()
+    expect(cleanVisit({ visitor: 'someone@example.com-0812345678' })).toBeNull()
+    expect(cleanVisit({})).toBeNull()
   })
 })

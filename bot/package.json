@@ -6,7 +6,9 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "vitest run",
-    "feedback": "wrangler d1 execute check-before-send-feedback --remote --command \"SELECT id, at, channel, verdict, vote, comment FROM feedback ORDER BY id DESC LIMIT 50\""
+    "feedback": "wrangler d1 execute check-before-send-feedback --remote --command \"SELECT id, at, channel, verdict, vote, comment FROM feedback ORDER BY id DESC LIMIT 50\"",
+    "usage": "wrangler d1 execute check-before-send-feedback --remote --command \"SELECT date(at, '+7 hours') AS day, COUNT(DISTINCT visitor) AS people, COUNT(*) AS opens, SUM(app = 'line') AS in_line FROM visits GROUP BY day ORDER BY day DESC LIMIT 30\"",
+    "usage:hours": "wrangler d1 execute check-before-send-feedback --remote --command \"SELECT strftime('%H', at, '+7 hours') AS hour_th, COUNT(DISTINCT visitor) AS people, COUNT(*) AS opens FROM visits GROUP BY hour_th ORDER BY hour_th\""
   },
   "devDependencies": {
     "vitest": "^5.1.2",

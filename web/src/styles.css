@@ -1442,6 +1442,10 @@ mark {
   gap: 10px;
 }
 
+.feedback-votes + form {
+  margin-top: 16px;
+}
+
 .feedback textarea {
   min-height: 88px;
   padding: 12px 14px;

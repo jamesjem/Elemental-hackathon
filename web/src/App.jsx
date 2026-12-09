@@ -10,7 +10,7 @@ import LearnScreen from './components/LearnScreen.jsx'
 import { highlight } from './lib/rules.js'
 import { checkMessage, firedIds } from './lib/check.js'
 import { decide } from './lib/verdict.js'
-import { analyzeOnline, searchIndexOnline } from './lib/aiClient.js'
+import { analyzeOnline, searchIndexOnline, sendVisit } from './lib/aiClient.js'
 import { initLiff, sharedInput } from './lib/share.js'
 
 const MIN_CHECK_MS = 1200 // let the 3-step checklist be seen; reassures older users
@@ -55,6 +55,7 @@ export default function App() {
     if (q.get('tab') === 'learn') setScreen('learn')
     // Shared into the app from another app (PWA share target): check it right away.
     const shared = sharedInput(q)
+    sendVisit(shared ? 'shared' : ['learn', 'media', 'quiz'].includes(q.get('tab')) ? q.get('tab') : 'check')
     if (shared) {
       setText(shared)
       runCheck(shared)

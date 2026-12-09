@@ -9,6 +9,7 @@ import { readImageText } from './ocr.js'
 import { analyzeText, transcribe } from './analyze.js'
 import { aiImageScore, MAX_IMAGE_BYTES } from './genai.js'
 import { saveFeedback } from './feedback.js'
+import { saveVisit } from './visits.js'
 import { commandMessages, commandOf } from './commands.js'
 import { searchIndex } from './factcheck.js'
 import { COMMENT_PREFIX, commentHowToMessage, commentThanksMessage, feedbackThanksMessage, aiImageMessage, faceSwapMessage, notAiImageMessage, videoMessages, askTextMessage, imageReadMessage, voiceReadMessage, voiceUnclearMessage, groupHowToMessage, quotedTextHowToMessage, groupWelcomeMessage, mediaMessages, pickMessages, resultMessage, welcomeMessages } from './messages.js'
@@ -258,6 +259,21 @@ async function webImage(request, env) {
   return Response.json({ genai: await aiImageScore(env, bytes) }, { headers: cors })
 }
 
+// One web app open: random visitor id from the browser cookie, which page, inside LINE or not.
+async function webVisit(request, env) {
+  const cors = corsHeaders()
+  const early = await webGuard(request, env, cors)
+  if (early) return early
+  let body
+  try {
+    body = await request.json()
+  } catch {
+    return new Response('bad json', { status: 400, headers: cors })
+  }
+  const saved = await saveVisit(env.DB, body)
+  return Response.json({ saved }, { status: saved ? 200 : 400, headers: cors })
+}
+
 // The web app's 👍/👎 and comment box. Only the verdict colour, the vote and the comment are kept.
 async function webFeedback(request, env) {
   const cors = corsHeaders()
@@ -297,6 +313,7 @@ export default {
     if (path === '/api/analyze') return webAnalyze(request, env)
     if (path === '/api/image') return webImage(request, env)
     if (path === '/api/feedback') return webFeedback(request, env)
+    if (path === '/api/visit') return webVisit(request, env)
     if (path === '/api/factcheck') return webFactcheck(request, env)
     if (request.method !== 'POST') return new Response('เช็กก่อนส่ง LINE bot is running', { status: 200 })
     const body = await request.text()
