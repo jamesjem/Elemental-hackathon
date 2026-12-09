@@ -3,6 +3,7 @@ import { QUIZ } from '../../web/src/lib/quiz.js'
 import { bankItem, newsLists, newsPick, parseAnswer, slotOf, thaiDay, addDays } from './dailyQuiz.js'
 import { push } from './line.js'
 import { answerMessage, questionMessages } from './quizMessages.js'
+import { notifyFamily } from './familyBot.js'
 
 const nowIso = () => new Date().toISOString()
 
@@ -116,6 +117,9 @@ export async function answerQuiz(env, event) {
     } catch (e) {
       console.error('quiz answer save failed', String(e))
     }
+  }
+  if (!already && env.DB && userId) {
+    await notifyFamily(env, userId, { qid: a.qid, type: truth.type, correct }).catch((e) => console.error('family notify failed', String(e)))
   }
   const inGroup = event.source?.type === 'group' || event.source?.type === 'room'
   return [answerMessage({ ...truth, correct, already }, { userId, inGroup })]

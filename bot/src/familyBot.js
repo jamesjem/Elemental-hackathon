@@ -1,8 +1,8 @@
 // Family bot (bot 2, a second LINE channel on this Worker at /family): children and grandchildren
-// link to an elder with a 6-digit code from bot 1, then get the elder's quiz log at 20:00 and a Sunday summary.
+// link to an elder with a 6-digit code from bot 1, then get each answer as it happens, a 20:00 nudge for quiet days and a Sunday summary.
 // Secrets: FAMILY_CHANNEL_SECRET, FAMILY_CHANNEL_ACCESS_TOKEN. Bot 1's token is only used to read the elder's name.
 import { addDays, isSunday, shortQuestion, thaiDay } from './dailyQuiz.js'
-import { dailyLog, familyStats, statsUrl, weeklySummary } from './family.js'
+import { answerNote, dailyLog, familyStats, statsUrl, weeklySummary } from './family.js'
 import { getProfileName, push, reply, verifySignature } from './line.js'
 
 const CODE_HOURS = 24
@@ -14,7 +14,7 @@ const HOW_TO =
   '1. ให้ผู้ใหญ่ในบ้านกดปุ่ม “ให้ลูกหลานดูผล” (หรือพิมพ์ “ลิงก์ครอบครัว”) ในแชตเช็กก่อนส่ง\n' +
   '2. ส่งรหัส 6 หลักที่ได้มาที่นี่\n\n' +
   'หลังเชื่อมแล้ว กดปุ่มเมนูด้านล่างได้เลย\n• สรุปวันนี้: ท่านตอบควิซถูกไหม\n• หน้าสถิติ: ผลทั้งสัปดาห์\n\n' +
-  'ทุก 2 ทุ่มจะส่งผลควิซของท่านมาให้ วันอาทิตย์จะสรุปทั้งสัปดาห์ พร้อมวิธีช่วยท่าน\n' +
+  'ท่านตอบควิซเมื่อไร ผลจะส่งมาที่นี่ทันที วันอาทิตย์ 2 ทุ่มจะสรุปทั้งสัปดาห์ พร้อมคำแนะนำ\n' +
   'เลิกรับ พิมพ์ “ยกเลิกครอบครัว”'
 
 /** Random 6-digit code. */
@@ -53,6 +53,21 @@ export async function redeemCode(env, code, childId, now = new Date()) {
     .bind(row.elder_id, childId).first()
 }
 
+/** Bot 1 → children: push the elder's fresh answer to every linked child right away. 1 push per child. */
+export async function notifyFamily(env, elderId, { qid, type, correct }) {
+  if (!env.DB || !env.FAMILY_CHANNEL_ACCESS_TOKEN || !elderId) return 0
+  const { results } = await env.DB.prepare('SELECT child_id, token, elder_name FROM family_links WHERE elder_id = ?1').bind(elderId).all()
+  if (!results?.length) return 0
+  const kept = await env.DB.prepare('SELECT question FROM quiz_days WHERE qid = ?1 LIMIT 1').bind(qid).first().catch(() => null)
+  const question = shortQuestion(qid, kept?.question ?? '')
+  let sent = 0
+  for (const l of results.slice(0, 5)) {
+    const status = await push(env.FAMILY_CHANNEL_ACCESS_TOKEN, l.child_id, [text(answerNote({ elderName: l.elder_name, correct, type, question, token: l.token }))])
+    if (status >= 200 && status < 300) sent++
+  }
+  return sent
+}
+
 /** All quiz answers of an elder, with a short question text. */
 export async function answersOf(db, elderId, fromDay = '0000-00-00') {
   const { results } = await db.prepare(
@@ -79,6 +94,12 @@ async function summaries(db, links, kind, today) {
 
 const clean = (t) => String(t ?? '').replace(/[\s!?.]+/g, '')
 
+/** Bot 1 → elder: confirm that a child is now linked (1 push). */
+async function tellElderLinked(env, link) {
+  const child = (await getProfileName(env.FAMILY_CHANNEL_ACCESS_TOKEN, link.child_id)) || 'ลูกหลาน'
+  await push(env.LINE_CHANNEL_ACCESS_TOKEN, link.elder_id, [text(`👨‍👩‍👧 ${child} เชื่อมกับคุณแล้วค่ะ\nทุกครั้งที่คุณตอบควิซ ${child} จะเห็นผลทันที (ไม่เห็นแชตหรือข้อความที่ส่งมาตรวจ)`)])
+}
+
 /** Replies of the family bot to one event. */
 export async function familyReply(env, event) {
   const db = env.DB
@@ -91,8 +112,9 @@ export async function familyReply(env, event) {
 
   if (/^\d{6}$/.test(t)) {
     const link = await redeemCode(env, t, childId)
+    if (link) await tellElderLinked(env, link)
     if (!link) return [text('รหัสนี้ใช้ไม่ได้ หรือหมดอายุแล้วค่ะ 🙏\nให้ผู้ใหญ่พิมพ์ “ลิงก์ครอบครัว” ในแชตเช็กก่อนส่งเพื่อขอรหัสใหม่')]
-    return [text(`เชื่อมกับ ${link.elder_name || 'ผู้ใช้'} แล้วค่ะ 🎉\n\nสิ่งที่จะได้รับ\n• ทุก 2 ทุ่ม: วันนี้ท่านตอบควิซถูกไหม\n• วันอาทิตย์: สรุปทั้งสัปดาห์ พร้อมวิธีช่วยท่าน\n\nหน้าสถิติ: ${statsUrl(link.token)}\n\nพิมพ์ “สรุปวันนี้” ดูได้ทุกเมื่อ`)]
+    return [text(`เชื่อมกับ ${link.elder_name || 'ผู้ใช้'} แล้วค่ะ 🎉\n\nสิ่งที่จะได้รับ\n• ทันทีที่ท่านตอบควิซ: ถูกหรือผิด พร้อมวิธีช่วย\n• 2 ทุ่ม: เตือนถ้าวันนี้ท่านยังไม่ได้เล่น\n• วันอาทิตย์: สรุปทั้งสัปดาห์ พร้อมคำแนะนำ\n\nหน้าสถิติ: ${statsUrl(link.token)}\n\nพิมพ์ “สรุปวันนี้” ดูได้ทุกเมื่อ`)]
   }
   const links = await linksOfChild(db, childId)
   if (/^ยกเลิกครอบครัว/.test(t)) {
@@ -152,6 +174,8 @@ export async function eveningPush(env, { weekly } = {}) {
     for (const l of links.slice(0, 5)) {
       const answers = await answersOf(env.DB, l.elder_id, addDays(today, week ? -13 : -7))
       const args = { elderName: l.elder_name, answers, today, token: l.token }
+      // Answers already reached the child when they were given: the evening only nudges quiet elders.
+      if (!week && answers.some((a) => a.day === today)) continue
       const t = week ? weeklySummary(args) : dailyLog(args)
       if (t) texts.push(text(t))
     }

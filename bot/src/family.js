@@ -47,6 +47,15 @@ export function adviceFor(byType) {
   return lines.slice(0, 3)
 }
 
+/** Sent to the child right after the elder answers (instead of waiting for 20:00). */
+export function answerNote({ elderName, correct, type, question, token }) {
+  const name = elderName || 'ผู้ใช้'
+  const head = correct ? `✅ ${name} ตอบควิซวันนี้ถูก! 👏` : `❌ ${name} ตอบควิซวันนี้ยังไม่ถูก`
+  const what = question ? `\nข้อ: ${question} (${TYPE_NAME[type] ?? 'ควิซ'})` : ''
+  const tip = correct ? 'ลองทักไปชมท่านสักหน่อยนะคะ 😊' : `ลองทักไปคุยเรื่องนี้กันค่ะ\n💡 ${ADVICE[type] ?? EXTRA}`
+  return `${head}${what}\n\n${tip}\n\nดูสถิติ: ${statsUrl(token)}`
+}
+
 /** Consecutive Thai days with ≥ 1 answer, ending today or yesterday. */
 export function streakOf(days, today) {
   const set = new Set(days)

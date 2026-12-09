@@ -105,5 +105,36 @@ export const unsubscribedMessage = () => text('หยุดส่งควิซ
 export const quizUnavailableMessage = () => text('ตอนนี้ระบบควิซยังไม่พร้อม ลองใหม่อีกครั้งนะคะ 🙏')
 
 /** Elder asked to link family: the code + where the child adds the family bot. */
-export const familyCodeMessage = (code, addUrl) =>
-  text(`👨‍👩‍👧 รหัสครอบครัวของคุณคือ\n\n${code}\n\nส่งรหัสนี้ให้ลูกหลาน ให้เขา\n1. เพิ่มเพื่อนบอทครอบครัว: ${addUrl || "(ถามทีมงานเช็กก่อนส่ง)"}\n2. พิมพ์รหัส ${code} ในแชตนั้น\n\nรหัสใช้ได้ 24 ชั่วโมง ลูกหลานจะเห็นแค่ผลควิซของคุณ ไม่เห็นแชตหรือข้อความที่ส่งมาตรวจ`)
+/** The family bot's LINE ID (e.g. @934jyzbo) from its add-friend link. */
+const familyBotId = (addUrl) => String(addUrl ?? '').match(/@[\w.-]+/)?.[0] ?? null
+
+/**
+ * One tap for the elder: "ส่งให้ลูกหลาน" opens LINE's share picker with a link that opens the family bot
+ * with the code already typed, so the child only taps send. Share URIs must stay ≤ 1000 chars (Thai is 9 each).
+ */
+export function familyCodeMessage(code, addUrl) {
+  const id = familyBotId(addUrl)
+  if (!id) return text(`👨‍👩‍👧 รหัสครอบครัวของคุณคือ\n\n${code}\n\nส่งรหัสนี้ให้ลูกหลาน (ถามทีมงานเช็กก่อนส่งเรื่องบอทครอบครัว)\nรหัสใช้ได้ 24 ชั่วโมง`)
+  const open = `https://line.me/R/oaMessage/${id}/?${code}`
+  const share = `https://line.me/R/share?text=${encodeURIComponent(`ช่วยดูผลควิซจับโกงของฉันหน่อยนะ 🙏 กดลิงก์แล้วกดส่ง\n${open}`)}`
+  return {
+    type: 'flex',
+    altText: `ส่งรหัสครอบครัว ${code} ให้ลูกหลาน`,
+    contents: {
+      type: 'bubble',
+      body: {
+        type: 'box', layout: 'vertical', spacing: 'md', contents: [
+          text('👨‍👩‍👧 ให้ลูกหลานดูผลควิซ', { weight: 'bold', size: 'lg', color: NAVY }),
+          text('1. กดปุ่มด้านล่าง\n2. เลือกลูกหลาน แล้วกดส่ง\n\nลูกหลานกดลิงก์ แล้วกด “ส่ง” อีกครั้ง ก็เสร็จ', { size: 'md' }),
+          text('ลูกหลานจะเห็นผลทุกครั้งที่คุณตอบควิซ ไม่เห็นแชตหรือข้อความที่ส่งมาตรวจ', { size: 'sm', color: '#475467' }),
+          text(`รหัส ${code} · ใช้ได้ 24 ชั่วโมง`, { size: 'xs', color: '#98A2B3' }),
+        ],
+      },
+      footer: {
+        type: 'box', layout: 'vertical', contents: [
+          { type: 'button', style: 'primary', height: 'md', color: '#067647', action: { type: 'uri', label: '📤 ส่งให้ลูกหลาน', uri: share } },
+        ],
+      },
+    },
+  }
+}

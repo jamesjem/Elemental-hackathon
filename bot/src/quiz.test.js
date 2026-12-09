@@ -386,9 +386,11 @@ describe('family bot (bot 2)', () => {
     const env = famEnv(DB)
     const calls = lineSpy()
     await post(env, [userText('ลิงก์ครอบครัว')])
-    const msg = calls.at(-1).body.messages[0].text
-    const code = msg.match(/\d{6}/)[0]
-    expect(msg).toContain('https://line.me/R/ti/p/@fam')
+    const card = calls.at(-1).body.messages[0]
+    const code = card.altText.match(/\d{6}/)[0]
+    const share = card.contents.footer.contents[0].action.uri
+    expect(share.length).toBeLessThanOrEqual(1000)
+    expect(decodeURIComponent(share)).toContain(`https://line.me/R/oaMessage/@fam/?${code}`)
 
     await post(env, [userText(code, 'U_CHILD')], { path: '/family', secret: 'fam-secret' })
     const welcome = calls.at(-1)
@@ -399,9 +401,18 @@ describe('family bot (bot 2)', () => {
     expect(link.token).toMatch(/^[A-Za-z0-9_-]{24,}$/)
     expect(welcome.body.messages[0].text).toContain(`?tab=family&t=${link.token}`)
 
-    // the elder answers a question
+    // the elder hears that a child is linked
+    expect(calls.find((c) => c.body.to === 'U_ELDER' && c.auth === 'Bearer bot1').body.messages[0].text).toContain('เชื่อมกับคุณแล้ว')
+
+    // the elder answers a question: the child gets it right away, once
     const q = await questionFor(env, thaiDay())
-    await answerQuiz(env, { type: 'postback', source: { type: 'user', userId: 'U_ELDER' }, postback: { data: answerData(q.day, q.qid, q.fake) } })
+    const answer = { type: 'postback', source: { type: 'user', userId: 'U_ELDER' }, postback: { data: answerData(q.day, q.qid, q.fake) } }
+    await answerQuiz(env, answer)
+    const note = calls.filter((c) => c.body.to === 'U_CHILD' && c.auth === 'Bearer fam' && c.url.includes('/push')).at(-1)
+    expect(note.body.messages[0].text).toContain('ยายมาลี ตอบควิซวันนี้ถูก')
+    const before = calls.length
+    await answerQuiz(env, answer)
+    expect(calls.length).toBe(before)
 
     const res = await worker.fetch(new Request(`https://x/api/family?t=${link.token}`, { headers: { origin: 'https://jamesjem.github.io' } }), env, {})
     expect(res.status).toBe(200)
@@ -452,11 +463,16 @@ describe('family bot (bot 2)', () => {
     ins.run('E_ACTIVE', 'C1', 'a'.repeat(32), 'ตา', 'now')
     ins.run('E_QUIET', 'C2', 'b'.repeat(32), 'ยาย', 'now')
     const day = thaiDay()
-    DB.raw.prepare('INSERT INTO quiz_answers (day, user_id, qid, type, correct, created_at) VALUES (?,?,?,?,?,?)').run(day, 'E_ACTIVE', 't1', 'scam', 1, 'now')
+    ins.run('E_TODAY', 'C3', 'c'.repeat(32), 'ปู่', 'now')
+    const yesterday = addDays(day, -1)
+    DB.raw.prepare('INSERT INTO quiz_answers (day, user_id, qid, type, correct, created_at) VALUES (?,?,?,?,?,?)').run(yesterday, 'E_ACTIVE', 't1', 'scam', 1, 'now')
+    DB.raw.prepare('INSERT INTO quiz_answers (day, user_id, qid, type, correct, created_at) VALUES (?,?,?,?,?,?)').run(day, 'E_TODAY', 't2', 'scam', 1, 'now')
     const calls = lineSpy()
     const res = await eveningPush(env, { weekly: false })
-    expect(res).toMatchObject({ sent: 1, skipped: 1, failed: 0 })
+    // E_TODAY's child already heard at answer time; E_QUIET has been quiet all week
+    expect(res).toMatchObject({ sent: 1, skipped: 2, failed: 0 })
     expect(calls[0].body.to).toBe('C1')
+    expect(calls[0].body.messages[0].text).toContain('ยังไม่ได้ตอบ')
     expect(calls[0].auth).toBe('Bearer fam')
     await eveningPush(env, { weekly: true })
     expect(calls.at(-1).body.messages[0].text).toContain('สรุปสัปดาห์')
