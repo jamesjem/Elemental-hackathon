@@ -1,0 +1,73 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #e8edf3; overflow: hidden; }
+    /* LINE family group, drawn */
+    #gr-phone { left: 731px; top: 58px; }
+    #gr-phone .screen { background: #8cabd9; }
+    .gr-head { position: absolute; left: 0; top: 0; width: 434px; height: 96px; background: #243a5e; color: #fff;
+      font-size: 26px; font-weight: 700; padding: 46px 0 0 30px; }
+    .gr-head span { font-size: 20px; font-weight: 400; color: #c7d2e3; margin-left: 8px; }
+    .msg { position: absolute; left: 18px; width: 400px; }
+    .msg .who { font-size: 17px; color: #1e293b; margin: 0 0 4px 62px; }
+    .msg .av { position: absolute; left: 0; top: 0; width: 50px; height: 50px; border-radius: 50%; }
+    .msg .bb { margin-left: 62px; background: #fff; border-radius: 20px; padding: 12px 18px; font-size: 22px; color: #0f172a;
+      display: inline-block; max-width: 330px; line-height: 1.4; }
+    .msg.me { text-align: right; }
+    .msg.me .bb { background: #06c755; color: #fff; }
+    #gr-hello .bb { font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
+    #gr-hello svg { width: 40px; height: 40px; }
+    .quiz { margin-left: 62px; width: 330px; background: #fff; border-radius: 20px; overflow: hidden; }
+    .quiz img { width: 330px; height: 200px; object-fit: cover; display: block; }
+    .quiz .qh { background: #13294b; color: #fff; font-size: 19px; font-weight: 700; padding: 8px 16px; }
+    .quiz .qt { font-size: 24px; font-weight: 700; padding: 12px 16px 6px; color: #0f172a; }
+    .quiz .btns { display: flex; gap: 10px; padding: 8px 16px 16px; }
+    .quiz .btn { flex: 1; text-align: center; font-size: 21px; font-weight: 700; border-radius: 12px; padding: 10px 0; color: #fff; }
+    #gr-real { background: #2e7d32; }
+    #gr-fake { background: #b71c1c; }
+    #gr-tap { position: absolute; left: 300px; top: 610px; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 30%, rgba(255, 255, 255, 0.35) 55%, rgba(255, 255, 255, 0) 70%); }
+    .say { position: absolute; font-weight: 900; color: #0f172a; line-height: 1.3; }
+    #gr-q1 { left: 120px; top: 330px; width: 560px; font-size: 52px; }
+    #gr-q1 small { display: block; font-size: 34px; font-weight: 700; color: #475569; margin-top: 18px; }
+    #gr-q2 { left: 1250px; top: 330px; width: 560px; font-size: 52px; }
+    #gr-q2 em { font-style: normal; color: #b71c1c; }
+  </style>
+  <div id="root" class="th" data-composition-id="group" data-width="1920" data-height="1080">
+    <div id="gr-all" class="clip" data-start="0" data-duration="18" data-track-index="1">
+      <div id="gr-phone" class="phone"><div class="screen">
+        <div class="gr-head">ครอบครัวเรา <span>(6)</span></div>
+        <!-- 0.8 s: grandma's good-morning message -->
+        <div id="gr-hello" class="msg" style="top:120px"><div class="av" style="background:#f59e0b"></div><div class="who">ยาย</div>
+          <div class="bb">สวัสดีวันจันทร์
+            <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#facc15"><circle cx="20" cy="8" r="7"/><circle cx="31" cy="16" r="7"/><circle cx="27" cy="30" r="7"/><circle cx="13" cy="30" r="7"/><circle cx="9" cy="16" r="7"/></g><circle cx="20" cy="20" r="6" fill="#d97706"/></svg>
+          </div></div>
+        <div id="gr-reply" class="msg me" style="top:230px"><div class="bb">สวัสดีครับยาย</div></div>
+        <!-- 10 s (after the sound-effect beat): the daily quiz lands in the same group -->
+        <div id="gr-quiz" class="msg" style="top:310px"><div class="av" style="background:#13294b"></div><div class="who">เช็กก่อนส่ง</div>
+          <div class="quiz"><div class="qh">ควิซรู้ทัน AI ประจำวัน</div><img src="assets/img/quiz_face.jpg" alt="" />
+            <div class="qt">รูปนี้จริงหรือปลอม?</div>
+            <div class="btns"><div id="gr-real" class="btn">ของจริง</div><div id="gr-fake" class="btn">ปลอม / AI</div></div></div></div>
+        <div id="gr-tap" data-layout-ignore></div>
+        <div id="gr-ans" class="msg" style="top:790px"><div class="av" style="background:#13294b"></div><div class="who">เช็กก่อนส่ง</div>
+          <div class="bb"><b style="color:#2e7d32">ยายตอบถูก!</b> หน้านี้ AI สร้าง</div></div>
+      </div></div>
+      <div id="gr-q1" class="say">นอกจาก<br />"สวัสดีวันจันทร์"<br />จากยาย…<small>กลุ่มเดียวกันนี้ยังมี</small></div>
+      <div id="gr-q2" class="say">ควิซ<br /><em>ข่าวปลอม</em><br />และ <em>AI</em><br />ให้ลองทุกเช้า</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#gr-hello", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.8);
+    tl.fromTo("#gr-reply", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 2.6);
+    tl.fromTo("#gr-q1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" }, 4.0);
+    tl.fromTo("#gr-phone", { scale: 1 }, { scale: 1.04, duration: 5.2, ease: "none" }, 4.8);
+    // 8.5–10 s: no new element, left free for the sound effect, left free for the sound effect
+    tl.fromTo("#gr-quiz", { opacity: 0, y: 50, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.7)" }, 10.0);
+    tl.fromTo("#gr-q2", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" }, 10.8);
+    tl.fromTo("#gr-tap", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 14.0);
+    tl.to("#gr-tap", { opacity: 0, duration: 0.3 }, 14.6);
+    tl.fromTo("#gr-fake", { scale: 1 }, { scale: 0.92, duration: 0.15, yoyo: true, repeat: 1 }, 14.1);
+    tl.fromTo("#gr-ans", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 15.0);
+    window.__timelines["group"] = tl;
+  </script>
+</template>

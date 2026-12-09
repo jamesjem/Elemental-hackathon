@@ -1,0 +1,63 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fffbeb; overflow: hidden; }
+    #ln-phone { left: 240px; top: 58px; opacity: 0; }
+    .cp { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .cp .tag { left: 860px; top: 250px; }
+    .cp .title { left: 860px; top: 310px; width: 920px; }
+    .cp .sub { left: 860px; top: 500px; width: 900px; }
+    #ln-k { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 44px; font-weight: 700; color: #475569; }
+    #ln-t { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-size: 110px; font-weight: 900; color: #13294b; line-height: 1.25; }
+  </style>
+  <div id="root" class="th" data-composition-id="learn" data-width="1920" data-height="1080">
+    <!-- 0–4 s: section title -->
+    <div id="ln-open" class="clip" data-start="0" data-duration="4" data-track-index="1">
+      <div id="ln-k">ส่วนสำคัญของเรา</div>
+      <div id="ln-t">สร้างภูมิคุ้มกัน<br />ให้ผู้สูงอายุ</div>
+    </div>
+    <div id="ln-phone" class="phone">
+      <div class="screen">
+        <video id="ln-v-ai" class="clip" src="assets/clips/v3/ai.mp4" muted playsinline data-start="4" data-duration="6" data-track-index="2"></video>
+        <video id="ln-v-deepfake" class="clip" src="assets/clips/v3/deepfake.mp4" muted playsinline data-start="10" data-duration="8" data-track-index="2"></video>
+        <video id="ln-v-sms" class="clip" src="assets/clips/v3/sms.mp4" muted playsinline data-start="18" data-duration="6" data-track-index="2"></video>
+        <video id="ln-v-glossary" class="clip" src="assets/clips/v3/glossary.mp4" muted playsinline data-start="24" data-duration="6" data-track-index="2"></video>
+      </div>
+    </div>
+
+    <div id="ln-c1" class="cp clip" data-start="4" data-duration="6" data-track-index="3">
+      <span class="tag" style="background: #13294b">รู้ทัน AI</span>
+      <div class="title">AI คืออะไร</div>
+      <div class="sub">อธิบายด้วยภาษาง่าย พร้อมตัวอย่างจริง</div>
+    </div>
+    <div id="ln-c2" class="cp clip" data-start="10" data-duration="8" data-track-index="3">
+      <span class="tag" style="background: #13294b">รู้ทัน AI</span>
+      <div class="title">Deepfake และภาพ AI</div>
+      <div class="sub">ดูคลิปตัวอย่าง แล้วฝึกสังเกตจุดผิดปกติ</div>
+    </div>
+    <div id="ln-c3" class="cp clip" data-start="18" data-duration="6" data-track-index="3">
+      <span class="tag" style="background: #13294b">รู้ทัน AI</span>
+      <div class="title">ข้อความหลอกลวง</div>
+      <div class="sub">SMS และ LINE ที่มิจฉาชีพใช้บ่อย</div>
+    </div>
+    <div id="ln-c4" class="cp clip" data-start="24" data-duration="6" data-track-index="3">
+      <span class="tag" style="background: #13294b">รู้ทัน AI</span>
+      <div class="title">คำศัพท์ 20 คำ</div>
+      <div class="sub">คำเกี่ยวกับข่าวปลอมและ AI ที่ควรรู้</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ln-phone", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 4);
+    tl.fromTo("#ln-k", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.2);
+    tl.fromTo("#ln-t", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 0.6);
+    tl.fromTo("#ln-c1 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4 + 0.15);
+    tl.fromTo("#ln-c1 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 4 + 0.45);
+    tl.fromTo("#ln-c2 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 10 + 0.15);
+    tl.fromTo("#ln-c2 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 10 + 0.45);
+    tl.fromTo("#ln-c3 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 18 + 0.15);
+    tl.fromTo("#ln-c3 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 18 + 0.45);
+    tl.fromTo("#ln-c4 .title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 24 + 0.15);
+    tl.fromTo("#ln-c4 .sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 24 + 0.45);
+    window.__timelines["learn"] = tl;
+  </script>
+</template>
