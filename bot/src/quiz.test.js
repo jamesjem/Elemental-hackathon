@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker from './index.js'
 import { addDays, answerData, newsLists, newsPick, parseAnswer, perm, slotOf, thaiDay, START_DAY } from './dailyQuiz.js'
-import { adviceFor, dailyLog, familyStats, streakOf, weeklySummary, weakestType } from './family.js'
+import { adviceFor, assessWeek, dailyLog, familyStats, streakOf, weeklySummary, weakestType } from './family.js'
 import { familyReply, eveningPush, createFamilyCode, statsFor } from './familyBot.js'
 import { answerQuiz, morningPush, questionFor } from './quiz.js'
 import { answerMessage, questionMessages } from './quizMessages.js'
@@ -341,12 +341,26 @@ describe('family summaries', () => {
   it('weekly summary: days, %, per type, weakest, advice, link', () => {
     const answers = [ans('2026-12-14', 'media', true), ans('2026-12-16', 'news', false), ans('2026-12-18', 'news', false), ans('2026-12-20', 'scam', true), ans('2026-12-01', 'scam', false)]
     const s = weeklySummary({ elderName: 'ยาย', answers, today, token: 'TOK' })
-    expect(s).toContain('4/7 วัน')
-    expect(s).toContain('ตอบถูก 50%')
+    expect(s).toContain('ตอบ 4 จาก 7 ข้อที่ส่งไป')
+    expect(s).toContain('ตอบถูก 2 จาก 4 ข้อ (50%)')
+    expect(s).toContain('🟡 พอใช้')
     expect(s).toContain('ข่าวปลอม: ถูก 0/2')
+    expect(s).toContain('❌ ข้อที่พลาด')
+    expect(s).toContain('💡 คำแนะนำ')
     expect(s).toContain('จุดที่ควรช่วย: ข่าวปลอม')
     expect(s).toContain('AFNC/Cofact')
     expect(s).toContain('?tab=family&t=TOK')
+  })
+
+  it('weekly assessment levels and comparison with last week', () => {
+    expect(assessWeek(0, 0).level).toBe('none')
+    expect(assessWeek(6, 5).level).toBe('great')
+    expect(assessWeek(2, 2).level).toBe('good')
+    expect(assessWeek(4, 2).level).toBe('ok')
+    expect(assessWeek(5, 1).level).toBe('risk')
+    const answers = [ans('2026-12-10', 'scam', false), ans('2026-12-11', 'scam', false), ans('2026-12-19', 'scam', true), ans('2026-12-20', 'news', true)]
+    expect(weeklySummary({ elderName: 'ยาย', answers, today, token: 'T' })).toContain('📈 ดีขึ้นจากสัปดาห์ก่อน (0% → 100%)')
+    expect(weeklySummary({ elderName: 'ยาย', answers: [], today, token: 'T' })).toContain('⚪ ยังไม่ได้เริ่ม')
   })
 
   it('stats JSON has exactly the shape the web page expects', () => {

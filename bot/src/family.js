@@ -106,21 +106,51 @@ export function dailyLog({ elderName, answers, today, token }) {
   return `🌙 วันนี้ ${name} ยังไม่ได้ตอบควิซ\nลองทักไปชวนคุย หรือชวนเล่นด้วยกันพรุ่งนี้เช้านะคะ 😊\n\nดูสถิติ: ${statsUrl(token)}`
 }
 
-/** Sunday summary of the last 7 Thai days (today included). */
+/**
+ * ประเมิน: one level from how many questions were answered and how many were right.
+ * 7 questions go out a week (one a day).
+ */
+export function assessWeek(answered, correct) {
+  if (!answered) return { level: 'none', text: '⚪ ยังไม่ได้เริ่ม: สัปดาห์นี้ท่านยังไม่ได้ตอบควิซเลย' }
+  const p = correct / answered
+  if (p >= 0.8 && answered >= 5) return { level: 'great', text: '🟢 เก่งมาก: ตอบบ่อยและจับของปลอมได้แม่น' }
+  if (p >= 0.8) return { level: 'good', text: '🟢 แม่นดี: ตอบถูกเกือบหมด แต่ยังเล่นไม่บ่อย ลองชวนเล่นทุกวัน' }
+  if (p >= 0.5) return { level: 'ok', text: '🟡 พอใช้: ยังพลาดบางเรื่อง ควรช่วยทบทวน' }
+  return { level: 'risk', text: '🔴 ควรช่วยเพิ่ม: พลาดมากกว่าครึ่ง เสี่ยงถูกหลอกได้' }
+}
+
+/** Sunday summary of the last 7 Thai days (today included); answers may reach 14 days back for the comparison. */
 export function weeklySummary({ elderName, answers, today, token }) {
   const name = elderName || 'ผู้ใช้'
   const from = addDays(today, -6)
   const week = answers.filter((a) => a.day >= from && a.day <= today)
-  const daysAnswered = new Set(week.map((a) => a.day)).size
+  const before = answers.filter((a) => a.day >= addDays(from, -7) && a.day < from)
   const by = countByType(week)
   const right = week.filter((a) => a.correct).length
-  const lines = [`📊 สรุปสัปดาห์ของ ${name}`, `ตอบควิซ ${daysAnswered}/7 วัน`]
+  const lines = [
+    `📊 สรุปสัปดาห์ของ ${name}`,
+    '',
+    `ตอบ ${week.length} จาก 7 ข้อที่ส่งไป`,
+    week.length ? `✅ ตอบถูก ${right} จาก ${week.length} ข้อ (${pct(right, week.length)}%)` : null,
+    '',
+    '📝 ประเมิน',
+    assessWeek(week.length, right).text,
+  ]
+  if (before.length && week.length) {
+    const now = pct(right, week.length)
+    const then = pct(before.filter((a) => a.correct).length, before.length)
+    lines.push(now > then ? `📈 ดีขึ้นจากสัปดาห์ก่อน (${then}% → ${now}%)` : now < then ? `📉 ลดลงจากสัปดาห์ก่อน (${then}% → ${now}%)` : `เท่ากับสัปดาห์ก่อน (${now}%)`)
+  }
   if (week.length) {
-    lines.push(`ตอบถูก ${pct(right, week.length)}% (${right} จาก ${week.length} ข้อ)`)
+    lines.push('', 'แยกตามเรื่อง')
     for (const t of TYPES) if (by[t].answered) lines.push(`• ${TYPE_NAME[t]}: ถูก ${by[t].correct}/${by[t].answered}`)
     const weak = weakestType(by)
     if (weak && by[weak].correct < by[weak].answered) lines.push(`จุดที่ควรช่วย: ${TYPE_NAME[weak]}`)
+    const missed = week.filter((a) => !a.correct && a.question).slice(0, 3)
+    if (missed.length) lines.push('', '❌ ข้อที่พลาด', ...missed.map((a) => `• ${a.question}`))
   }
-  lines.push('', '💡 สิ่งที่ช่วยได้', ...adviceFor(by).map((t, i) => `${i + 1}. ${t}`), '', `ดูสถิติ: ${statsUrl(token)}`)
-  return lines.join('\n')
+  const advice = adviceFor(by)
+  if (week.length && week.length < 4) advice.unshift('ชวนท่านตอบควิซทุกเช้า วันละข้อ ใช้เวลาไม่ถึงนาที')
+  lines.push('', '💡 คำแนะนำ', ...advice.slice(0, 3).map((t, i) => `${i + 1}. ${t}`), '', `ดูสถิติ: ${statsUrl(token)}`)
+  return lines.filter((l) => l !== null).join('\n')
 }

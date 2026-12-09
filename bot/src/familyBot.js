@@ -70,7 +70,7 @@ const linksOfChild = async (db, childId) =>
 async function summaries(db, links, kind, today) {
   const out = []
   for (const l of links) {
-    const answers = await answersOf(db, l.elder_id, addDays(today, -7))
+    const answers = await answersOf(db, l.elder_id, addDays(today, kind === 'week' ? -13 : -7))
     const args = { elderName: l.elder_name, answers, today, token: l.token }
     out.push(kind === 'week' ? weeklySummary(args) : dailyLog(args) ?? `วันนี้ ${l.elder_name || 'ผู้ใช้'} ยังไม่ได้ตอบควิซ และสัปดาห์นี้ยังไม่ได้เล่นเลย ลองชวนท่านพิมพ์ “ควิซ” ในแชตเช็กก่อนส่งนะคะ`)
   }
@@ -150,7 +150,7 @@ export async function eveningPush(env, { weekly } = {}) {
   for (const [child, links] of byChild) {
     const texts = []
     for (const l of links.slice(0, 5)) {
-      const answers = await answersOf(env.DB, l.elder_id, addDays(today, -7))
+      const answers = await answersOf(env.DB, l.elder_id, addDays(today, week ? -13 : -7))
       const args = { elderName: l.elder_name, answers, today, token: l.token }
       const t = week ? weeklySummary(args) : dailyLog(args)
       if (t) texts.push(text(t))
