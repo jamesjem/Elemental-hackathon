@@ -11,8 +11,6 @@
     .hook-news .credit { left: 360px; top: 984px; }
     #hook-flash { position: absolute; inset: 0; background: #e2e8f0; opacity: 0; }
     #hook-ph { left: 160px; top: 120px; width: 1000px; height: 840px; }
-    #hook-voice { position: absolute; left: 1220px; top: 400px; width: 600px; font-weight: 900; font-size: 64px; line-height: 1.35; color: #f8fafc; }
-    #hook-voice small { display: block; font-size: 26px; font-weight: 400; color: #94a3b8; margin-top: 24px; }
   </style>
   <div id="root" class="th" data-composition-id="hook" data-width="1920" data-height="1080">
     <!-- 0–4 s: the real scam SMS from the demo recording, alone in the dark -->
@@ -42,7 +40,6 @@
         <div class="ph-role">มือผู้สูงอายุถือมือถือ ในห้องมืด</div>
         <div class="ph-dir">ถ่ายใกล้ เห็นแค่มือกับจอ · แสงจอสีฟ้าส่องมือ ห้องมืด<br />จอโชว์สายเรียกเข้า "ลูก" แล้วค่อยๆ ดันกล้องเข้า 6 วินาที<br />ไม่ต้องเห็นหน้า</div>
       </div>
-      <div id="hook-voice">เสียงนี้… อาจไม่ใช่ลูกของคุณ<small>มิจฉาชีพใช้ AI ปลอมเสียงและหน้าคนในครอบครัว (Thai PBS Verify)</small></div>
     </div>
 
     <div id="hook-flash" data-layout-ignore></div>
@@ -61,8 +58,6 @@
     });
     tl.fromTo("#hook-flash", { opacity: 0.4 }, { opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, 14);
     tl.fromTo("#hook-ph", { scale: 1 }, { scale: 1.04, duration: 5.5, ease: "none", immediateRender: false }, 14.5);
-    tl.fromTo("#hook-voice small", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 17.2);
-    tl.fromTo("#hook-voice", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 15.2);
     tl.fromTo("#hook-ph", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 14);
     window.__timelines["hook"] = tl;
   </script>
