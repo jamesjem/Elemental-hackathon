@@ -14,7 +14,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
     - `check.js`, `verdict.js`: combine results into a red/orange/grey/green verdict
     - `sources.js`: fact-check sources
     - `ai.js`, `aiClient.js`: the "AI ช่วยอ่าน" verdict
-    - `lessons.js`, `quiz.js`, `tips.js`: content for the "รู้ทัน AI" learn page
+    - `lessons.js`, `glossary.js` (20 words, "คำศัพท์" tab), `quiz.js` (50 questions, 5 random per round), `tips.js`: content for the "รู้ทัน AI" learn page
     - `speech.js`: Thai read-aloud
     - `share.js`: LINE share
   - Screens are in `src/components/`. The learn tab opens with `?tab=learn`. Text in `?text=`/`?url=`/`?title=` (Android share menu, PWA share target) is checked right away.
@@ -45,7 +45,7 @@ High-school Thai hackathon project, due about 2026-12-10. A scam and fake-news c
 - Bot: `cd bot && npm run dev | deploy | test | feedback` (deploy uses wrangler; feedback shows the latest 50 votes and comments)
 - Accuracy for the pitch: put real messages in `web/eval/messages.csv` (label,text; label = scam/fake/normal), run `cd web && npm run eval` (or `-- --offline` for rules only). See `web/eval/README.md`. `eval/dev.csv` (72, used to tune rules) and `eval/holdout.csv` (38, never tuned on) are sample messages written by Claude, not real ones: use them as a regression check (`node eval/run.js eval/holdout.csv`), and quote only real-message results in the pitch. `eval/hard.csv` (30) holds subtle cases, also never tuned on.
 - Teaching the AI: `bot/src/analyze.js` embeds each message with `@cf/baai/bge-m3` and puts the 4 most similar labelled examples (`bot/src/examples.js`, built by `node web/eval/make-examples.mjs` from `messages.csv` + `dev.csv`) into the prompt. Add real messages the bot got wrong, rebuild, deploy. Never build examples from holdout/hard.
-- Tests should all pass: bot 50, web 43.
+- Tests should all pass: bot 50, web 47.
 
 ## Deploy
 - **Web**: https://jamesjem.github.io/Elemental-hackathon/ (privacy.html and terms.html are on the same site).

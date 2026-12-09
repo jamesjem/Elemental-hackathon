@@ -1,16 +1,18 @@
 import { useState } from 'react'
+import { GLOSSARY } from '../lib/glossary.js'
 import { LESSONS } from '../lib/lessons.js'
 import Icon from './Icon.jsx'
 
 export default function LearnScreen({ onBack, onQuiz }) {
+  // Tabs: the lessons, then the word list (i === LESSONS.length).
   const [i, setI] = useState(0)
+  const words = i === LESSONS.length
   const l = LESSONS[i]
-  const last = i === LESSONS.length - 1
 
   return (
     <div className="stack">
       <section className="hero small">
-        <span className="pill">รู้ทัน AI · {i + 1} จาก {LESSONS.length}</span>
+        <span className="pill">รู้ทัน AI · {words ? 'คำศัพท์' : `${i + 1} จาก ${LESSONS.length}`}</span>
         <h1>
           รู้ทัน <span className="hl-ink">AI</span> และสื่อปลอม
         </h1>
@@ -22,54 +24,61 @@ export default function LearnScreen({ onBack, onQuiz }) {
             {x.tab}
           </button>
         ))}
+        <button aria-current={words} onClick={() => setI(LESSONS.length)}>
+          คำศัพท์
+        </button>
       </nav>
 
-      <article className="card lesson" key={l.id}>
-        <span className={`pill ${l.tone}`}>{l.pill}</span>
-        <h2>{l.title}</h2>
-        <p>{l.intro}</p>
+      {words ? (
+        <Glossary />
+      ) : (
+        <article className="card lesson" key={l.id}>
+          <span className={`pill ${l.tone}`}>{l.pill}</span>
+          <h2>{l.title}</h2>
+          <p>{l.intro}</p>
 
-        {l.media && <LessonMedia m={l.media} />}
+          {l.media && <LessonMedia m={l.media} />}
 
-        {l.example && (
-          <p className="example">
-            <strong>{l.example.label}</strong>
-            {l.example.text}
-          </p>
-        )}
+          {l.example && (
+            <p className="example">
+              <strong>{l.example.label}</strong>
+              {l.example.text}
+            </p>
+          )}
 
-        {l.points && (
-          <ul className="reasons">
-            {l.points.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        )}
-
-        {l.signs && (
-          <>
-            <h3 className="section-title">สังเกตจาก</h3>
-            <ul className="signs-list">
-              {l.signs.map((s) => (
-                <li key={s}>
-                  <Icon name="alert" size={18} /> {s}
-                </li>
+          {l.points && (
+            <ul className="reasons">
+              {l.points.map((p) => (
+                <li key={p}>{p}</li>
               ))}
             </ul>
-          </>
-        )}
+          )}
 
-        <p className="do-box">
-          <strong>{l.todo ? 'ควรทำ: ' : 'จำไว้: '}</strong>
-          {l.todo ?? l.remember}
-        </p>
-      </article>
+          {l.signs && (
+            <>
+              <h3 className="section-title">สังเกตจาก</h3>
+              <ul className="signs-list">
+                {l.signs.map((s) => (
+                  <li key={s}>
+                    <Icon name="alert" size={18} /> {s}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          <p className="do-box">
+            <strong>{l.todo ? 'ควรทำ: ' : 'จำไว้: '}</strong>
+            {l.todo ?? l.remember}
+          </p>
+        </article>
+      )}
 
       <div className="learn-nav">
         <button className="btn btn-ghost" onClick={() => (i ? setI(i - 1) : onBack())}>
           {i ? 'ย้อนกลับ' : 'หน้าแรก'}
         </button>
-        {last ? (
+        {words ? (
           <button className="btn btn-amber" onClick={onQuiz}>
             ลองฝึกจับโกง
           </button>
@@ -80,6 +89,25 @@ export default function LearnScreen({ onBack, onQuiz }) {
         )}
       </div>
     </div>
+  )
+}
+
+function Glossary() {
+  return (
+    <article className="card lesson">
+      <span className="pill">คำศัพท์ {GLOSSARY.length} คำ</span>
+      <h2>คำที่ควรรู้ เรื่อง AI และกลโกง</h2>
+      <dl className="glossary">
+        {GLOSSARY.map((g) => (
+          <div key={g.term}>
+            <dt>
+              {g.term} <small lang="en">{g.en}</small>
+            </dt>
+            <dd>{g.meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
   )
 }
 

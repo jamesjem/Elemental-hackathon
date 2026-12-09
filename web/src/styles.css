@@ -1457,3 +1457,29 @@ mark {
 .app-card .tile-icon {
   color: var(--tile-blue-ink);
 }
+
+.glossary {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.glossary div {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--grey-bg);
+}
+
+.glossary dt {
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+
+.glossary dt small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.glossary dd {
+  margin: 4px 0 0;
+}
