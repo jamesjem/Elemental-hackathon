@@ -13,8 +13,7 @@ compatibility_date = "2026-12-01"
 [vars]
 LIFF_URL = "https://liff.line.me/2013046936-1Bz8Khr2"
 # "Add friend" link of the family bot (LINE Developers → family channel → Messaging API → QR / basic ID)
-# Empty until the family channel exists; the reply then says "ask the team" instead of a dead link.
-FAMILY_ADD_URL = ""
+FAMILY_ADD_URL = "https://line.me/R/ti/p/@934jyzbo"
 
 # Daily quiz: 01:00 UTC = 08:00 Thai (question to subscribed chats), 13:00 UTC = 20:00 Thai (family log / Sunday summary).
 # LINE free plan in Thailand ≈ 300 push messages a month, and a push to a group counts every member.

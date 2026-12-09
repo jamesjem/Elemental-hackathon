@@ -27,7 +27,7 @@
    npx wrangler secret put ADMIN_KEY
    ```
    ADMIN_KEY = รหัสยาว ๆ อะไรก็ได้ ไว้กดส่งควิซเองตอนเดโม
-5. ใส่ `FAMILY_ADD_URL` ใน `wrangler.toml` (ตอนนี้ว่างไว้) เป็นลิงก์เพิ่มเพื่อนบอทใหม่ เช่น `https://line.me/R/ti/p/@123abcde`
+5. ใส่ `FAMILY_ADD_URL` ใน `wrangler.toml` (ตั้งแล้ว: `@934jyzbo`) เป็นลิงก์เพิ่มเพื่อนบอทใหม่ เช่น `https://line.me/R/ti/p/@123abcde`
 6. สร้างตาราง: `npx wrangler d1 migrations apply check-before-send-feedback --remote`
 7. Deploy: `npx wrangler deploy` (cron 08:00 และ 20:00 เวลาไทยจะเริ่มทำงานเอง)
 
