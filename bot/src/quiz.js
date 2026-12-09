@@ -90,7 +90,7 @@ export async function unsubscribe(db, source) {
 /** Correct answer, why, and source link for a question id. */
 async function truthOf(env, day, qid) {
   const b = bankItem(qid)
-  if (b) return { type: b.type, fake: b.fake, why: b.item.why }
+  if (b) return { type: b.type, fake: b.fake, why: b.item.why, credit: b.item.credit }
   if (!env.DB) return null
   const kept = await env.DB.prepare('SELECT fake, url, why FROM quiz_days WHERE qid = ?1 LIMIT 1').bind(qid).first()
   if (kept) return { type: 'news', fake: !!kept.fake, why: kept.why ?? '', sourceUrl: kept.url }

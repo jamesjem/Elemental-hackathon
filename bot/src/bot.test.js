@@ -53,6 +53,7 @@ describe('checking a forwarded message', () => {
     const json = JSON.stringify(msgs[0])
     expect(json).toContain('"decoration":"underline"')
     expect(json).toContain('tel:1441')
+    for (const h of ['ทำไม', 'ตอนนี้ต้องทำอย่างไร', 'แหล่งที่มา', 'อาจผิดพลาดได้']) expect(json).toContain(h)
     checkLineLimits(msgs)
   })
 

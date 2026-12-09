@@ -24,17 +24,36 @@ function markedText(parts) {
   return { type: 'text', wrap: true, size: 'sm', contents: spans }
 }
 
+const heading = (t) => text(t, { weight: 'bold', size: 'sm', margin: 'lg', color: NAVY })
+
+/** แหล่งที่มา: the fact-check the person picked, or what the result is based on when there is none. */
+function sourceLines(v) {
+  if (v.basis === 'source' && v.source) {
+    return [`${v.source.sourceName}${v.source.date ? ` (${thaiDate(v.source.date)})` : ''}`, v.source.title?.trim()].filter(Boolean)
+  }
+  return [
+    v.basis === 'ai' ? 'กฎจับกลโกง การตรวจลิงก์ และ AI ช่วยอ่านของเช็กก่อนส่ง' : 'กฎจับกลโกงและการตรวจลิงก์ของเช็กก่อนส่ง',
+    'ยังไม่พบรายงานจากศูนย์ต่อต้านข่าวปลอม (AFNC) หรือ Cofact ที่ตรงกับเรื่องนี้',
+  ]
+}
+
+export const DISCLAIMER = 'ผลนี้มาจากระบบอัตโนมัติ อาจผิดพลาดได้ ใช้ประกอบการตัดสินใจเท่านั้น เรื่องเงินให้โทรถามหน่วยงานเองด้วยเบอร์ทางการก่อนเสมอ'
+
+/** Verdict card: ทำไม, คำที่น่าสงสัย, ตอนนี้ต้องทำอย่างไร, แหล่งที่มา, disclaimer. */
 export function resultMessage(v, { parts, liffUrl }) {
   const danger = v.key === 'red' || v.key === 'orange'
   const marked = parts?.some((p) => p.hit)
   const body = [
+    text('ทำไม', { weight: 'bold', size: 'sm', color: NAVY }),
     ...v.reasons.slice(0, 3).map((r) => text(`• ${r}`, { size: 'sm', color: '#334155' })),
-    ...(marked
-      ? [{ type: 'separator', margin: 'lg' }, text('คำที่น่าสงสัย', { weight: 'bold', size: 'sm', margin: 'lg', color: NAVY }), markedText(parts)]
-      : []),
+    ...(marked ? [{ type: 'separator', margin: 'lg' }, heading('คำที่น่าสงสัย'), markedText(parts)] : []),
     { type: 'separator', margin: 'lg' },
-    text('ทำอย่างไรต่อ', { weight: 'bold', size: 'sm', margin: 'lg', color: NAVY }),
+    heading('ตอนนี้ต้องทำอย่างไร'),
     ...v.todo.map((t, i) => text(`${i + 1}. ${t}`, { size: 'sm' })),
+    { type: 'separator', margin: 'lg' },
+    heading('แหล่งที่มา'),
+    ...sourceLines(v).map((t) => text(t, { size: 'xs', color: '#475467' })),
+    text(`⚠️ ${DISCLAIMER}`, { size: 'xxs', color: '#98A2B3', margin: 'lg' }),
   ]
   const buttons = [
     ...(v.source ? [uriButton('ดูที่มา', v.source.url)] : []),

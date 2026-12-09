@@ -146,6 +146,15 @@ describe('quiz messages', () => {
     expect(solo.type).toBe('text')
     expect(solo.text).toContain('คำตอบ: หลอก')
   })
+
+  it('the answer explains why, sums up the lesson and names the source', () => {
+    const news = answerMessage({ type: 'news', fake: true, correct: true, why: 'ไม่จริง', sourceUrl: 'https://www.antifakenewscenter.com/x' })
+    for (const s of ['🔎 ทำไม\nไม่จริง', '📌 สรุป', '📚 ที่มา', 'AFNC']) expect(news.text).toContain(s)
+    const media = answerMessage({ type: 'media', fake: true, correct: false, why: 'w', credit: 'Wikimedia Commons' })
+    expect(media.text).toContain('📚 ที่มา\nWikimedia Commons')
+    const scam = answerMessage({ type: 'scam', fake: false, correct: true, why: 'w' })
+    expect(scam.text).toContain('ทีมเช็กก่อนส่งทำขึ้น')
+  })
 })
 
 describe('commands', () => {

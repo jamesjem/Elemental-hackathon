@@ -70,9 +70,37 @@ export function questionMessages(q) {
 
 const FAMILY_HINT = 'ให้ลูกหลานดูสถิติ: พิมพ์ “ลิงก์ครอบครัว”'
 
+// สรุป: the one habit to keep from this kind of question.
+const LESSON = {
+  media: {
+    fake: 'รูปหรือคลิปที่ดูสมจริง AI ก็ทำได้ ก่อนเชื่อหรือแชร์ ให้ดูว่าใครเป็นคนลง และมีสำนักข่าวลงเรื่องเดียวกันไหม',
+    real: 'ของจริงก็มีค่ะ อย่าตัดสินจากความรู้สึก ให้ดูว่าใครเป็นคนลง และมีสำนักข่าวลงเรื่องเดียวกันไหม',
+  },
+  scam: {
+    fake: 'ถ้าข้อความเร่งให้รีบ ขอเงิน ขอรหัส หรือให้กดลิงก์ ให้หยุดก่อน แล้วโทรถามหน่วยงานเองด้วยเบอร์ทางการ',
+    real: 'หน่วยงานจริงจะไม่ขอรหัส OTP หรือให้โอนเงินผ่านลิงก์ ถ้าไม่แน่ใจ ส่งข้อความมาให้เช็กก่อนส่งตรวจได้เลย',
+  },
+  news: {
+    fake: 'ข่าวที่ทำให้ตกใจหรือโกรธ มักเป็นข่าวปลอม ก่อนแชร์ ส่งมาให้เช็กก่อนส่งตรวจ หรือดูที่ศูนย์ต่อต้านข่าวปลอม',
+    real: 'ข่าวจริงจะมีสำนักข่าวหรือหน่วยงานรัฐลงไว้ ก่อนแชร์ให้ดูแหล่งที่มาทุกครั้ง',
+  },
+}
+
+/** Where the answer comes from: the fact-check link (news), the picture's credit (media), or our own example (scam). */
+function sourceLine(a) {
+  if (a.sourceUrl) {
+    const name = /cofact/i.test(a.sourceUrl) ? 'Cofact' : /antifakenews/i.test(a.sourceUrl) ? 'ศูนย์ต่อต้านข่าวปลอม (AFNC)' : ''
+    return `${name ? `${name} ` : ''}${a.sourceUrl}`
+  }
+  if (a.credit) return a.credit
+  if (a.type === 'scam') return 'ข้อความตัวอย่างที่ทีมเช็กก่อนส่งทำขึ้น จากรูปแบบกลโกงที่พบบ่อย'
+  return ''
+}
+
 /**
- * Reply to an answer. In a group the person is named with a LINE mention (textV2), so the family sees who answered.
- * a = { type, correct, fake, why, sourceUrl, already }
+ * Reply to an answer: right or wrong, the answer, ทำไม, สรุป, ที่มา.
+ * In a group the person is named with a LINE mention (textV2), so the family sees who answered.
+ * a = { type, correct, fake, why, sourceUrl, credit, already }
  */
 export function answerMessage(a, { userId, inGroup } = {}) {
   const who = inGroup && userId ? '{user} ' : ''
@@ -80,8 +108,10 @@ export function answerMessage(a, { userId, inGroup } = {}) {
     ? `${who}ตอบข้อนี้ไปแล้วค่ะ 😊 นับคำตอบแรกนะคะ`
     : a.correct ? `✅ ${who}ตอบถูก! เก่งมากค่ะ 👏` : `❌ ${who}ตอบยังไม่ถูก ไม่เป็นไรค่ะ ข้อนี้ยากจริง ๆ`
   const lines = [head, '', `คำตอบ: ${answerLabel(a.type, a.fake)}`]
-  if (a.why) lines.push(`เพราะ: ${a.why}`)
-  if (a.sourceUrl) lines.push(`ที่มา: ${a.sourceUrl}`)
+  if (a.why) lines.push('', `🔎 ทำไม\n${a.why}`)
+  lines.push('', `📌 สรุป\n${LESSON[a.type][a.fake ? 'fake' : 'real']}`)
+  const src = sourceLine(a)
+  if (src) lines.push('', `📚 ที่มา\n${src}`)
   lines.push('', '🌅 พรุ่งนี้ 8 โมงเช้ามีข้อใหม่', `👨‍👩‍👧 ${FAMILY_HINT}`)
   const t = lines.join('\n')
   if (who) {
