@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MODES, isMedia, mediaUrl, pickMixedRound } from '../lib/quiz.js'
+import { MODES, isMedia, lessonFor, mediaUrl, pickMixedRound, quizSource } from '../lib/quiz.js'
 import { MEDIA_QUIZ } from '../lib/mediaQuiz.js'
 import Icon from './Icon.jsx'
 
@@ -127,8 +127,16 @@ export default function QuizScreen({ onBack, initialMode = 'mix' }) {
               <Icon name={correct ? 'check' : 'x'} /> {correct ? 'ถูกต้อง!' : 'ยังไม่ถูก'}{' '}
               {media ? `ข้อนี้คือ “${q.type}”` : q.fake ? 'ข้อนี้เป็นกลโกง' : 'ข้อนี้ไม่ใช่กลโกง'}
             </strong>
+            <h3 className="feedback-head">🔎 ทำไม</h3>
             <p>{q.why}</p>
-            {media && q.credit && <p className="quiz-credit">ที่มา: {q.credit}</p>}
+            <h3 className="feedback-head">📌 สรุป</h3>
+            <p>{lessonFor(media ? 'media' : 'scam', q.fake)}</p>
+            {quizSource({ type: media ? 'media' : 'scam', credit: q.credit }) && (
+              <>
+                <h3 className="feedback-head">📚 ที่มา</h3>
+                <p className="quiz-credit">{quizSource({ type: media ? 'media' : 'scam', credit: q.credit })}</p>
+              </>
+            )}
           </section>
           <button className="btn btn-primary" onClick={() => { setI(i + 1); setAnswer(null); window.scrollTo({ top: 0 }) }}>
             {i + 1 < round.length ? 'ข้อต่อไป' : 'ดูคะแนน'}

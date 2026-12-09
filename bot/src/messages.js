@@ -1,5 +1,7 @@
 // LINE message objects. Limits that matter: button/quick-reply label ≤ 20 chars,
 // postback data ≤ 300 chars, flex text must never be empty.
+import { DISCLAIMER, basisLines } from '../../web/src/lib/verdict.js'
+
 const COLOR = { red: '#B42318', orange: '#B54708', grey: '#475467', green: '#067647' }
 const BG = { red: '#FEF3F2', orange: '#FFFAEB', grey: '#F2F4F7', green: '#ECFDF3' }
 const ICON = { red: '⛔', orange: '⚠️', grey: '❔', green: '✅' }
@@ -31,13 +33,8 @@ function sourceLines(v) {
   if (v.basis === 'source' && v.source) {
     return [`${v.source.sourceName}${v.source.date ? ` (${thaiDate(v.source.date)})` : ''}`, v.source.title?.trim()].filter(Boolean)
   }
-  return [
-    v.basis === 'ai' ? 'กฎจับกลโกง การตรวจลิงก์ และ AI ช่วยอ่านของเช็กก่อนส่ง' : 'กฎจับกลโกงและการตรวจลิงก์ของเช็กก่อนส่ง',
-    'ยังไม่พบรายงานจากศูนย์ต่อต้านข่าวปลอม (AFNC) หรือ Cofact ที่ตรงกับเรื่องนี้',
-  ]
+  return basisLines(v.basis)
 }
-
-export const DISCLAIMER = 'ผลนี้มาจากระบบอัตโนมัติ อาจผิดพลาดได้ ใช้ประกอบการตัดสินใจเท่านั้น เรื่องเงินให้โทรถามหน่วยงานเองด้วยเบอร์ทางการก่อนเสมอ'
 
 /** Verdict card: ทำไม, คำที่น่าสงสัย, ตอนนี้ต้องทำอย่างไร, แหล่งที่มา, disclaimer. */
 export function resultMessage(v, { parts, liffUrl }) {

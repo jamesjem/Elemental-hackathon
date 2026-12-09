@@ -4,6 +4,35 @@ import { MEDIA_QUIZ } from './mediaQuiz.js'
 
 export const ROUND_SIZE = 5
 
+// สรุป after an answer: the one habit to keep from this kind of question (web quiz and LINE daily quiz).
+const LESSON = {
+  media: {
+    fake: 'รูปหรือคลิปที่ดูสมจริง AI ก็ทำได้ ก่อนเชื่อหรือแชร์ ให้ดูว่าใครเป็นคนลง และมีสำนักข่าวลงเรื่องเดียวกันไหม',
+    real: 'ของจริงก็มีค่ะ อย่าตัดสินจากความรู้สึก ให้ดูว่าใครเป็นคนลง และมีสำนักข่าวลงเรื่องเดียวกันไหม',
+  },
+  scam: {
+    fake: 'ถ้าข้อความเร่งให้รีบ ขอเงิน ขอรหัส หรือให้กดลิงก์ ให้หยุดก่อน แล้วโทรถามหน่วยงานเองด้วยเบอร์ทางการ',
+    real: 'หน่วยงานจริงจะไม่ขอรหัส OTP หรือให้โอนเงินผ่านลิงก์ ถ้าไม่แน่ใจ ส่งข้อความมาให้เช็กก่อนส่งตรวจได้เลย',
+  },
+  news: {
+    fake: 'ข่าวที่ทำให้ตกใจหรือโกรธ มักเป็นข่าวปลอม ก่อนแชร์ ส่งมาให้เช็กก่อนส่งตรวจ หรือดูที่ศูนย์ต่อต้านข่าวปลอม',
+    real: 'ข่าวจริงจะมีสำนักข่าวหรือหน่วยงานรัฐลงไว้ ก่อนแชร์ให้ดูแหล่งที่มาทุกครั้ง',
+  },
+}
+/** @param {'media'|'scam'|'news'} type */
+export const lessonFor = (type, fake) => LESSON[type][fake ? 'fake' : 'real']
+
+/** ที่มา of a quiz answer: fact-check link (news), picture credit (media), or our own example (scam). */
+export function quizSource({ type, sourceUrl, credit }) {
+  if (sourceUrl) {
+    const name = /cofact/i.test(sourceUrl) ? 'Cofact' : /antifakenews/i.test(sourceUrl) ? 'ศูนย์ต่อต้านข่าวปลอม (AFNC)' : ''
+    return `${name ? `${name} ` : ''}${sourceUrl}`
+  }
+  if (credit) return credit
+  if (type === 'scam') return 'ข้อความตัวอย่างที่ทีมเช็กก่อนส่งทำขึ้น จากรูปแบบกลโกงที่พบบ่อย'
+  return ''
+}
+
 const q = (scam, text, why) => ({ scam, text, why })
 
 export const QUIZ = [

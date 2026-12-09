@@ -35,6 +35,17 @@ export const VERDICTS = {
  * @param {null | {verdict: 'false'|'true'|'unknown', sourceName: string}} confirmed
  * @param {null | {risk: 'high'|'medium'|'low', type: string|null, reasons: string[]}} [ai]
  */
+/** Shown under every result, web and LINE. */
+export const DISCLAIMER = 'ผลนี้มาจากระบบอัตโนมัติ อาจผิดพลาดได้ ใช้ประกอบการตัดสินใจเท่านั้น เรื่องเงินให้โทรถามหน่วยงานเองด้วยเบอร์ทางการก่อนเสมอ'
+
+/** แหล่งที่มา when no fact-check was picked: say what the verdict rests on. */
+export function basisLines(basis) {
+  return [
+    basis === 'ai' ? 'กฎจับกลโกง การตรวจลิงก์ และ AI ช่วยอ่านของเช็กก่อนส่ง' : 'กฎจับกลโกงและการตรวจลิงก์ของเช็กก่อนส่ง',
+    'ยังไม่พบรายงานจากศูนย์ต่อต้านข่าวปลอม (AFNC) หรือ Cofact ที่ตรงกับเรื่องนี้',
+  ]
+}
+
 export function decide(rules, confirmed, ai = null) {
   const kind = ai?.type ? SCAM_TYPES[ai.type] : null
   const suspicious = ai && ai.risk !== 'low'
